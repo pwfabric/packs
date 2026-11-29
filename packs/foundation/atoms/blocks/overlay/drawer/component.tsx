@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { OVERLAY_DISMISS_EVENT, OVERLAY_SCRIM, lockBodyScroll, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { OVERLAY_DISMISS_EVENT, OVERLAY_SCRIM, TRIGGER_VARIANTS, lockBodyScroll, PRESS_CSS } from '../../../lib/_shared-utils.js'
 import { messageOf, useAppMessages } from '@pwfabric/runtime'
 
 // ============================================================
@@ -15,6 +15,8 @@ const DRAWER_TOUCH_CSS =
 export interface DrawerProps {
   /** Text of the button that opens the sheet. No button is drawn without it. */
   readonly triggerLabel?: string
+  /** Look of the trigger button: control.button's variants, as on the modal. */
+  readonly triggerVariant: 'primary' | 'secondary' | 'accent' | 'outline' | 'ghost' | 'destructive'
   /** Heading of the open sheet; also its accessible name. */
   readonly title?: string
   readonly defaultOpen: boolean
@@ -35,6 +37,7 @@ export const drawerDefinition: BlockDefinition = {
   category: 'overlay',
   icon: '◧',
   defaultProps: {
+    triggerVariant: 'primary',
     defaultOpen: false,
     placement: 'right',
     size: 'md',
@@ -131,11 +134,10 @@ export const DrawerBlock: BlockComponent = ({ props, children, block, context })
   const drawerSize = sizeMap[size] ?? '360px'
   const isVertical = placement === 'left' || placement === 'right'
 
+  const triggerVariant = TRIGGER_VARIANTS[p.triggerVariant] ? p.triggerVariant : 'primary'
   const triggerStyle: React.CSSProperties = {
     padding: '10px 16px',
-    backgroundColor: 'var(--pw-color-primary)',
-    color: 'var(--pw-color-text-on-primary)',
-    border: 'none',
+    ...TRIGGER_VARIANTS[triggerVariant],
     borderRadius: 'var(--pw-button-radius, var(--pw-border-radius, 6px))',
     cursor: 'pointer',
     fontWeight: 'var(--pw-font-weight-heading, 600)',

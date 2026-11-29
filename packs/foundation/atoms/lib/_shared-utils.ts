@@ -807,6 +807,24 @@ export const ICON_PATHS: Record<string, readonly string[]> = {
 /** Media frame — the area visible when the image/video ratio does not fill it. */
 export const MEDIA_LETTERBOX = '#111827'
 
+/**
+ * THE LOOK OF AN OVERLAY'S OWN TRIGGER BUTTON (modal, drawer): the six
+ * control.button variants, as the colours and edge of the button. Padding,
+ * corner and weight stay with the block.
+ */
+export const TRIGGER_VARIANTS: Record<string, React.CSSProperties> = {
+  primary: { backgroundColor: 'var(--pw-color-primary)', color: 'var(--pw-color-text-on-primary)', border: 'none' },
+  secondary: { backgroundColor: 'var(--pw-color-card)', color: 'var(--pw-color-text)', border: '1px solid var(--pw-color-border)' },
+  accent: { backgroundColor: 'var(--pw-color-accent)', color: 'var(--pw-color-on-accent, var(--pw-color-text-on-primary))', border: 'none' },
+  outline: {
+    backgroundColor: 'transparent',
+    color: 'var(--pw-color-primary-ink, #18181b)',
+    border: 'var(--pw-border-width, 1px) var(--pw-border-style, solid) var(--pw-color-primary)',
+  },
+  ghost: { backgroundColor: 'transparent', color: 'var(--pw-color-primary-ink, #18181b)', border: 'none' },
+  destructive: { backgroundColor: 'var(--pw-color-error)', color: 'var(--pw-color-on-error, #ffffff)', border: 'none' },
+}
+
 /** Scrim layer — media controls, modal backdrop. */
 export const OVERLAY_SCRIM = 'rgba(0,0,0,0.5)'
 

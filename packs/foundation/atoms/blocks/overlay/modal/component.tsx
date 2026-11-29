@@ -3,7 +3,7 @@ import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
-import { HIT_AREA_CSS, OVERLAY_DISMISS_EVENT, OVERLAY_SCRIM, lockBodyScroll, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { HIT_AREA_CSS, OVERLAY_DISMISS_EVENT, OVERLAY_SCRIM, TRIGGER_VARIANTS, lockBodyScroll, PRESS_CSS } from '../../../lib/_shared-utils.js'
 import { useAppMessage } from '@pwfabric/runtime'
 
 // ============================================================
@@ -276,19 +276,7 @@ export const ModalBlock: BlockComponent = ({ props, children, block, context }) 
     flex: 1,
   }
 
-  // The trigger speaks control.button's variants.
-  const TRIGGER_VARIANTS: Record<string, React.CSSProperties> = {
-    primary: { backgroundColor: 'var(--pw-color-primary)', color: 'var(--pw-color-text-on-primary)', border: 'none' },
-    secondary: { backgroundColor: 'var(--pw-color-card)', color: 'var(--pw-color-text)', border: '1px solid var(--pw-color-border)' },
-    accent: { backgroundColor: 'var(--pw-color-accent)', color: 'var(--pw-color-on-accent, var(--pw-color-text-on-primary))', border: 'none' },
-    outline: {
-      backgroundColor: 'transparent',
-      color: 'var(--pw-color-primary-ink, #18181b)',
-      border: 'var(--pw-border-width, 1px) var(--pw-border-style, solid) var(--pw-color-primary)',
-    },
-    ghost: { backgroundColor: 'transparent', color: 'var(--pw-color-primary-ink, #18181b)', border: 'none' },
-    destructive: { backgroundColor: 'var(--pw-color-error)', color: 'var(--pw-color-on-error, #ffffff)', border: 'none' },
-  }
+  // The trigger speaks control.button's variants (shared with the drawer).
   const triggerVariant = TRIGGER_VARIANTS[p.triggerVariant] ? p.triggerVariant : 'primary'
   const triggerBtnStyle: React.CSSProperties = {
     padding: '10px 16px',
