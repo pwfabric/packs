@@ -27,6 +27,8 @@ import { InputBlock } from '../atoms/blocks/form/input/component.js'
 import { SelectBlock, normaliseOptions } from '../atoms/blocks/form/select/component.js'
 import { TextareaBlock } from '../atoms/blocks/form/textarea/component.js'
 import { SegmentedControlBlock } from '../atoms/blocks/form/segmented-control/component.js'
+import { CheckboxBlock } from '../atoms/blocks/form/checkbox/component.js'
+import { RadioBlock } from '../atoms/blocks/form/radio/component.js'
 import { AlertBlock } from '../atoms/blocks/text/alert/component.js'
 import { BadgeBlock } from '../atoms/blocks/control/badge/component.js'
 import { ChipBlock } from '../atoms/blocks/control/chip/component.js'
@@ -634,5 +636,59 @@ describe('unset text shows nothing to a visitor', () => {
     mount(el(VideoBlock, 'v', 'video', { src: 'https://x/v.mp4', autoplay: true }))
     const video = document.querySelector('video') as HTMLVideoElement
     expect(video.muted).toBe(true)
+  })
+})
+
+
+describe('checkbox and radio are drawn, not left to the browser', () => {
+  // A native box with only accentColor stayed a white UA square on a dark
+  // ground. The box is drawn from the theme: control edge on the card, the
+  // primary fill and an on-primary mark once ticked.
+  const css = () => Array.from(document.querySelectorAll('style')).map((s) => s.textContent).join('')
+
+  it('an unticked checkbox: control edge on the card, no mark', () => {
+    mount(el(CheckboxBlock, 'c', 'checkbox', { name: 'c', label: 'News' }))
+    const box = document.getElementById('c-box') as HTMLInputElement
+    const st = box.getAttribute('style') ?? ''
+    expect(st).toContain('appearance: none')
+    expect(st).toContain(CONTROL_BORDER)
+    expect(st).toContain('var(--pw-color-card)')
+    expect(document.querySelector('[data-pw-check-mark]')).toBeNull()
+  })
+
+  it('a ticked checkbox: primary fill and an on-primary mark, driven by its state', () => {
+    mount(el(CheckboxBlock, 'c', 'checkbox', { name: 'c', label: 'News' }))
+    const box = document.getElementById('c-box') as HTMLInputElement
+    fireEvent.click(box)
+    expect(box.checked).toBe(true)
+    expect(box.getAttribute('style')).toContain('background-color: var(--pw-color-primary)')
+    const mark = document.querySelector('[data-pw-check-mark]') as SVGElement
+    expect(mark).not.toBeNull()
+    expect(mark.getAttribute('aria-hidden')).toBe('true')
+    expect(mark.getAttribute('stroke')).toBe('var(--pw-color-text-on-primary)')
+    fireEvent.click(box)
+    expect(document.querySelector('[data-pw-check-mark]')).toBeNull()
+  })
+
+  it('a radio: drawn ring; the picked one fills primary with an on-primary dot', () => {
+    mount(el(RadioBlock, 'r', 'radio', { name: 'size', options: [{ label: 'S', value: 's' }, { label: 'M', value: 'm' }] }))
+    const [s, m] = screen.getAllByRole('radio') as HTMLInputElement[]
+    const st = s!.getAttribute('style') ?? ''
+    expect(st).toContain('appearance: none')
+    expect(st).toContain(CONTROL_BORDER)
+    expect(st).toContain('var(--pw-color-card)')
+    expect(document.querySelector('[data-pw-radio-mark]')).toBeNull()
+    fireEvent.click(m!)
+    expect(m!.getAttribute('style')).toContain('background-color: var(--pw-color-primary)')
+    const marks = document.querySelectorAll('[data-pw-radio-mark]')
+    expect(marks).toHaveLength(1)
+    expect(marks[0]!.getAttribute('fill')).toBe('var(--pw-color-text-on-primary)')
+  })
+
+  it('forced colours hand both back to the system control', () => {
+    mount(el(CheckboxBlock, 'c', 'checkbox', { name: 'c', label: 'News' }))
+    mount(el(RadioBlock, 'r', 'radio', { name: 'size', options: [{ label: 'S', value: 's' }] }))
+    expect(css()).toMatch(/@media \(forced-colors: active\) \{[^}]*\[data-pw-check-box\][^}]*appearance: auto !important/)
+    expect(css()).toMatch(/@media \(forced-colors: active\) \{[^}]*\[data-pw-radio-box\][^}]*appearance: auto !important/)
   })
 })

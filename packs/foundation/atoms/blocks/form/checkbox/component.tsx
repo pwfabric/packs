@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { safeRenderValue } from '../../../lib/_shared-utils.js'
+import { CONTROL_BORDER, safeRenderValue } from '../../../lib/_shared-utils.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 
@@ -56,7 +56,12 @@ export const checkboxDefinition: BlockDefinition = {
  */
 const ROW_HIT_CSS =
   '@media (max-width: 640px), (pointer: coarse) { [data-pw-row-hit] { min-height: 44px !important; }' +
-  ' [data-pw-check-box] { width: 24px !important; height: 24px !important; } }'
+  ' [data-pw-check-box] { width: 24px !important; height: 24px !important; } }' +
+  // The box is drawn from the theme (a native box with only accentColor stays
+  // a white UA square on a dark ground). Under forced colours the system
+  // control comes back and the drawn mark steps aside.
+  ' @media (forced-colors: active) { [data-pw-check-box] { appearance: auto !important; }' +
+  ' [data-pw-check-mark] { display: none !important; } }'
 
 export const CheckboxBlock: BlockComponent = ({ props, block }) => {
   const { emit } = useSurfaceEvents()
@@ -109,6 +114,9 @@ export const CheckboxBlock: BlockComponent = ({ props, block }) => {
       {/* A 44px row on a phone or a touch screen: the whole label is the target. */}
       <style>{ROW_HIT_CSS}</style>
       <label style={containerStyle} data-pw-row-hit="">
+        {/* The mark lies over the box (absolute, inset 0), so the box alone
+            sizes it: the mark is the box's size at 16px and at the 24px phone size. */}
+        <span style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
         <input
           type="checkbox"
           // Its own id: a refused submit links the field's message by
@@ -121,13 +129,20 @@ export const CheckboxBlock: BlockComponent = ({ props, block }) => {
           disabled={disabled}
           data-pw-check-box=""
           style={{
-            flexShrink: 0,
+            display: 'block',
+            appearance: 'none',
+            boxSizing: 'border-box',
             margin: 0,
             width: '16px',
             height: '16px',
+            // The CONTROL edge the text fields use (WCAG 1.4.11), on the card;
+            // ticked, the box fills with the theme primary.
+            border: `1px solid ${checked ? 'var(--pw-color-primary)' : CONTROL_BORDER}`,
+            // The theme's corner, capped so a 16px box stays a box.
+            borderRadius: 'min(4px, var(--pw-border-radius, 4px))',
+            backgroundColor: checked ? 'var(--pw-color-primary)' : 'var(--pw-color-card)',
             cursor: disabled ? 'not-allowed' : 'pointer',
-            // Drive the native checked fill from the theme primary token so the
-            // control re-skins with the surface (falls back to the UA accent).
+            // Kept for forced colours, where the system control returns.
             accentColor: 'var(--pw-color-primary)',
           }}
           onChange={(e) => {
@@ -148,6 +163,24 @@ export const CheckboxBlock: BlockComponent = ({ props, block }) => {
             })
           }}
         />
+        {checked ? (
+          <svg
+            data-pw-check-mark=""
+            aria-hidden="true"
+            width="100%"
+            height="100%"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="var(--pw-color-text-on-primary)"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
+          >
+            <path d="M4 8.5l2.5 2.5L12 5.5" />
+          </svg>
+        ) : null}
+        </span>
         {label ? (
           <span style={labelStyle}>
             {label}
