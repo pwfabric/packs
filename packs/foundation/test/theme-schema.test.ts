@@ -106,7 +106,7 @@ describe('themes parse under surfaceThemeSchema', () => {
 describe('a theme says what it wears', () => {
   // The words a model reads to pick a theme (knowledge.purpose, description)
   // must match the values it resolves to: zinc said "8px corners" over a 6px
-  // radius.
+  // radius, paper "rust links, near-square corners" over burgundy and 0px.
   type Theme = { description?: string; extends?: string; knowledge?: { purpose?: string }; theme?: { border?: { radius?: string } } }
   const read = (f: string): Theme => JSON.parse(readFileSync(f, 'utf8')) as Theme
   const radiusOf = (f: string): string | undefined => {
@@ -121,7 +121,17 @@ describe('a theme says what it wears', () => {
     const radius = radiusOf(f)
     for (const text of [m.knowledge?.purpose ?? '', m.description ?? '']) {
       for (const hit of text.matchAll(/(\d+(?:\.\d+)?px) corners/g)) expect(hit[1]).toBe(radius)
+      if (/(?<!near-)square corners/.test(text)) expect(radius).toMatch(/^0(px)?$/)
+      if (/near-square corners/.test(text)) expect(radius).not.toMatch(/^0(px)?$/)
     }
+  })
+
+  it.each(manifests.map((f) => [relative(REPO, f), f]))('%s: purpose and description name the same link colour', (_n, f) => {
+    const m = read(f)
+    const word = (t: string | undefined) => /\b([a-z]+) links\b/.exec(t ?? '')?.[1]
+    const a = word(m.knowledge?.purpose)
+    const b = word(m.description)
+    if (a && b) expect(a).toBe(b)
   })
 
   it('positive control: the figure check reads a figure', () => {
