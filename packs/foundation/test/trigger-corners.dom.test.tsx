@@ -32,3 +32,12 @@ describe('trigger corner token', () => {
     expect(trigger(PopoverBlock, 'popover', { triggerLabel: 'Info', content: 'x' }).style.borderRadius).toBe('var(--pw-button-radius, var(--pw-border-radius, 8px))')
   })
 })
+
+describe('trigger weight', () => {
+  it('drawer and modal triggers read the button weight', async () => {
+    const { ModalBlock } = await import('../atoms/blocks/overlay/modal/component.js')
+    expect(trigger(DrawerBlock, 'drawer', { triggerLabel: 'Open' }).style.fontWeight).toBe('var(--pw-font-weight-heading, 600)')
+    cleanup()
+    expect(trigger(ModalBlock, 'modal', { triggerLabel: 'Book' }).style.fontWeight).toBe('var(--pw-font-weight-heading, 600)')
+  })
+})

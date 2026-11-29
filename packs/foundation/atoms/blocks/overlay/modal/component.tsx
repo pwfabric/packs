@@ -295,7 +295,7 @@ export const ModalBlock: BlockComponent = ({ props, children, block, context }) 
     ...TRIGGER_VARIANTS[triggerVariant],
     borderRadius: 'var(--pw-border-radius, 6px)',
     cursor: 'pointer',
-    fontWeight: 500,
+    fontWeight: 'var(--pw-font-weight-heading, 600)',
     fontFamily: 'inherit',
     fontSize: 'var(--pw-font-size-sm)',
   }

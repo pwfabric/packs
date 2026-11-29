@@ -138,7 +138,7 @@ export const DrawerBlock: BlockComponent = ({ props, children, block, context })
     border: 'none',
     borderRadius: 'var(--pw-button-radius, var(--pw-border-radius, 6px))',
     cursor: 'pointer',
-    fontWeight: 500,
+    fontWeight: 'var(--pw-font-weight-heading, 600)',
     fontFamily: 'inherit',
     fontSize: 'var(--pw-font-size-sm)',
   }

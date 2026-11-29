@@ -221,3 +221,14 @@ describe('textarea writes page state', () => {
     expect(actionOf(events).filter(Boolean)).toEqual([])
   })
 })
+
+describe('form buttons carry the button weight', () => {
+  const W = 'var(--pw-font-weight-heading, 600)'
+  it('submit, secondary and reset read the heading weight like control.button', () => {
+    mount(el(FormBlock, 'f', 'form', { submitLabel: 'Send', secondaryLabel: 'Back', showReset: true, resetLabel: 'Clear' }))
+    const btn = (t: string) => Array.from(document.querySelectorAll('button')).find((b) => b.textContent === t) as HTMLElement
+    expect(btn('Send').style.fontWeight).toBe(W)
+    expect(btn('Back').style.fontWeight).toBe(W)
+    expect(btn('Clear').style.fontWeight).toBe(W)
+  })
+})
