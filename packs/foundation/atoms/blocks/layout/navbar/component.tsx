@@ -574,6 +574,34 @@ const GhostCta: React.FC<{
   )
 }
 
+const WIDTH_UNITS = 'px|rem|em|ch|ex|vmin|vmax|dvw|dvh|svw|svh|lvw|lvh|vw|vh|%'
+const WIDTH_NUMBER = new RegExp(`(?:\\d*\\.)?\\d+(?:${WIDTH_UNITS})?(?![a-z0-9])`, 'gi')
+
+/**
+ * A contentMaxWidth string the bar may write into its padding: a length
+ * ("90rem", "72ch", "100dvw"), a var() with or without a fallback
+ * ("var(--pw-layout-container-max-width, 1280px)"), or calc() / min() / max()
+ * / clamp() over those. Anything else — a `;`, a brace, a url(), a colour word,
+ * unbalanced brackets — is not a width and is ignored.
+ */
+export function widthOf(raw: string): string | undefined {
+  const v = raw.trim()
+  if (v === '' || /[;{}\\"'<>]|url\(/i.test(v)) return undefined
+  let depth = 0
+  for (const c of v) {
+    if (c === '(') depth++
+    else if (c === ')' && --depth < 0) return undefined
+  }
+  if (depth !== 0) return undefined
+  // Fold every allowed piece to "0" or "(": what is left must be numbers,
+  // brackets, commas and arithmetic only.
+  const rest = v
+    .replace(/var\(\s*--[a-zA-Z0-9_-]+/g, '(0')
+    .replace(/\b(?:calc|min|max|clamp)\(/g, '(')
+    .replace(WIDTH_NUMBER, '0')
+  return /^[0\s+\-*/,()]*$/.test(rest) && rest.includes('0') ? v : undefined
+}
+
 export const NavbarBlock: BlockComponent = ({ props, block, context, children }) => {
   // The bar's own words are the app's (ui.menu.*, ui.nav.main, ui.avatar.user).
   const openMenuWord = useAppMessage('ui.menu.open', '')
@@ -998,13 +1026,13 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
   // what gold needed; on a theme with a DARK primary and no on-card tokens
   // (a neutral theme) it collapsed to dark-on-dark. Card-painted (default)
   // keeps the on-card chain.
-  // A length the CSS can take as it is: px for a number; a string only when it is a plain length or a var().
+  // A length the CSS can take as it is: px for a number; a string only when it is a width (see widthOf).
   const rawWidth = p.contentMaxWidth
   const contentWidth =
     typeof rawWidth === 'number' && rawWidth > 0
       ? `${rawWidth}px`
-      : typeof rawWidth === 'string' && /^(\d+(\.\d+)?(px|rem|em|vw|%)|var\(--[a-z0-9-]+\))$/.test(rawWidth.trim())
-        ? rawWidth.trim()
+      : typeof rawWidth === 'string'
+        ? widthOf(rawWidth)
         : undefined
   const isPrimaryBg = typeof backgroundColor === 'string' && backgroundColor.includes('color-primary')
   const navStyle: React.CSSProperties = {
