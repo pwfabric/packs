@@ -136,9 +136,12 @@ export const AvatarBlock: BlockComponent = ({ props, block }) => {
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    backgroundColor: name
-      ? (p.fallbackColor ?? generateColorPair(name).bg)
-      : 'var(--pw-color-border)',
+    // The circle the visitor sees: the same override order as the container
+    // (backgroundColor, then fallbackColor, then the hashed theme pair).
+    backgroundColor:
+      p.backgroundColor ??
+      p.fallbackColor ??
+      (name ? generateColorPair(name).bg : 'var(--pw-color-border)'),
     // Explicit fallbackColor/backgroundColor overrides keep the historical
     // on-primary text; the hashed path uses its own matching pair; the
     // no-name border wash needs plain text.

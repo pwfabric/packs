@@ -2,7 +2,7 @@ import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
-import { controlLabelStyle, listOf, textOf } from '../../../lib/_shared-utils.js'
+import { CONTROL_BORDER, controlLabelStyle, listOf, textOf } from '../../../lib/_shared-utils.js'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 
 // ============================================================
@@ -63,7 +63,12 @@ export const radioDefinition: BlockDefinition = {
 
 /** Each option row is at least 44px tall at phone width or on a coarse pointer (WCAG 2.5.8 / R3). */
 const RADIO_ROW_CSS =
-  '@media (max-width: 640px), (pointer: coarse) { [data-pw-radio-row] { min-height: 44px; } }'
+  '@media (max-width: 640px), (pointer: coarse) { [data-pw-radio-row] { min-height: 44px; } }' +
+  // The ring is drawn from the theme (a native radio with only accentColor
+  // stays a white UA circle on a dark ground). Under forced colours the system
+  // control comes back and the drawn dot steps aside.
+  ' @media (forced-colors: active) { [data-pw-radio-box] { appearance: auto !important; }' +
+  ' [data-pw-radio-mark] { display: none !important; } }'
 
 export const RadioBlock: BlockComponent = ({ props, block }) => {
   const { emit } = useSurfaceEvents()
@@ -96,6 +101,7 @@ export const RadioBlock: BlockComponent = ({ props, block }) => {
   // Themeable label colour; defaults to the surface text token so the legacy
   // behaviour (hardcoded `var(--pw-color-text)`) is preserved when unset.
   const labelColor = (props.labelColor as string) ?? 'var(--pw-color-text)'
+  const ringInk = typeof props.labelColor === 'string' && props.labelColor ? props.labelColor : CONTROL_BORDER
   const stateKey = typeof props.stateKey === 'string' && props.stateKey ? props.stateKey : undefined
 
   const groupStyle: React.CSSProperties = {
@@ -145,6 +151,7 @@ export const RadioBlock: BlockComponent = ({ props, block }) => {
       <div style={optionsStyle}>
         {options.map((opt) => (
           <label key={opt.value} style={optionStyle} data-pw-radio-row="">
+            <span style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
             <input
               type="radio"
               name={name}
@@ -152,17 +159,23 @@ export const RadioBlock: BlockComponent = ({ props, block }) => {
               checked={selected === opt.value}
               required={required}
               disabled={disabled}
+              data-pw-radio-box=""
               style={{
+                display: 'block',
+                appearance: 'none',
+                boxSizing: 'border-box',
+                margin: 0,
                 width: '16px',
                 height: '16px',
-                // Checked fill follows the theme primary token (re-skins with
-                // the surface; falls back to the UA accent).
+                borderRadius: '50%',
+                // The CONTROL edge the text fields use (WCAG 1.4.11), on the
+                // card; a set labelColor (a radio on a coloured band) edges the
+                // ring in that ink instead. Picked, the ring fills primary.
+                border: `1px solid ${selected === opt.value ? 'var(--pw-color-primary)' : ringInk}`,
+                backgroundColor: selected === opt.value ? 'var(--pw-color-primary)' : 'var(--pw-color-card)',
+                cursor: disabled ? 'not-allowed' : 'pointer',
+                // Kept for forced colours, where the system control returns.
                 accentColor: 'var(--pw-color-primary)',
-                // Tie the unchecked control outline to the label colour so the
-                // radio dot stays visible on a dark surface. Defaults to the
-                // text token, matching the prior (UA-default) appearance.
-                borderColor: labelColor,
-                color: labelColor,
               }}
               onChange={() => {
                 setSelected(opt.value)
@@ -179,6 +192,20 @@ export const RadioBlock: BlockComponent = ({ props, block }) => {
                 })
               }}
             />
+            {selected === opt.value ? (
+              <svg
+                data-pw-radio-mark=""
+                aria-hidden="true"
+                width="100%"
+                height="100%"
+                viewBox="0 0 16 16"
+                fill="var(--pw-color-text-on-primary)"
+                style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
+              >
+                <circle cx="8" cy="8" r="3" />
+              </svg>
+            ) : null}
+            </span>
             {opt.label}
           </label>
         ))}

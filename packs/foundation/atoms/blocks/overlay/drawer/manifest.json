@@ -38,6 +38,24 @@
         "bindable": true
       },
       {
+        "name": "triggerVariant",
+        "type": "\"primary\" | \"secondary\" | \"accent\" | \"outline\" | \"ghost\" | \"destructive\"",
+        "jsonSchema": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary",
+            "accent",
+            "outline",
+            "ghost",
+            "destructive"
+          ],
+          "description": "Look of the built-in trigger button — the same variants as control.button and the modal's trigger (a secondary action such as Filters beside a primary one)."
+        },
+        "bindable": false,
+        "default": "primary"
+      },
+      {
         "name": "defaultOpen",
         "type": "boolean",
         "jsonSchema": {
@@ -114,6 +132,7 @@
       }
     ],
     "defaultProps": {
+      "triggerVariant": "primary",
       "defaultOpen": false,
       "placement": "right",
       "size": "md",

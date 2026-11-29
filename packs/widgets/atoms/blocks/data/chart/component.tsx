@@ -386,7 +386,18 @@ export const ChartBlock: BlockComponent = ({ props, block, context }) => {
             )}
 
             {variant !== 'sparkline' && variant !== 'bar' && lastPoint && (
-              <circle cx={x(n - 1).toFixed(2)} cy={y(lastPoint.value).toFixed(2)} r="2.5" fill={color} vectorEffect="non-scaling-stroke" />
+              // The end dot. The plot stretches (preserveAspectRatio="none"), so
+              // a <circle> drew as an ellipse; a near-zero stroke with a round
+              // cap and a non-scaling stroke is a round 5px dot at any width.
+              <path
+                data-chart-end=""
+                d={`M${x(n - 1).toFixed(2)} ${y(lastPoint.value).toFixed(2)}h0.01`}
+                fill="none"
+                stroke={color}
+                strokeWidth={5}
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
             )}
           </svg>
         </div>

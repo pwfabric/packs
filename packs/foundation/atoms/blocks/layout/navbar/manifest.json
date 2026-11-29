@@ -46,8 +46,17 @@
         "bindable": true
       },
       {
+        "name": "logoCarriesName",
+        "type": "boolean",
+        "description": "The logo image already shows the name (a wordmark): with a logo, the name (logoText) becomes its alt text and is not drawn beside it; with no logo, the name is drawn. Unset: the name is drawn beside the logo.",
+        "jsonSchema": {
+          "type": "boolean"
+        },
+        "bindable": false
+      },
+      {
         "name": "links",
-        "type": "[{label, href, items?: [{label, href}], megaColumns?: [{heading?, items: [{label, href?, icon?, description?}]}], feature?: {title, description?, href?, icon?}}]",
+        "type": "[{label, href, icon?, items?: [{label, href}], megaColumns?: [{heading?, items: [{label, href?, icon?, description?}]}], feature?: {title, description?, href?, icon?}}]",
         "jsonSchema": {
           "type": "array",
           "items": {
@@ -58,6 +67,10 @@
               },
               "href": {
                 "type": "string"
+              },
+              "icon": {
+                "type": "string",
+                "description": "An icon name, for the bottom bar a shell feeds the same list to; the top bar draws the label alone."
               },
               "items": {
                 "type": "array",
@@ -391,7 +404,7 @@
       {
         "name": "contentMaxWidth",
         "type": "number | string",
-        "description": "Keep the bar's contents within this width, centred, while its background and bottom line stay full width — set it to the page's own width so the logo lines up with the content. A number is px; a string is a CSS length (\"90rem\") or a var(). Unset: the contents span the bar.",
+        "description": "Keep the bar's contents within this width, centred, while its background and bottom line stay full width — set it to the page's own width so the logo lines up with the content. A number is px; a string is a CSS length (\"90rem\", \"72ch\", \"100dvw\"), a var() with or without a fallback (\"var(--pw-layout-container-max-width, 1280px)\"), or calc(), min(), max() or clamp() of those. Any other string is ignored. Unset: the contents span the bar.",
         "jsonSchema": {
           "type": [
             "number",

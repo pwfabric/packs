@@ -13,6 +13,8 @@ import * as React from 'react'
 import { render, cleanup, fireEvent, act, screen } from '@testing-library/react'
 import { BehaviorSurfaceProvider } from '@pwfabric/runtime'
 import { ModalBlock } from '../atoms/blocks/overlay/modal/component.js'
+import { DrawerBlock } from '../atoms/blocks/overlay/drawer/component.js'
+import { TRIGGER_VARIANTS } from '../atoms/lib/_shared-utils.js'
 import { IconBlock } from '../atoms/blocks/control/icon/component.js'
 import { AccordionBlock } from '../atoms/blocks/container/accordion/component.js'
 import { AnnouncementBarBlock } from '../atoms/blocks/layout/announcement-bar/component.js'
@@ -140,5 +142,35 @@ describe('dropdown', () => {
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
     expect(document.activeElement).toBe(trigger)
+  })
+})
+
+describe('drawer trigger variant', () => {
+  it('defaults to primary, like the modal', () => {
+    mount(el(DrawerBlock, 'd', 'drawer', { triggerLabel: 'Filters' }))
+    const t = screen.getByRole('button', { name: 'Filters' })
+    expect(t.style.backgroundColor).toBe('var(--pw-color-primary)')
+  })
+
+  it('takes the same six variants as the modal trigger', () => {
+    for (const v of ['primary', 'secondary', 'accent', 'outline', 'ghost', 'destructive']) {
+      cleanup()
+      mount(el(DrawerBlock, 'd', 'drawer', { triggerLabel: 'Filters', triggerVariant: v }))
+      const t = screen.getByRole('button', { name: 'Filters' })
+      expect(t.style.backgroundColor).toBe(TRIGGER_VARIANTS[v]!.backgroundColor)
+    }
+    cleanup()
+    mount(el(DrawerBlock, 'd', 'drawer', { triggerLabel: 'Filters', triggerVariant: 'outline' }))
+    expect(screen.getByRole('button', { name: 'Filters' }).style.color).toContain('--pw-color-primary-ink')
+  })
+
+  it('the manifest offers the modal\'s enum', async () => {
+    const opt = { with: { type: 'json' } } as const
+    const d = (await import('../atoms/blocks/overlay/drawer/manifest.json', opt)).default as { definition: { props: { name: string; jsonSchema: { enum?: string[] }; default?: unknown }[] } }
+    const m = (await import('../atoms/blocks/overlay/modal/manifest.json', opt)).default as typeof d
+    const dp = d.definition.props.find((x) => x.name === 'triggerVariant')
+    const mp = m.definition.props.find((x) => x.name === 'triggerVariant')
+    expect(dp?.jsonSchema.enum).toEqual(mp?.jsonSchema.enum)
+    expect(dp?.default).toBe('primary')
   })
 })

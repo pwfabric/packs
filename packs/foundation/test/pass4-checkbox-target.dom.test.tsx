@@ -51,4 +51,22 @@ describe('checkbox in a form', () => {
     const css = Array.from(document.querySelectorAll('style')).map((s) => s.textContent).join('')
     expect(css).toContain('[data-pw-check-box] { width: 24px !important; height: 24px !important; }')
   })
+
+  it('the drawn box keeps the 44px row, and its mark grows with the box', () => {
+    render(
+      <BehaviorSurfaceProvider surfaceId="s" onEvent={() => {}}>
+        {el(CheckboxBlock, 'c', 'checkbox', { name: 'c', label: 'News', checked: true })}
+      </BehaviorSurfaceProvider>
+    )
+    const css = Array.from(document.querySelectorAll('style')).map((s) => s.textContent).join('')
+    expect(css).toContain('[data-pw-row-hit] { min-height: 44px !important; }')
+    const row = document.querySelector('[data-pw-row-hit]') as HTMLElement
+    expect(row.tagName).toBe('LABEL')
+    // The mark lies over the box (absolute, inset 0): the box alone sizes the wrapper, so the mark is the box's size at 16px and at 24px.
+    const mark = row.querySelector('[data-pw-check-mark]') as SVGElement
+    expect(mark.getAttribute('width')).toBe('100%')
+    expect(mark.parentElement?.contains(document.getElementById('c-box'))).toBe(true)
+    expect(mark.style.position).toBe('absolute')
+    expect(mark.parentElement?.style.position).toBe('relative')
+  })
 })

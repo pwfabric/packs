@@ -31,6 +31,7 @@ import {
   styleParenFindings,
   inlineOutlineFindings,
 } from './lib/source-rules.mjs'
+import { chromeOfSnippet } from './lib/shell-chrome.mjs'
 import { isWired, wiringFindings, rowFindings, wiringSlotTokens, slotDeclarations, WIRING_FIELDS } from './lib/wiring-rules.mjs'
 
 /**
@@ -835,46 +836,9 @@ function checkShell(file, p) {
  * A shell that declares `rail` while its snippet carries a navbar AND a rail
  * is really a composite. A declaration nothing checks is a comment: everything
  * downstream (the mobile rule, the gate, an editor canvas) trusts "rail" and
- * adapts the wrong chrome.
- *
- * Detection is structural, not by name: a navbar-family block at the shell's
- * top level means a top bar; a rail-family block means a rail. Both means
- * composite; neither means none.
+ * adapts the wrong chrome. The detection (structural, by visible width) is
+ * `chromeOfSnippet` in tools/lib/shell-chrome.mjs.
  */
-const TOPBAR_TYPES = ['navbar', 'announcement-bar']
-const RAIL_TYPES = ['tree-view', 'sidebar', 'app-rail']
-/**
- * A bottom bar is detected like the others: `layout.bottom-bar` expresses it,
- * so a shell declaring `bottombar` is held to carrying one.
- */
-const BOTTOMBAR_TYPES = ['bottom-bar']
-
-function chromeOfSnippet(snippet) {
-  const seen = new Set()
-  const walk = (n) => {
-    if (Array.isArray(n)) return n.forEach(walk)
-    if (!n || typeof n !== 'object') return
-    if (typeof n.type === 'string') {
-      if (TOPBAR_TYPES.includes(n.type)) seen.add('top')
-      if (RAIL_TYPES.includes(n.type)) seen.add('rail')
-      if (BOTTOMBAR_TYPES.includes(n.type)) seen.add('bottom')
-    }
-    for (const c of n.children ?? []) walk(c)
-  }
-  walk(snippet)
-  // The model names exactly one composite — a top bar AND a rail. A bottom bar
-  // paired with either is a shape the vocabulary cannot say, so it is reported
-  // as itself rather than silently folded into `composite`.
-  if (seen.has('bottom') && (seen.has('top') || seen.has('rail'))) {
-    return `bottombar + ${seen.has('top') ? 'topbar' : ''}${seen.has('top') && seen.has('rail') ? ' + ' : ''}${seen.has('rail') ? 'rail' : ''}`
-  }
-  if (seen.has('top') && seen.has('rail')) return 'composite'
-  if (seen.has('rail')) return 'rail'
-  if (seen.has('top')) return 'topbar'
-  if (seen.has('bottom')) return 'bottombar'
-  return 'none'
-}
-
 function checkShellShape(file, p) {
   if (p.role !== 'shell' || !p.snippet) return
   const actual = chromeOfSnippet(p.snippet)

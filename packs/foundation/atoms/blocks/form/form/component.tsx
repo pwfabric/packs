@@ -395,7 +395,7 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
     borderRadius: 'var(--pw-button-radius, var(--pw-border-radius))',
     cursor: submitting ? 'wait' : 'pointer',
     opacity: submitting ? 0.65 : undefined,
-    fontWeight: 500,
+    fontWeight: 'var(--pw-font-weight-heading, 600)',
     fontFamily: 'inherit',
     fontSize: 'inherit',
   }
@@ -410,6 +410,7 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
     border: '1px solid var(--pw-color-border)',
     borderRadius: 'var(--pw-button-radius, var(--pw-border-radius))',
     cursor: 'pointer',
+    fontWeight: 'var(--pw-font-weight-heading, 600)',
     fontFamily: 'inherit',
     fontSize: 'inherit',
   }
@@ -439,7 +440,7 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
     border: '1px solid var(--pw-color-control-border, var(--pw-color-border))',
     borderRadius: 'var(--pw-button-radius, var(--pw-border-radius))',
     cursor: 'pointer',
-    fontWeight: 500,
+    fontWeight: 'var(--pw-font-weight-heading, 600)',
     fontFamily: 'inherit',
     fontSize: 'inherit',
     textDecoration: 'none',

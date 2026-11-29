@@ -223,25 +223,56 @@ export function placeAccountInBar<T extends BarItem>(
 
 /**
  * Publishes a fixed bottom bar's height on the document root while it is
- * mounted — `--pw-bottom-bar-height: <n>px` and `data-pw-bottom-bar-height` —
- * so anything the host floats above the page (toasts, a chat launcher) can sit
- * above the bar instead of on it.
+ * mounted AND displayed — `--pw-bottom-bar-height: <n>px` and
+ * `data-pw-bottom-bar-height` — so anything the host floats above the page
+ * (toasts, a chat launcher) can sit above the bar instead of on it.
+ *
+ * A shell hides its bar from md up (`layout.hideOn`) and shows a navbar there;
+ * the hidden bar stays mounted, so being mounted is not enough. With `ref` (the
+ * bar's in-flow wrapper) the variable is set only while that element has
+ * client rects — none when it, or a wrapper around it, is `display: none` —
+ * and rechecked on every resize, which is when a breakpoint is crossed.
  */
-export function useBottomBarHeightVar(height: number, active: boolean): void {
+export function useBottomBarHeightVar(
+  height: number,
+  active: boolean,
+  ref?: React.RefObject<HTMLElement | null>
+): void {
   React.useEffect(() => {
     if (!active || typeof document === 'undefined') return
     const root = document.documentElement
     const value = `${height}px`
-    root.style.setProperty('--pw-bottom-bar-height', value)
-    root.setAttribute('data-pw-bottom-bar-height', String(height))
-    return () => {
+    let wrote = false
+    const write = () => {
+      root.style.setProperty('--pw-bottom-bar-height', value)
+      root.setAttribute('data-pw-bottom-bar-height', String(height))
+      wrote = true
+    }
+    const undo = () => {
       // Only undo what this bar wrote — a second bar may have replaced it.
-      if (root.style.getPropertyValue('--pw-bottom-bar-height') === value) {
+      if (wrote && root.style.getPropertyValue('--pw-bottom-bar-height') === value) {
         root.style.removeProperty('--pw-bottom-bar-height')
         root.removeAttribute('data-pw-bottom-bar-height')
       }
+      wrote = false
     }
-  }, [height, active])
+    if (!ref) {
+      write()
+      return undo
+    }
+    const sync = () => {
+      const el = ref.current
+      const shown = !!el && el.getClientRects().length > 0
+      if (shown && !wrote) write()
+      else if (!shown && wrote) undo()
+    }
+    sync()
+    window.addEventListener('resize', sync)
+    return () => {
+      window.removeEventListener('resize', sync)
+      undo()
+    }
+  }, [height, active, ref])
 }
 
 // ============================================================

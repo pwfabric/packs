@@ -7,6 +7,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import * as React from 'react'
 import { render, cleanup } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -61,5 +62,58 @@ describe('navbar: children sit in the band', () => {
     expect(nav.allowedChildTraits).toEqual(['nav-utility'])
     expect(manifest('control/language-switch').definition.traits).toContain('nav-utility')
     expect(manifest('control/theme-toggle').definition.traits).toContain('nav-utility')
+  })
+})
+
+describe('navbar: contentMaxWidth takes the widths a page states', () => {
+  const html = (contentMaxWidth: unknown): string => {
+    const Comp = NavbarBlock as unknown as React.FC<Record<string, unknown>>
+    const p = { logoText: 'Studio', contentMaxWidth }
+    return renderToString(
+      <BehaviorSurfaceProvider surfaceId="t" onEvent={() => {}}>
+        <Comp props={applied('navbar', p)} block={{ id: 'nav', type: 'navbar', props: p, layout: {} }} context={{ interactionMode: 'live' }} />
+      </BehaviorSurfaceProvider>,
+    )
+  }
+  const centred = (w: string) => `calc((100% - ${w}) / 2 + var(--pw-navbar-padding-inline, 24px))`
+
+  it.each([
+    '1280px',
+    '90rem',
+    '72ch',
+    '100dvw',
+    '80vh',
+    'var(--pw-layout-container-max-width)',
+    'var(--pw-layout-container-max-width, 1280px)',
+    'calc(100% - 2rem)',
+    'min(1280px, 100% - 2rem)',
+    'max(60ch, 40rem)',
+    'clamp(40rem, 90vw, 80rem)',
+    'min(var(--pw-layout-container-max-width, 1280px), 96vw)',
+  ])('accepts %s', (w) => {
+    expect(html(w)).toContain(centred(w))
+  })
+
+  it.each([
+    '1px; color: red',
+    '1px } body { color: red',
+    'url(https://x.test/a.png)',
+    'var(--x, url(a))',
+    'red',
+    'calc(100% - 2rem',
+    'expression(alert(1))',
+    '10pxx',
+    '',
+  ])('ignores %s', (w) => {
+    const out = html(w)
+    expect(out).not.toContain('calc((100%')
+    expect(out).toContain('padding-inline:var(--pw-navbar-padding-inline, 24px)')
+  })
+
+  it('the manifest names what it takes', () => {
+    const m = JSON.parse(readFileSync(join(HERE, '..', 'atoms', 'blocks', 'layout', 'navbar', 'manifest.json'), 'utf8')) as { definition: { props: { name: string; description?: string }[] } }
+    const d = m.definition.props.find((x) => x.name === 'contentMaxWidth')?.description ?? ''
+    expect(d).toContain('var(--pw-layout-container-max-width, 1280px)')
+    expect(d).toMatch(/calc\(\)/)
   })
 })

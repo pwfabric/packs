@@ -112,7 +112,10 @@ export const BottomBarBlock: BlockComponent = ({ props, block, context }) => {
   const activeHref = props.activeHref as string | undefined
   const fixed = p.position !== 'static'
   const height = p.height
-  useBottomBarHeightVar(height, fixed)
+  // The wrapper is the element a shell hides from md up: the height is
+  // published only while it is displayed.
+  const wrapRef = React.useRef<HTMLDivElement>(null)
+  useBottomBarHeightVar(height, fixed, wrapRef)
 
   const barStyle: React.CSSProperties = {
     display: 'flex',
@@ -158,6 +161,7 @@ export const BottomBarBlock: BlockComponent = ({ props, block, context }) => {
     // a fixed bar overlays the last band of the page — the page looks finished
     // in a screenshot and hides its own final row in a browser.
     <div
+      ref={wrapRef}
       id={block.id}
       data-block-id={block.id}
       data-block-type="bottom-bar"

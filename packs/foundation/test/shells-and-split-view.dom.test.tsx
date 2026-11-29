@@ -26,6 +26,7 @@ import { FormBlock } from '../atoms/blocks/form/form/component.js'
 import { SegmentedControlBlock } from '../atoms/blocks/form/segmented-control/component.js'
 import { SplitViewBlock } from '../atoms/blocks/layout/split-view/component.js'
 import { ImageBlock } from '../atoms/blocks/media/image/component.js'
+import { NavbarBlock } from '../atoms/blocks/layout/navbar/component.js'
 import { applied } from '../../../tools/test-support/applied-props.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -122,6 +123,95 @@ describe('brand slot — every chrome-less and bottom-bar shell names the app in
       expect((images[0]!.props as { src?: string }).src).toBe('https://cdn.example.com/logo.png')
       const texts = blocks.filter((b) => b.type === 'text').map((b) => (b.props as { content?: string }).content)
       expect(texts).toContain('Balance Pilates')
+    })
+  }
+})
+
+// ── bottom-bar shells on a wide screen ────────────────────────────────────────
+
+/**
+ * On a desktop the bottom-bar shells kept the bar: four tabs pinned to the
+ * bottom of a 1440px window, the app had no top navigation and the sign-in
+ * sat at the bottom edge. From md up the bar now hides and a navbar with the
+ * same destinations takes the brand row; below md nothing changes.
+ */
+const WIDE = ['md', 'lg', 'xl', '2xl']
+const BOTTOMBAR_SHELLS = ['shell-bottombar-flow', 'shell-bottombar-grid', 'shell-bottombar-dense']
+
+describe('bottom-bar shells: a bar on a phone, a top navbar from md up', () => {
+  for (const shell of BOTTOMBAR_SHELLS) {
+    const atom = JSON.parse(readFileSync(join(here, '..', 'atoms', 'patterns', `${shell}.json`), 'utf8'))
+    const ITEMS = [
+      { label: 'Home', href: '/', icon: 'home' },
+      { label: 'Menu', href: '/menu', icon: 'list' },
+    ]
+    const blocks = () => shellAsRendered(shell, { BRAND: 'Corner Cafe', LOGO: '', BAR_ITEMS: ITEMS, ACTIVE: '/menu' })
+
+    it(`${shell}: the bar hides from md up`, () => {
+      const bar = blocks().find((b) => b.type === 'bottom-bar')!
+      expect(bar.layout?.hideOn).toEqual(WIDE)
+    })
+
+    it(`${shell}: the brand row hides from md up and a navbar shows there with the same items`, () => {
+      const all = blocks()
+      const brand = all.find((b) => b.id === 'shell-brand')!
+      expect(brand.layout?.hideOn).toEqual(WIDE)
+      const navs = all.filter((b) => b.type === 'navbar')
+      expect(navs).toHaveLength(1)
+      const nav = navs[0]!
+      expect(nav.layout?.showOn).toEqual(WIDE)
+      expect(nav.props).toMatchObject({
+        logoText: 'Corner Cafe',
+        logoSrc: '',
+        links: ITEMS,
+        activeHref: '/menu',
+        contentMaxWidth: 'var(--pw-layout-container-max-width, 1280px)',
+      })
+      // its contents line up with the page column: the same width and the same inset
+      const content = all.find((b) => b.id === 'shell-content')!
+      expect((nav.style as Record<string, unknown>)['--pw-navbar-padding-inline']).toBe((content.style as Record<string, unknown>)['paddingInline'])
+      expect(nav.props).toMatchObject({ contentMaxWidth: (content.style as Record<string, unknown>)['maxWidth'] })
+      // a sibling of the brand row in the shell's column, above the page
+      const top = (all[0]!.children ?? []) as Block[]
+      const at = (id: string) => top.findIndex((b) => b.id === id)
+      expect(at(nav.id)).toBeGreaterThanOrEqual(0)
+      expect(at(nav.id)).toBeLessThan(at('shell-content'))
+    })
+
+    it(`${shell}: from md up the brand is the logo OR the name, never both (a logo carries the name)`, () => {
+      const navOf = (fill: Record<string, unknown>) => {
+        const all = shellAsRendered(shell, { BRAND: 'Corner Cafe', BAR_ITEMS: ITEMS, ACTIVE: '/menu', ...fill })
+        const nav = all.find((b) => b.type === 'navbar')!
+        expect((nav.props as Record<string, unknown>)['logoCarriesName']).toBe(true)
+        return render(el(NavbarBlock, nav.id, 'navbar', nav.props as Record<string, unknown>, undefined, { interactionMode: 'live' })).container
+      }
+      const withLogo = navOf({ LOGO: 'https://cdn.example.com/wordmark.svg' })
+      const img = withLogo.querySelector('img[src="https://cdn.example.com/wordmark.svg"]')!
+      expect(img.getAttribute('alt')).toBe('Corner Cafe')
+      expect(withLogo.textContent).not.toContain('Corner Cafe')
+      cleanup()
+      const noLogo = navOf({ LOGO: '' })
+      expect(noLogo.querySelector('img')).toBeNull()
+      expect(noLogo.textContent).toContain('Corner Cafe')
+    })
+
+    it(`${shell}: the bar's items are links the navbar declares (no key it does not read)`, () => {
+      const schema = (path: string, prop: string) =>
+        (JSON.parse(readFileSync(join(here, '..', 'atoms', 'blocks', path, 'manifest.json'), 'utf8')).definition.props as { name: string; jsonSchema: { items: { properties: Record<string, unknown> } } }[]).find((x) => x.name === prop)!.jsonSchema.items.properties
+      const linkKeys = Object.keys(schema('layout/navbar', 'links'))
+      for (const key of Object.keys(schema('layout/bottom-bar', 'items'))) expect(linkKeys).toContain(key)
+    })
+
+    it(`${shell}: lists navbar in usesBlocks and tells the app to place the account in both`, () => {
+      expect(atom.usesBlocks).toContain('navbar')
+      const said = JSON.stringify(atom.knowledge)
+      expect(said).toContain('\\"placement\\": [\\"bottom-bar\\", \\"navbar\\"]')
+      expect(said).not.toContain('Adding a top bar too')
+    })
+
+    it(`${shell}: mobileCollapse says the bar becomes a top bar from md up`, () => {
+      expect(atom.mobileCollapse).toMatch(/768px/)
+      expect(atom.mobileCollapse).not.toMatch(/on desktop the bar stays put/)
     })
   }
 })

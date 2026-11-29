@@ -29,7 +29,7 @@ const CHECK = process.argv.includes('--check')
 export const CHROME_COLLAPSE = {
   topbar: 'The top bar collapses into a drawer; links are listed in one column.',
   rail: 'The rail does not thin: it TURNS INTO a bottom bar or a collapsible drawer.',
-  bottombar: 'Already the narrow-screen form — on desktop the bar stays put, the destinations spread.',
+  bottombar: 'Already the narrow-screen form — from 768px (md) up the bar and the brand row give way to a top bar with the same destinations.',
   composite: 'The rail becomes a bottom bar, the top bar stays — two navigations never stack on one screen.',
   none: 'Already the mobile form; desktop is its widening. The column widens, the structure does not change.',
 }
