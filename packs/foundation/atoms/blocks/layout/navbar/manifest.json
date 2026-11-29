@@ -47,7 +47,7 @@
       },
       {
         "name": "links",
-        "type": "[{label, href, items?: [{label, href}], megaColumns?: [{heading?, items: [{label, href?, icon?, description?}]}], feature?: {title, description?, href?, icon?}}]",
+        "type": "[{label, href, icon?, items?: [{label, href}], megaColumns?: [{heading?, items: [{label, href?, icon?, description?}]}], feature?: {title, description?, href?, icon?}}]",
         "jsonSchema": {
           "type": "array",
           "items": {
@@ -58,6 +58,10 @@
               },
               "href": {
                 "type": "string"
+              },
+              "icon": {
+                "type": "string",
+                "description": "An icon name, for the bottom bar a shell feeds the same list to; the top bar draws the label alone."
               },
               "items": {
                 "type": "array",

@@ -173,6 +173,13 @@ describe('bottom-bar shells: a bar on a phone, a top navbar from md up', () => {
       expect(at(nav.id)).toBeLessThan(at('shell-content'))
     })
 
+    it(`${shell}: the bar's items are links the navbar declares (no key it does not read)`, () => {
+      const schema = (path: string, prop: string) =>
+        (JSON.parse(readFileSync(join(here, '..', 'atoms', 'blocks', path, 'manifest.json'), 'utf8')).definition.props as { name: string; jsonSchema: { items: { properties: Record<string, unknown> } } }[]).find((x) => x.name === prop)!.jsonSchema.items.properties
+      const linkKeys = Object.keys(schema('layout/navbar', 'links'))
+      for (const key of Object.keys(schema('layout/bottom-bar', 'items'))) expect(linkKeys).toContain(key)
+    })
+
     it(`${shell}: lists navbar in usesBlocks and tells the app to place the account in both`, () => {
       expect(atom.usesBlocks).toContain('navbar')
       const said = JSON.stringify(atom.knowledge)
