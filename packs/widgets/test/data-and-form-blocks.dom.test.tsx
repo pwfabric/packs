@@ -232,6 +232,27 @@ describe('chart', () => {
     const spark = mount(el(ChartBlock, 's', 'chart', { variant: 'sparkline', data }))
     expect(spark.container.querySelector('[data-chart-scale]')).toBeNull()
   })
+  it('the end marker is a round dot in a stretched plot, not an ellipse', () => {
+    // The plot is preserveAspectRatio="none": a <circle> stretched with it
+    // into an ellipse. The marker is a near-zero stroke with a round cap and a
+    // non-scaling stroke, so it is round at any width.
+    const data = [{ label: 'a', value: 3 }, { label: 'b', value: 7 }]
+    for (const variant of ['line', 'area']) {
+      cleanup()
+      const { container } = mount(el(ChartBlock, 'c', 'chart', { variant, data }))
+      expect(container.querySelector('svg circle')).toBeNull()
+      const dot = container.querySelector('[data-chart-end]') as SVGPathElement
+      expect(dot).not.toBeNull()
+      expect(dot.getAttribute('stroke-linecap')).toBe('round')
+      expect(dot.getAttribute('stroke-width')).toBe('5')
+      expect(dot.getAttribute('vector-effect')).toBe('non-scaling-stroke')
+      expect(dot.getAttribute('fill')).toBe('none')
+      expect(dot.getAttribute('d')).toMatch(/^M[\d.]+ [\d.]+h0\.01$/)
+    }
+    cleanup()
+    const spark = mount(el(ChartBlock, 's', 'chart', { variant: 'sparkline', data }))
+    expect(spark.container.querySelector('[data-chart-end]')).toBeNull()
+  })
   it('a negative minimum gets a round floor; the zero line is solid', () => {
     const { container } = mount(el(ChartBlock, 'c', 'chart', { data: [{ label: 'a', value: -3 }, { label: 'b', value: 8 }] }))
     expect(Array.from(container.querySelectorAll('[data-chart-scale] span')).map((s) => s.textContent)).toEqual(['-5', '0', '5', '10'])
