@@ -26,6 +26,7 @@ import { FormBlock } from '../atoms/blocks/form/form/component.js'
 import { SegmentedControlBlock } from '../atoms/blocks/form/segmented-control/component.js'
 import { SplitViewBlock } from '../atoms/blocks/layout/split-view/component.js'
 import { ImageBlock } from '../atoms/blocks/media/image/component.js'
+import { NavbarBlock } from '../atoms/blocks/layout/navbar/component.js'
 import { applied } from '../../../tools/test-support/applied-props.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -166,11 +167,32 @@ describe('bottom-bar shells: a bar on a phone, a top navbar from md up', () => {
         activeHref: '/menu',
         contentMaxWidth: 'var(--pw-layout-container-max-width, 1280px)',
       })
+      // its contents line up with the page column: the same width and the same inset
+      const content = all.find((b) => b.id === 'shell-content')!
+      expect((nav.style as Record<string, unknown>)['--pw-navbar-padding-inline']).toBe((content.style as Record<string, unknown>)['paddingInline'])
+      expect(nav.props).toMatchObject({ contentMaxWidth: (content.style as Record<string, unknown>)['maxWidth'] })
       // a sibling of the brand row in the shell's column, above the page
       const top = (all[0]!.children ?? []) as Block[]
       const at = (id: string) => top.findIndex((b) => b.id === id)
       expect(at(nav.id)).toBeGreaterThanOrEqual(0)
       expect(at(nav.id)).toBeLessThan(at('shell-content'))
+    })
+
+    it(`${shell}: from md up the brand is the logo OR the name, never both (a logo carries the name)`, () => {
+      const navOf = (fill: Record<string, unknown>) => {
+        const all = shellAsRendered(shell, { BRAND: 'Corner Cafe', BAR_ITEMS: ITEMS, ACTIVE: '/menu', ...fill })
+        const nav = all.find((b) => b.type === 'navbar')!
+        expect((nav.props as Record<string, unknown>)['logoCarriesName']).toBe(true)
+        return render(el(NavbarBlock, nav.id, 'navbar', nav.props as Record<string, unknown>, undefined, { interactionMode: 'live' })).container
+      }
+      const withLogo = navOf({ LOGO: 'https://cdn.example.com/wordmark.svg' })
+      const img = withLogo.querySelector('img[src="https://cdn.example.com/wordmark.svg"]')!
+      expect(img.getAttribute('alt')).toBe('Corner Cafe')
+      expect(withLogo.textContent).not.toContain('Corner Cafe')
+      cleanup()
+      const noLogo = navOf({ LOGO: '' })
+      expect(noLogo.querySelector('img')).toBeNull()
+      expect(noLogo.textContent).toContain('Corner Cafe')
     })
 
     it(`${shell}: the bar's items are links the navbar declares (no key it does not read)`, () => {

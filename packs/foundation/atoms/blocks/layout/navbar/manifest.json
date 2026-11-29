@@ -46,6 +46,15 @@
         "bindable": true
       },
       {
+        "name": "logoCarriesName",
+        "type": "boolean",
+        "description": "The logo image already shows the name (a wordmark): with a logo, the name (logoText) becomes its alt text and is not drawn beside it; with no logo, the name is drawn. Unset: the name is drawn beside the logo.",
+        "jsonSchema": {
+          "type": "boolean"
+        },
+        "bindable": false
+      },
+      {
         "name": "links",
         "type": "[{label, href, icon?, items?: [{label, href}], megaColumns?: [{heading?, items: [{label, href?, icon?, description?}]}], feature?: {title, description?, href?, icon?}}]",
         "jsonSchema": {

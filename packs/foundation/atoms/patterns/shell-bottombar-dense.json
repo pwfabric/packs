@@ -59,11 +59,13 @@
         "style": {
           "position": "sticky",
           "top": "0",
-          "zIndex": "var(--pw-z-sticky, var(--pw-z-nav))"
+          "zIndex": "var(--pw-z-sticky, var(--pw-z-nav))",
+          "--pw-navbar-padding-inline": "max(16px, var(--pw-layout-surface-padding, 24px))"
         },
         "props": {
           "logoText": "{{BRAND}}",
           "logoSrc": "{{LOGO}}",
+          "logoCarriesName": true,
           "links": "{{BAR_ITEMS}}",
           "activeHref": "{{ACTIVE}}",
           "contentMaxWidth": "var(--pw-layout-container-max-width, 1280px)"

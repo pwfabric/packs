@@ -49,6 +49,11 @@ export interface NavbarProps {
   readonly logoText: string
   readonly logoSrc?: string
   /**
+   * The logo already shows the name (a wordmark): with a logo, the name is the
+   * image's alt and is not drawn beside it; with none, the name is drawn.
+   */
+  readonly logoCarriesName?: boolean
+  /**
    * Where the brand goes. Optional, and its absence is the point: left empty
    * the brand is plain text; given a route it becomes a real link home.
    */
@@ -614,6 +619,8 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
   const p = props as unknown as NavbarProps
   const logoText = textOf(p.logoText)
   const logoSrc = props.logoSrc as string | undefined
+  // A wordmark logo replaces the name instead of sitting beside it.
+  const nameInLogo = props.logoCarriesName === true && !!logoSrc
   /**
    * `#` IS NOT A DESTINATION.
    *
@@ -988,11 +995,12 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
         {logoSrc && (
           // Above the fold on every page: loaded eagerly, and its 28px height
           // is reserved (the width follows the picture) so nothing shifts.
-          // Its alt is empty: the brand's name is the text beside it, and an
-          // alt repeating it made a screen reader say the name twice.
-          <img src={logoSrc} alt="" height={28} loading="eager" decoding="async" style={{ height: '28px', width: 'auto', objectFit: 'contain' }} />
+          // Its alt is empty when the brand's name is the text beside it (an
+          // alt repeating it made a screen reader say the name twice); a
+          // wordmark (`logoCarriesName`) is the name, so it carries it as alt.
+          <img src={logoSrc} alt={nameInLogo ? logoText : ''} height={28} loading="eager" decoding="async" style={{ height: '28px', width: 'auto', objectFit: 'contain' }} />
         )}
-        {logoText}
+        {nameInLogo ? null : logoText}
         {logoTagline && <span data-pw-nav-tagline="" style={taglineStyle}>{logoTagline}</span>}
       </>
     )
