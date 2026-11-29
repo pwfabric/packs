@@ -102,3 +102,29 @@ describe('themes parse under surfaceThemeSchema', () => {
     expect(hits).toEqual([])
   })
 })
+
+describe('a theme says what it wears', () => {
+  // The words a model reads to pick a theme (knowledge.purpose, description)
+  // must match the values it resolves to: zinc said "8px corners" over a 6px
+  // radius.
+  type Theme = { description?: string; extends?: string; knowledge?: { purpose?: string }; theme?: { border?: { radius?: string } } }
+  const read = (f: string): Theme => JSON.parse(readFileSync(f, 'utf8')) as Theme
+  const radiusOf = (f: string): string | undefined => {
+    const m = read(f)
+    if (m.theme?.border?.radius !== undefined) return m.theme.border.radius
+    return m.extends ? radiusOf(join(f, '..', '..', m.extends, 'manifest.json')) : undefined
+  }
+  const manifests = themeManifests()
+
+  it.each(manifests.map((f) => [relative(REPO, f), f]))('%s: a corner figure is its resolved radius', (_n, f) => {
+    const m = read(f)
+    const radius = radiusOf(f)
+    for (const text of [m.knowledge?.purpose ?? '', m.description ?? '']) {
+      for (const hit of text.matchAll(/(\d+(?:\.\d+)?px) corners/g)) expect(hit[1]).toBe(radius)
+    }
+  })
+
+  it('positive control: the figure check reads a figure', () => {
+    expect([...'neutral, 8px corners, light'.matchAll(/(\d+(?:\.\d+)?px) corners/g)].map((h) => h[1])).toEqual(['8px'])
+  })
+})

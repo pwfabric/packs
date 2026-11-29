@@ -12,7 +12,7 @@
     "light"
   ],
   "knowledge": {
-    "purpose": "A neutral look that gets out of the way: system sans, near-black primary, blue links, 8px corners, light shadows. It serves a shop, a service or a product page, and equally a tool, an admin screen or reference docs; its dark mode is a calm neutral one for screens people work in all day.",
+    "purpose": "A neutral look that gets out of the way: system sans, near-black primary, blue links, 6px corners, light shadows. It serves a shop, a service or a product page, and equally a tool, an admin screen or reference docs; its dark mode is a calm neutral one for screens people work in all day.",
     "useCases": [
       "A shop or a product site where photographs carry the colour",
       "A service or booking page that needs no brand palette yet",
