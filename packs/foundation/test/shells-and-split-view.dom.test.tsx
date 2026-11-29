@@ -126,6 +126,67 @@ describe('brand slot — every chrome-less and bottom-bar shell names the app in
   }
 })
 
+// ── bottom-bar shells on a wide screen ────────────────────────────────────────
+
+/**
+ * On a desktop the bottom-bar shells kept the bar: four tabs pinned to the
+ * bottom of a 1440px window, the app had no top navigation and the sign-in
+ * sat at the bottom edge. From md up the bar now hides and a navbar with the
+ * same destinations takes the brand row; below md nothing changes.
+ */
+const WIDE = ['md', 'lg', 'xl', '2xl']
+const BOTTOMBAR_SHELLS = ['shell-bottombar-flow', 'shell-bottombar-grid', 'shell-bottombar-dense']
+
+describe('bottom-bar shells: a bar on a phone, a top navbar from md up', () => {
+  for (const shell of BOTTOMBAR_SHELLS) {
+    const atom = JSON.parse(readFileSync(join(here, '..', 'atoms', 'patterns', `${shell}.json`), 'utf8'))
+    const ITEMS = [
+      { label: 'Home', href: '/', icon: 'home' },
+      { label: 'Menu', href: '/menu', icon: 'list' },
+    ]
+    const blocks = () => shellAsRendered(shell, { BRAND: 'Corner Cafe', LOGO: '', BAR_ITEMS: ITEMS, ACTIVE: '/menu' })
+
+    it(`${shell}: the bar hides from md up`, () => {
+      const bar = blocks().find((b) => b.type === 'bottom-bar')!
+      expect(bar.layout?.hideOn).toEqual(WIDE)
+    })
+
+    it(`${shell}: the brand row hides from md up and a navbar shows there with the same items`, () => {
+      const all = blocks()
+      const brand = all.find((b) => b.id === 'shell-brand')!
+      expect(brand.layout?.hideOn).toEqual(WIDE)
+      const navs = all.filter((b) => b.type === 'navbar')
+      expect(navs).toHaveLength(1)
+      const nav = navs[0]!
+      expect(nav.layout?.showOn).toEqual(WIDE)
+      expect(nav.props).toMatchObject({
+        logoText: 'Corner Cafe',
+        logoSrc: '',
+        links: ITEMS,
+        activeHref: '/menu',
+        contentMaxWidth: 'var(--pw-layout-container-max-width, 1280px)',
+      })
+      // a sibling of the brand row in the shell's column, above the page
+      const top = (all[0]!.children ?? []) as Block[]
+      const at = (id: string) => top.findIndex((b) => b.id === id)
+      expect(at(nav.id)).toBeGreaterThanOrEqual(0)
+      expect(at(nav.id)).toBeLessThan(at('shell-content'))
+    })
+
+    it(`${shell}: lists navbar in usesBlocks and tells the app to place the account in both`, () => {
+      expect(atom.usesBlocks).toContain('navbar')
+      const said = JSON.stringify(atom.knowledge)
+      expect(said).toContain('\\"placement\\": [\\"bottom-bar\\", \\"navbar\\"]')
+      expect(said).not.toContain('Adding a top bar too')
+    })
+
+    it(`${shell}: mobileCollapse says the bar becomes a top bar from md up`, () => {
+      expect(atom.mobileCollapse).toMatch(/768px/)
+      expect(atom.mobileCollapse).not.toMatch(/on desktop the bar stays put/)
+    })
+  }
+})
+
 // ── split-view on a phone and with scroll ─────────────────────────────────────
 
 /** A ResizeObserver that reports the block's box as `width` px wide. */
