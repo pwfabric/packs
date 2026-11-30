@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { CONTROL_BORDER, HIT_AREA_CSS, ICON_PATHS, inkOn, listOf, safeHref, textOf, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { CONTROL_BORDER, HIT_AREA_CSS, ICON_PATHS, inkOn, listOf, safeHref, searchFold, textOf, PRESS_CSS } from '../../../lib/_shared-utils.js'
 import { useAppMessage } from '@pwfabric/runtime'
 
 /** Stacked-card layout for a narrow table (see the render). */
@@ -337,17 +337,17 @@ export const TableBlock: BlockComponent = ({ props, block, context }) => {
   const [sort, setSort] = React.useState<{ key: string; dir: 'asc' | 'desc' } | null>(null)
   const [filter, setFilter] = React.useState('')
 
-  // Displayed rows: first the global filter (a case-insensitive substring over
-  // every column value), then sorting (numeric-aware, Turkish locale — "2" <
+  // Displayed rows: first the global filter (a substring over every column
+  // value, both sides through the search fold: case, Turkish I and accents), then sorting (numeric-aware, Turkish locale — "2" <
   // "10", dotted/dotless I handled). Column keys resolve through the same
   // getNestedValue path as the cells. With both features off, rawData passes
   // through unchanged.
   const data = React.useMemo(() => {
     let rows = rawData
     if (filterable && filter.trim()) {
-      const q = filter.trim().toLocaleLowerCase('tr').replace(/ı/g, 'i')
+      const q = searchFold(filter.trim())
       rows = rows.filter((row) =>
-        columns.some((col) => filterText(getNestedValue(row, col.key), col, context.locale).toLocaleLowerCase('tr').replace(/ı/g, 'i').includes(q))
+        columns.some((col) => searchFold(filterText(getNestedValue(row, col.key), col, context.locale)).includes(q))
       )
     }
     if (sortable && sort) {

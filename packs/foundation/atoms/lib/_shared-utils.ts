@@ -1015,3 +1015,16 @@ export function gradientOf(v: unknown): string | undefined {
   }
   return undefined
 }
+
+/**
+ * THE SEARCH FOLD — how a visitor's search compares text, the same in every
+ * block and in the engine's query filter (contracts foldForSearch, engine
+ * 3.11): lower-cased under Turkish rules, decomposed with the combining marks
+ * removed, then ı read as i. I, İ, ı and i are one letter, and ş, ç, ğ, ö, ü,
+ * é and the like meet their plain letters: "isik" finds "Işık", "sis" finds
+ * "şiş". Written here, not imported, so the pack keeps working on engines
+ * before 3.11.
+ */
+export function searchFold(s: string): string {
+  return s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i')
+}
