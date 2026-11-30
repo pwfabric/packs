@@ -112,6 +112,16 @@ export function comboboxOptions(raw: unknown, labelKey?: string, valueKey?: stri
   return out
 }
 
+/**
+ * The search fold: I, İ, ı and i are one letter in every locale (the fold
+ * foundation's table filter uses), so typing "istanbul" finds "İstanbul" and
+ * "ızmir" finds "Izmir". Plain toLowerCase() turned İ into "i̇" (i with a
+ * combining dot), which no typed word matched.
+ */
+export function searchFold(s: string): string {
+  return s.toLocaleLowerCase('tr').replace(/ı/g, 'i')
+}
+
 export const ComboboxBlock: BlockComponent = ({ props, block }) => {
   const { emit } = useSurfaceEvents()
   const surfaceId = useSurfaceId()
@@ -153,11 +163,11 @@ export const ComboboxBlock: BlockComponent = ({ props, block }) => {
 
   const filtered = React.useMemo<Option[]>(() => {
     if (!searchable || query.trim() === '') return options
-    const q = query.trim().toLowerCase()
+    const q = searchFold(query.trim())
     // The array itself is guarded, the ITEM shape is not: the schema requires
     // `label`, but the schema does not run on the render path, so an item
     // without a label would crash here.
-    return options.filter((o) => String(o?.label ?? '').toLowerCase().includes(q))
+    return options.filter((o) => searchFold(String(o?.label ?? '')).includes(q))
   }, [options, query, searchable])
 
   // Close on outside click. Listener is attached only while open; cleaned up on
