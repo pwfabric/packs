@@ -46,8 +46,7 @@
           ]
         },
         "bindable": true,
-        "default": [],
-        "withChildren": false
+        "default": []
       },
       {
         "name": "layout",
