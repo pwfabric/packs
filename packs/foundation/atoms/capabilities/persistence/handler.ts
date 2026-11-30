@@ -2,8 +2,7 @@
  * platform/persistence capability (pack atom)
  *
  * Data fetching, mutation, persistence operations, and client-side state
- * management with optional local-storage persistence. Ships in the
- * foundation pack.
+ * management. Ships in the foundation pack.
  *
  * @module capabilities/persistence/handler
  */
@@ -22,12 +21,7 @@ export const persistenceCapability = defineCapability()
   .state('stable')
   .tags(['data', 'state', 'persistence', 'api'])
   .contract(passthroughContract)
-  .execute(async (config) => {
-    const cfg = config as Record<string, unknown> | undefined
-    return createDataService({
-      ...(cfg?.defaultCacheTtl != null ? { defaultCacheTtl: cfg.defaultCacheTtl as number } : {}),
-      ...(cfg?.maxRetries != null ? { maxRetries: cfg.maxRetries as number } : {}),
-      ...(cfg?.timeout != null ? { timeout: cfg.timeout as number } : {}),
-    })
-  })
+  // A page's persistence config (sources, state, behaviors, urlState,
+  // sessionState) is read by the renderer; nothing here tunes the service.
+  .execute(async () => createDataService({}))
   .build()
