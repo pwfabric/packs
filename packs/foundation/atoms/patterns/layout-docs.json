@@ -97,11 +97,23 @@
               "items": "{{SIDEBAR_ITEMS}}"
             },
             "style": {
-              "flex": "0 0 260px",
-              "position": "sticky",
+              "flex": {
+                "xs": "0 0 auto",
+                "md": "0 0 260px"
+              },
+              "position": {
+                "xs": "static",
+                "md": "sticky"
+              },
               "top": "var(--pw-sticky-top-offset, 64px)",
-              "alignSelf": "start",
-              "paddingBlock": "24px"
+              "alignSelf": {
+                "xs": "stretch",
+                "md": "start"
+              },
+              "paddingBlock": {
+                "xs": "8px",
+                "md": "24px"
+              }
             }
           },
           {
