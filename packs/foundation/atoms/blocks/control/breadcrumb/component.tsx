@@ -53,7 +53,9 @@ export const BreadcrumbBlock: BlockComponent = ({ props, block, context }) => {
   const { emit } = useSurfaceEvents()
   const surfaceId = useSurfaceId()
   const p = props as unknown as BreadcrumbProps
-  const items = listOf<BreadcrumbItem>(p.items)
+  // A crumb with no label yet (data still loading, the first frame) is not
+  // drawn until it has one.
+  const items = listOf<BreadcrumbItem>(p.items).filter((item) => safeRenderValue(item?.label).trim() !== '')
   const separator = p.separator
 
   // Native <a href> anchors navigate via the browser default. Real navigation

@@ -40,14 +40,12 @@
               "href": {
                 "type": "string"
               }
-            },
-            "required": [
-              "label"
-            ]
+            }
           }
         },
         "bindable": true,
-        "default": []
+        "default": [],
+        "description": "An item whose label is empty or missing (its data still loading) is not drawn until it has one."
       },
       {
         "name": "separator",
