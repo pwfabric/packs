@@ -458,3 +458,20 @@ describe('repeater layout "inline" wraps its items as chips', () => {
     expect((container.firstChild as HTMLElement).style.flexWrap).toBe('wrap')
   })
 })
+
+/**
+ * A badge's variant may be bound to a record field (`"{{item.tone}}"`): the
+ * runtime hands the bound value, and a value that is not a variant draws as
+ * `default`, as an unknown literal always did.
+ */
+describe('badge variant is bindable', () => {
+  it('the manifest marks variant bindable', () => {
+    const m = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'atoms', 'blocks', 'control', 'badge', 'manifest.json'), 'utf8')) as { definition: { props: { name: string; bindable?: boolean }[] } }
+    expect(m.definition.props.find((p) => p.name === 'variant')?.bindable).toBe(true)
+  })
+
+  it('a bound value that is not a variant falls back to default', () => {
+    expect(resolveBadgeVariant({ variant: 'success' })).toBe('success')
+    for (const v of ['Sold out', '', null, 3, '{{item.tone}}']) expect(resolveBadgeVariant({ variant: v })).toBe('default')
+  })
+})
