@@ -91,3 +91,40 @@ describe('tabs corners', () => {
     for (const b of tabButtons(mount(TabsBlock, 'tabs', { tabs, variant: 'underline' }, panels))) expect(b.style.borderRadius).toBe('')
   })
 })
+
+/**
+ * B4: pills are chips, and chips wrap. The pill list scrolled sideways on a
+ * phone like the underlined strip (whose rule cannot wrap), and an inactive
+ * pill had no edge: card-coloured, on a card-coloured band it vanished.
+ */
+describe('pill tabs wrap and have an edge', () => {
+  const tabs = [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'c', label: 'C' }]
+  const panels = [<p key="a">a</p>, <p key="b">b</p>, <p key="c">c</p>]
+  const list = (c: HTMLElement): HTMLElement => c.querySelector('[role="tablist"]') as HTMLElement
+  const tabButtons = (c: HTMLElement): HTMLElement[] => [...c.querySelectorAll('[role="tab"]')] as HTMLElement[]
+
+  it('the pill list wraps instead of scrolling', () => {
+    const l = list(mount(TabsBlock, 'tabs', { tabs, variant: 'pills' }, panels))
+    expect(l.style.flexWrap).toBe('wrap')
+    expect(l.style.overflowX).toBe('')
+  })
+
+  it('an inactive pill has the control edge; the active one the same width in the primary', () => {
+    const [active, ...idle] = tabButtons(mount(TabsBlock, 'tabs', { tabs, variant: 'pills' }, panels))
+    for (const b of idle) {
+      expect(b.style.borderWidth).toBe('1px')
+      expect(b.style.borderStyle).toBe('solid')
+      expect(b.style.borderColor).toContain('--pw-color-control-border')
+    }
+    expect(active!.style.borderWidth).toBe('1px')
+    expect(active!.style.borderColor).toBe('var(--pw-color-primary)')
+  })
+
+  it('the underlined strip still scrolls (its rule cannot wrap)', () => {
+    for (const variant of ['default', 'underline']) {
+      const l = list(mount(TabsBlock, 'tabs', { tabs, variant }, panels))
+      expect(l.style.overflowX).toBe('auto')
+      expect(l.style.flexWrap).toBe('')
+    }
+  })
+})
