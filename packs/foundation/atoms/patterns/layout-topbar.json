@@ -56,7 +56,8 @@
         "style": {
           "position": "sticky",
           "top": "0",
-          "zIndex": "var(--pw-z-sticky, var(--pw-z-nav))"
+          "zIndex": "var(--pw-z-sticky, var(--pw-z-nav))",
+          "--pw-navbar-padding-inline": "max(16px, var(--pw-layout-surface-padding, 24px))"
         },
         "props": {
           "logoText": "{{HEADER}}",

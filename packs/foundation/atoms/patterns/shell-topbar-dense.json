@@ -54,12 +54,14 @@
         "style": {
           "position": "sticky",
           "top": "0",
-          "zIndex": "var(--pw-z-sticky, var(--pw-z-nav))"
+          "zIndex": "var(--pw-z-sticky, var(--pw-z-nav))",
+          "--pw-navbar-padding-inline": "max(16px, var(--pw-layout-surface-padding, 24px))"
         },
         "props": {
           "logoText": "{{HEADER}}",
           "links": "{{NAV_LINKS}}",
-          "activeHref": "{{ACTIVE}}"
+          "activeHref": "{{ACTIVE}}",
+          "contentMaxWidth": "var(--pw-layout-container-max-width, 1280px)"
         },
         "layout": {
           "widthScope": {
@@ -80,7 +82,8 @@
           "marginInline": "auto",
           "paddingInline": "max(16px, var(--pw-layout-surface-padding, 24px))",
           "--pw-section-inset": "0px",
-          "boxSizing": "border-box"
+          "boxSizing": "border-box",
+          "flex": "1 0 auto"
         },
         "children": [
           {
@@ -131,7 +134,10 @@
           }
         ]
       }
-    ]
+    ],
+    "style": {
+      "minHeight": "100dvh"
+    }
   },
   "chrome": "topbar",
   "body": "dense",
