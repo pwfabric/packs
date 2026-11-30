@@ -43,6 +43,8 @@ export interface SelectProps {
   /** The field of each bound row holding the label / the value (a dotted path reaches a nested field). */
   readonly labelKey?: string
   readonly valueKey?: string
+  /** The field of each bound row that, when truthy, draws its option disabled (a sold-out size). */
+  readonly disabledKey?: string
   /** form.radio's names for `valueKey` / `labelKey` — both work. */
   readonly optionValueField?: string
   readonly optionLabelField?: string
@@ -104,10 +106,11 @@ function pick(rec: Record<string, unknown>, key: string | undefined): unknown {
 export function normaliseOptions(
   raw: unknown,
   valueField?: string,
-  labelField?: string
-): { value: string; label: string }[] {
+  labelField?: string,
+  disabledField?: string
+): { value: string; label: string; disabled?: true }[] {
   if (!Array.isArray(raw)) return []
-  const out: { value: string; label: string }[] = []
+  const out: { value: string; label: string; disabled?: true }[] = []
   for (const o of raw) {
     if (typeof o === 'string' || typeof o === 'number' || typeof o === 'boolean') {
       out.push({ value: asText(o), label: asText(o) })
@@ -120,7 +123,7 @@ export function normaliseOptions(
     const value = rawValue || rawLabel
     const label = rawLabel || value
     if (value === '' && label === '') continue
-    out.push({ value, label })
+    out.push(disabledField && pick(rec, disabledField) ? { value, label, disabled: true } : { value, label })
   }
   return out
 }
@@ -144,7 +147,8 @@ export const SelectBlock: BlockComponent = ({ props, block }) => {
   const options = normaliseOptions(
     props.options,
     ((props.optionValueField ?? props.valueKey) as string | undefined) || undefined,
-    ((props.optionLabelField ?? props.labelKey) as string | undefined) || undefined
+    ((props.optionLabelField ?? props.labelKey) as string | undefined) || undefined,
+    (typeof props.disabledKey === 'string' && props.disabledKey) || undefined
   )
   const required = p.required
   const disabled = p.disabled
@@ -252,7 +256,7 @@ export const SelectBlock: BlockComponent = ({ props, block }) => {
       >
         {showEmpty && <option value="">{placeholder}</option>}
         {options.map((opt, i) => (
-          <option key={`${opt.value}-${i}`} value={opt.value}>
+          <option key={`${opt.value}-${i}`} value={opt.value} disabled={opt.disabled}>
             {opt.label}
           </option>
         ))}

@@ -114,6 +114,15 @@
         "bindable": false
       },
       {
+        "name": "disabledKey",
+        "type": "string",
+        "jsonSchema": {
+          "type": "string",
+          "description": "Bound rows: the field that, when truthy, draws that option disabled — shown but not choosable (e.g. \"soldOut\", or \"stock.out\"). Unset: every option can be chosen."
+        },
+        "bindable": false
+      },
+      {
         "name": "optionValueField",
         "type": "string",
         "jsonSchema": {

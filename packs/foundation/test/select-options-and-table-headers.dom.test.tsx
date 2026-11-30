@@ -70,3 +70,45 @@ describe('table: column headers can be bound', () => {
     expect([...document.querySelectorAll('#t td')].map((td) => td.getAttribute('data-label'))).toEqual(['Hasta', '7', ''])
   })
 })
+
+/**
+ * A row can say an option is not available: `disabledKey` names the row field
+ * that, when truthy, draws that option disabled (a sold-out size).
+ */
+describe('select disabledKey', () => {
+  const rows = [
+    { id: 's', name: 'S', soldOut: false },
+    { id: 'm', name: 'M', soldOut: true },
+    { id: 'l', name: 'L', stock: { out: 1 } },
+  ]
+  const opts = (props: Record<string, unknown>): HTMLOptionElement[] => {
+    const Comp = SelectBlock as unknown as React.FC<Record<string, unknown>>
+    const p = { label: 'Size', options: rows, valueKey: 'id', labelKey: 'name', ...props }
+    const { container } = render(
+      <BehaviorSurfaceProvider surfaceId="t">
+        <Comp props={applied('select', p)} block={{ id: 'size', type: 'select', props: p, layout: {} }} context={{}} />
+      </BehaviorSurfaceProvider>,
+    )
+    return [...container.querySelectorAll('option')].filter((o) => o.value !== '')
+  }
+
+  it('a truthy field disables its option; the others stay choosable', () => {
+    expect(opts({ disabledKey: 'soldOut' }).map((o) => [o.value, o.disabled])).toEqual([['s', false], ['m', true], ['l', false]])
+  })
+
+  it('a dotted path reaches a nested field', () => {
+    expect(opts({ disabledKey: 'stock.out' }).map((o) => o.disabled)).toEqual([false, false, true])
+  })
+
+  it('unset, no option is disabled', () => {
+    expect(opts({}).some((o) => o.disabled)).toBe(false)
+  })
+
+  it('the manifest declares it beside labelKey and valueKey', () => {
+    const m = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'atoms', 'blocks', 'form', 'select', 'manifest.json'), 'utf8')) as { definition: { props: { name: string; bindable?: boolean }[] } }
+    const names = m.definition.props.map((x) => x.name)
+    const d = m.definition.props.find((x) => x.name === 'disabledKey')
+    expect(d?.bindable).toBe(m.definition.props.find((x) => x.name === 'valueKey')?.bindable)
+    expect(names.indexOf('disabledKey')).toBe(names.indexOf('valueKey') + 1)
+  })
+})
