@@ -67,7 +67,7 @@
   "packs": {
     "foundation": {
       "requires": [],
-      "engines": ">=3.9.0 <4",
+      "engines": ">=3.10.0 <4",
       "expect": {
         "blocks": 58,
         "patterns": 40
