@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { CONTROL_HEIGHT, CONTROL_LABEL_STYLE, safeRenderValue, ICON_PATHS } from '../../../lib/_kit.js'
+import { CONTROL_HEIGHT, CONTROL_LABEL_STYLE, safeRenderValue, searchFold, ICON_PATHS } from '../../../lib/_kit.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 import { useAppMessage } from '@pwfabric/runtime'
@@ -112,16 +112,6 @@ export function comboboxOptions(raw: unknown, labelKey?: string, valueKey?: stri
   return out
 }
 
-/**
- * The search fold: I, İ, ı and i are one letter in every locale (the fold
- * foundation's table filter uses), so typing "istanbul" finds "İstanbul" and
- * "ızmir" finds "Izmir". Plain toLowerCase() turned İ into "i̇" (i with a
- * combining dot), which no typed word matched.
- */
-export function searchFold(s: string): string {
-  return s.toLocaleLowerCase('tr').replace(/ı/g, 'i')
-}
-
 export const ComboboxBlock: BlockComponent = ({ props, block }) => {
   const { emit } = useSurfaceEvents()
   const surfaceId = useSurfaceId()
@@ -163,6 +153,8 @@ export const ComboboxBlock: BlockComponent = ({ props, block }) => {
 
   const filtered = React.useMemo<Option[]>(() => {
     if (!searchable || query.trim() === '') return options
+    // The search fold every search uses (the engine's query filter, foundation's
+    // table): case, Turkish I and accents — "isik" finds "Işık".
     const q = searchFold(query.trim())
     // The array itself is guarded, the ITEM shape is not: the schema requires
     // `label`, but the schema does not run on the render path, so an item

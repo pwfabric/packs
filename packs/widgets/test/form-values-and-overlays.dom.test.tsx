@@ -528,7 +528,7 @@ describe('a picked file goes with the form (the engine refuses it when the recor
 
 // ── combobox search folds Turkish I ──────────────────────────────────
 
-describe('combobox search matches Turkish dotted and dotless I', () => {
+describe('combobox search folds like every search: Turkish I and accents', () => {
   const options = [
     { label: 'İstanbul', value: 'ist' },
     { label: 'Işık Sokak', value: 'isik' },
@@ -545,9 +545,10 @@ describe('combobox search matches Turkish dotted and dotless I', () => {
     return out
   }
 
-  it('typing "istanbul" keeps "İstanbul"; "işık" keeps "Işık Sokak"', () => {
+  it('typing "istanbul" keeps "İstanbul"; "isik" keeps "Işık Sokak"', () => {
     expect(shown('istanbul')).toEqual(['İstanbul'])
-    expect(shown('işık')).toEqual(['Işık Sokak'])
+    expect(shown('isik')).toEqual(['Işık Sokak'])
+    expect(shown('sokak')).toEqual(['Işık Sokak'])
   })
 
   it('every I folds to one letter, both ways', () => {

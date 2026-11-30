@@ -112,6 +112,7 @@
         "safeFrameSrc",
         "safeHref",
         "safeRenderValue",
+        "searchFold",
         "textOf"
       ],
       "license": "Apache-2.0",

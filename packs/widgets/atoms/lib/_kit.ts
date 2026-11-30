@@ -600,6 +600,10 @@ export function safeRenderValue(value: unknown, fallback = ''): string {
   return JSON.stringify(value)
 }
 
+export function searchFold(s: string): string {
+  return s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i')
+}
+
 export function textOf(value: unknown, fallback = ''): string {
   if (typeof value === 'string') return value
   if (typeof value === 'number' || typeof value === 'boolean') return String(value)
