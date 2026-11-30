@@ -5,7 +5,7 @@
  * it for every layout block whose manifest declares it.
  */
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -85,5 +85,38 @@ describe('layout-docs', () => {
     expect(row.props?.['direction']).toBe('row')
     expect(row.children?.map((c) => c.type)).toEqual(['sidebar', 'container'])
     expect(nodes(row.children![1]!).some((n) => n.type === 'pw:page')).toBe(true)
+  })
+})
+
+/**
+ * N2: a pattern's description says what it is made of ("icon + heading +
+ * text"). A block named there and missing from its blocks is a promise the
+ * snippet does not keep: `page-header` said "breadcrumb + title + subtitle"
+ * and placed no breadcrumb.
+ */
+describe('a pattern’s description names only blocks it places', () => {
+  const blockNames = new Set<string>()
+  const walk = (dir: string): void => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const abs = join(dir, e.name)
+      if (e.isDirectory()) walk(abs)
+      else if (e.name === 'manifest.json') blockNames.add((JSON.parse(readFileSync(abs, 'utf8')) as { name: string }).name)
+    }
+  }
+  walk(join(ATOMS, 'blocks'))
+  const names = readdirSync(join(ATOMS, 'patterns')).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, ''))
+
+  it.each(names)('%s', (name) => {
+    const p = JSON.parse(readFileSync(join(ATOMS, 'patterns', `${name}.json`), 'utf8')) as { description: string; usesBlocks: string[] }
+    // The "a + b + c" list in the first sentence, after its "Name:" lead.
+    const head = (p.description.split('. ')[0] ?? '').replace(/^[^:]*:\s*/, '')
+    if (!head.includes(' + ')) return
+    const named = head.split('+').map((t) => t.trim().toLowerCase()).filter((t) => blockNames.has(t))
+    for (const t of named) expect(p.usesBlocks, `${name} names ${t}`).toContain(t)
+  })
+
+  it('the check sees a block it names (positive control)', () => {
+    expect(blockNames.has('breadcrumb')).toBe(true)
+    expect(blockNames.has('heading')).toBe(true)
   })
 })
