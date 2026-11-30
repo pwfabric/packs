@@ -126,7 +126,7 @@
         "type": "string",
         "jsonSchema": {
           "type": "string",
-          "description": "Fallback icon name when no avatar/icon field resolves."
+          "description": "Fallback icon name when no avatar/icon field resolves. Empty: no icon is drawn (no chip, no space kept)."
         },
         "bindable": false,
         "default": "star"

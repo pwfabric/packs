@@ -173,3 +173,34 @@ describe('data.repeater — the page owns the empty state', () => {
     expect(container.textContent).toBe('No posts yet.')
   })
 })
+
+/**
+ * An icon is the app's choice: `iconDefault: ""` (and no iconMap hit) draws no
+ * icon at all. It drew an empty circle in the icon's 40px chip on every row,
+ * which could not be turned off.
+ */
+describe('data.repeater — an empty icon draws nothing', () => {
+  const items = [
+    { id: '1', name: 'Handbook', kind: 'doc' },
+    { id: '2', name: 'Payroll', kind: 'other' },
+  ]
+  for (const layout of ['row', 'card'] as const) {
+    it(`${layout}: iconDefault "" draws no icon and keeps no space for one`, () => {
+      const { container } = render(el(RepeaterBlock, 'r', 'repeater', { layout, headingField: 'name', iconDefault: '', items }))
+      expect(container.querySelectorAll('svg')).toHaveLength(0)
+      expect(container.querySelectorAll('[aria-hidden="true"]')).toHaveLength(0)
+    })
+
+    it(`${layout}: an iconMap hit still draws its icon; the rest draw none`, () => {
+      const { container } = render(
+        el(RepeaterBlock, 'r', 'repeater', { layout, headingField: 'name', iconField: 'kind', iconMap: { doc: 'book' }, iconDefault: '', items })
+      )
+      expect(container.querySelectorAll('svg')).toHaveLength(1)
+    })
+
+    it(`${layout}: unset, the default icon is drawn on every item (guard)`, () => {
+      const { container } = render(el(RepeaterBlock, 'r', 'repeater', { layout, headingField: 'name', items }))
+      expect(container.querySelectorAll('svg')).toHaveLength(2)
+    })
+  }
+})

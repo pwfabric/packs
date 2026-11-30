@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { HIT_AREA_CSS, CONTROL_BORDER, ICON_PATHS, MOTION, safeRenderValue, safeHref, cssUnit, type CSSUnit } from '../../../lib/_shared-utils.js'
+import { HIT_AREA_CSS, CONTROL_BORDER, ICON_PATHS, MOTION, safeRenderValue, safeHref, textOf, cssUnit, type CSSUnit } from '../../../lib/_shared-utils.js'
 
 // ============================================================
 // PROPS — declared in manifest.json, applied by the runtime
@@ -253,11 +253,11 @@ function RepeaterCard({
       {avatarSrc ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={avatarSrc} alt="" style={avatarImgStyle} />
-      ) : (
+      ) : icon ? (
         <span style={iconChipStyle} data-icon-name={icon} aria-hidden="true">
           {renderIcon(icon)}
         </span>
-      )}
+      ) : null}
       <h3 style={headingStyle}>{safeRenderValue(heading, '')}</h3>
       {text ? <p style={textStyle}>{safeRenderValue(text)}</p> : null}
     </>
@@ -390,11 +390,11 @@ function RepeaterRow({
         <span style={{ ...avatarStyle, fontSize: 'var(--pw-font-size-sm)', fontWeight: 600 }} aria-hidden="true" data-avatar="initials">
           {rowInitials(heading)}
         </span>
-      ) : (
+      ) : icon ? (
         <span style={avatarStyle} aria-hidden="true">
           {renderIcon(icon)}
         </span>
-      )}
+      ) : null}
       <div style={bodyStyle}>
         <p style={headingStyle}>{safeRenderValue(heading, '')}</p>
         {subtitle ? <p style={subtitleStyle}>{safeRenderValue(subtitle)}</p> : null}
@@ -665,7 +665,8 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
           const heading = stripHtml((item[headingField] as string) ?? '') ?? ''
           const text = textField ? stripHtml(item[textField] as string) : undefined
           const iconFieldValue = iconField ? (item[iconField] as string) : undefined
-          const icon = (iconFieldValue && iconMap[iconFieldValue]) ?? iconDefault
+          // An empty icon (iconDefault "" and no iconMap hit) draws none: no chip, no space.
+          const icon = textOf((iconFieldValue ? iconMap[iconFieldValue] : undefined) ?? iconDefault).trim()
           const id = (item.id as string) ?? String(index)
 
           if (layout === 'inline') {
