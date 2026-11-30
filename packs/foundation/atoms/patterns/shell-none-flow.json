@@ -108,7 +108,8 @@
           "marginInline": "auto",
           "paddingInline": "max(16px, var(--pw-layout-surface-padding, 24px))",
           "--pw-section-inset": "0px",
-          "boxSizing": "border-box"
+          "boxSizing": "border-box",
+          "flex": "1 0 auto"
         },
         "children": [
           {
@@ -152,7 +153,10 @@
           }
         ]
       }
-    ]
+    ],
+    "style": {
+      "minHeight": "100dvh"
+    }
   },
   "chrome": "none",
   "body": "flow",

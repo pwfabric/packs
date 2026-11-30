@@ -1,7 +1,7 @@
 /**
  * platform/navigation capability (pack atom)
  *
- * Multi-page surface navigation, base-path configuration, and route handling.
+ * Declares that the app has pages to move between; the router is the runner's.
  * Ships in the foundation pack.
  *
  * @module capabilities/navigation/handler
@@ -15,21 +15,12 @@ import { defineCapability, passthroughContract } from '@pwfabric/core'
 export const navigationCapability = defineCapability()
   .id('platform/navigation')
   .name('Navigation')
-  .description('Multi-page surface navigation, base path configuration, and route handling')
+  .description('Multi-page surface navigation')
   .version('1.0.0')
   .state('stable')
   .tags(['navigation', 'routing', 'url'])
   .contract(passthroughContract)
-  .execute(async (input) => {
-    const data = input as Record<string, unknown> | undefined
-    const path = (data?.path as string) ?? '/'
-    const config = (data?.config as Record<string, unknown>) ?? {}
-    const basePath = (config.basePath as string) ?? '/'
-    const trailingSlash = (config.trailingSlash as boolean) ?? false
-    let resolvedPath = path.startsWith(basePath) ? path : `${basePath}${path}`.replace(/\/+/g, '/')
-    if (trailingSlash && !resolvedPath.endsWith('/')) resolvedPath += '/'
-    else if (!trailingSlash && resolvedPath.length > 1 && resolvedPath.endsWith('/'))
-      resolvedPath = resolvedPath.slice(0, -1)
-    return { resolvedPath, params: {} }
-  })
+  // Routing is the runner's and the build's: the app's links are relative and
+  // its router writes them. Nothing here resolves a path.
+  .execute(async () => ({ success: true }))
   .build()

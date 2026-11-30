@@ -560,8 +560,8 @@
       {
         "name": "paddingInline",
         "type": "length",
-        "default": "24px",
-        "description": "Space left and right of the bar’s contents."
+        "default": "max(16px, var(--pw-layout-surface-padding, 24px))",
+        "description": "Space left and right of the bar’s contents. Unset, the page’s own inset (16px on a phone), so the brand starts where the page does."
       },
       {
         "name": "logoSize",

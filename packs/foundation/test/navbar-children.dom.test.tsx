@@ -75,7 +75,7 @@ describe('navbar: contentMaxWidth takes the widths a page states', () => {
       </BehaviorSurfaceProvider>,
     )
   }
-  const centred = (w: string) => `calc((100% - ${w}) / 2 + var(--pw-navbar-padding-inline, 24px))`
+  const centred = (w: string) => `calc((100% - ${w}) / 2 + var(--pw-navbar-padding-inline, max(16px, var(--pw-layout-surface-padding, 24px))))`
 
   it.each([
     '1280px',
@@ -107,7 +107,7 @@ describe('navbar: contentMaxWidth takes the widths a page states', () => {
   ])('ignores %s', (w) => {
     const out = html(w)
     expect(out).not.toContain('calc((100%')
-    expect(out).toContain('padding-inline:var(--pw-navbar-padding-inline, 24px)')
+    expect(out).toContain('padding-inline:var(--pw-navbar-padding-inline, max(16px, var(--pw-layout-surface-padding, 24px)))')
   })
 
   it('the manifest names what it takes', () => {

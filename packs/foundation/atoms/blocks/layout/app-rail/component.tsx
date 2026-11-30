@@ -450,3 +450,9 @@ export const AppRailBlock: BlockComponent = ({ props, block, context }) => {
     </div>
   )
 }
+
+// A rail is as wide as its column of destinations: in its shell's body row it
+// must not take an equal share beside the page (a hand-written rail layout
+// drew the page from x=736 at 1440). Declared here, applied by the runtime.
+// `Object.assign` as in avatar: the pack compiles against older runtime types.
+Object.assign(AppRailBlock, { sizing: 'intrinsic' })

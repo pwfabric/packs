@@ -1,0 +1,111 @@
+{
+  "name": "submit-feedback",
+  "role": "part",
+  "description": "Submit feedback part: what a form shows while it submits (a spinner, and a progress ring only when something reports real progress) and after (a success toast, or an error toast) — all gated by state, so it sits under any form pattern.",
+  "provenPattern": "Written so the feedback family (spinner, radial-progress, toast) has a pattern home and so a form pattern can show state without inventing its own markup.",
+  "knowledge": {
+    "purpose": "The feedback a form owes its user, gated by state: a spinner while {{state.submitting}} (with a progress ring only while {{state.submitProgress}} is above 0 — a real percentage the page writes, never a made-up one), then a success toast once {{state.submitted}}, or an error toast when {{state.failed}}; neither toast shows while the form is still sending",
+    "useCases": [
+      "Under form-section, or any form that writes a record",
+      "Any form whose submit takes longer than a blink",
+      "Wizard step confirmation"
+    ],
+    "composesWith": [
+      "feedback.toast",
+      "feedback.spinner",
+      "contact-form"
+    ],
+    "antiPatterns": [
+      "Showing the success toast unconditionally — every node here carries a visibleWhen; without it the part lies",
+      "A toast that never leaves — it interrupts once; persistent status belongs to an alert",
+      "Putting it in a page slab — it is a part placed inside the band that owns the form",
+      "A progress figure nobody measured — the ring shows only while {{state.submitProgress}} holds a real percentage",
+      "A result toast while the write is still under way — both toasts wait until submitting is over"
+    ]
+  },
+  "mobileCollapse": "Full width; the spinner row and the toasts stack in the same order.",
+  "placeholders": {
+    "{{ID}}": "block id prefix",
+    "{{SUCCESS_TITLE}}": "toast.title on success",
+    "{{SUCCESS_MESSAGE}}": "toast.message on success",
+    "{{FAILURE_TITLE}}": "toast.title on failure, in the app's language — e.g. Could not save",
+    "{{FAILURE_MESSAGE}}": "toast.message on failure — what did not happen and what to do, e.g. Nothing was changed. Check the highlighted fields and try again."
+  },
+  "initialState": {
+    "submitting": false,
+    "submitted": false,
+    "failed": false,
+    "submitProgress": 0
+  },
+  "usesBlocks": [
+    "container",
+    "radial-progress",
+    "spinner",
+    "toast"
+  ],
+  "snippet": {
+    "id": "{{ID}}",
+    "type": "container",
+    "props": {
+      "direction": "column",
+      "gap": 12,
+      "padding": 0
+    },
+    "children": [
+      {
+        "id": "{{ID}}-busy",
+        "type": "container",
+        "props": {
+          "direction": "row",
+          "gap": 16,
+          "align": "center",
+          "padding": 0
+        },
+        "visibleWhen": "{{state.submitting}}",
+        "children": [
+          {
+            "id": "{{ID}}-spin",
+            "type": "spinner",
+            "props": {
+              "size": "sm",
+              "label": "Saving…",
+              "variant": "primary"
+            }
+          },
+          {
+            "id": "{{ID}}-ring",
+            "type": "radial-progress",
+            "props": {
+              "value": "{{state.submitProgress}}",
+              "size": "sm",
+              "showLabel": false
+            },
+            "visibleWhen": "{{state.submitProgress > 0}}"
+          }
+        ]
+      },
+      {
+        "id": "{{ID}}-ok",
+        "type": "toast",
+        "props": {
+          "variant": "success",
+          "title": "{{SUCCESS_TITLE}}",
+          "message": "{{SUCCESS_MESSAGE}}",
+          "dismissible": true
+        },
+        "visibleWhen": "{{state.submitted && !state.submitting && !state.failed}}"
+      },
+      {
+        "id": "{{ID}}-fail",
+        "type": "toast",
+        "props": {
+          "variant": "error",
+          "title": "{{FAILURE_TITLE}}",
+          "message": "{{FAILURE_MESSAGE}}",
+          "dismissible": true
+        },
+        "visibleWhen": "{{state.failed && !state.submitting}}"
+      }
+    ]
+  }
+}

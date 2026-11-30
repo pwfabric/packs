@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { HIT_AREA_CSS, ICON_PATHS, inkOn, listOf, safeHref, textOf, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { CONTROL_BORDER, HIT_AREA_CSS, ICON_PATHS, inkOn, listOf, safeHref, textOf, PRESS_CSS } from '../../../lib/_shared-utils.js'
 import { useAppMessage } from '@pwfabric/runtime'
 
 /** Stacked-card layout for a narrow table (see the render). */
@@ -276,8 +276,18 @@ const BADGE_TONES: Record<string, string> = {
   success: 'var(--pw-color-success)',
   info: 'var(--pw-color-info)',
   primary: 'var(--pw-color-primary)',
+  secondary: 'var(--pw-color-secondary)',
+  accent: 'var(--pw-color-accent)',
   muted: 'var(--pw-color-text-muted)',
 }
+
+/**
+ * The badge variants with no fill. A map that names `default` (the badge
+ * block's own word) drew `background-color: default` — no colour at all — so
+ * a "Delivered" status read as bare bold text beside filled pills. It draws
+ * as the badge block draws it: empty, a control edge, muted ink.
+ */
+const EMPTY_TONES = new Set(['default', 'neutral'])
 
 export const TableBlock: BlockComponent = ({ props, block, context }) => {
   // The table's own words are the app's (ui.table.*).
@@ -499,8 +509,9 @@ export const TableBlock: BlockComponent = ({ props, block, context }) => {
       // A boolean/code column prints a word, not `true` or `ACT_2`. The lookup
       // is on the RAW value so `false` and `0` map as readily as `high`.
       const label = col.badgeLabelMap ? col.badgeLabelMap[String(raw ?? '')] : undefined
+      const empty = mapped !== undefined && EMPTY_TONES.has(mapped)
       const pillColor =
-        (mapped !== undefined ? (BADGE_TONES[mapped] ?? mapped) : undefined) ??
+        (mapped !== undefined && !empty ? (BADGE_TONES[mapped] ?? mapped) : undefined) ??
         (typeof fromKey === 'string' ? fromKey : undefined) ??
         col.badgeColor ??
         'var(--pw-color-text-muted)'
@@ -515,10 +526,11 @@ export const TableBlock: BlockComponent = ({ props, block, context }) => {
             fontSize: 'var(--pw-font-size-xs)',
             fontWeight: 600,
             lineHeight: 1.6,
-            backgroundColor: pillColor,
+            backgroundColor: empty ? 'transparent' : pillColor,
+            ...(empty ? { boxShadow: `inset 0 0 0 1px ${CONTROL_BORDER}` } : {}),
             // Ink by the pill's own fill (P4a): text-on-primary is the BRAND's
             // ink, white on a warning yellow.
-            color: inkOn(pillColor),
+            color: empty ? 'var(--pw-color-text-muted)' : inkOn(pillColor),
             whiteSpace: 'nowrap',
           }}
         >

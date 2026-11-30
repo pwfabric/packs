@@ -57,11 +57,13 @@
         "style": {
           "position": "sticky",
           "top": "0",
-          "zIndex": "var(--pw-z-sticky, var(--pw-z-nav))"
+          "zIndex": "var(--pw-z-sticky, var(--pw-z-nav))",
+          "--pw-navbar-padding-inline": "max(16px, var(--pw-layout-surface-padding, 24px))"
         },
         "props": {
           "logoText": "{{HEADER}}",
-          "links": "{{NAV_LINKS}}"
+          "links": "{{NAV_LINKS}}",
+          "contentMaxWidth": "var(--pw-layout-container-max-width, 1280px)"
         },
         "layout": {
           "widthScope": {
@@ -83,7 +85,8 @@
           "marginInline": "auto",
           "paddingInline": "max(16px, var(--pw-layout-surface-padding, 24px))",
           "--pw-section-inset": "0px",
-          "boxSizing": "border-box"
+          "boxSizing": "border-box",
+          "flex": "1 0 auto"
         },
         "children": [
           {
@@ -94,11 +97,23 @@
               "items": "{{SIDEBAR_ITEMS}}"
             },
             "style": {
-              "flex": "0 0 260px",
-              "position": "sticky",
+              "flex": {
+                "xs": "0 0 auto",
+                "md": "0 0 260px"
+              },
+              "position": {
+                "xs": "static",
+                "md": "sticky"
+              },
               "top": "var(--pw-sticky-top-offset, 64px)",
-              "alignSelf": "start",
-              "paddingBlock": "24px"
+              "alignSelf": {
+                "xs": "stretch",
+                "md": "start"
+              },
+              "paddingBlock": {
+                "xs": "8px",
+                "md": "24px"
+              }
             }
           },
           {
@@ -169,7 +184,10 @@
           "boxSizing": "border-box"
         }
       }
-    ]
+    ],
+    "style": {
+      "minHeight": "100dvh"
+    }
   },
   "layoutOnly": true
 }

@@ -21,25 +21,5 @@
       "Cross-tenant joins — entities are tenant-isolated by contract",
       "Registering an external, read-only REST source (e.g. SharePoint/Graph) as an EntityDefinition — it doesn't live in the platform's own DB; use a connector + platform/persistence instead"
     ]
-  },
-  "config": {
-    "fields": [
-      {
-        "key": "enableLifecycleHooks",
-        "type": "boolean",
-        "required": false,
-        "defaultValue": true,
-        "label": "Enable Lifecycle Hooks",
-        "description": "Enable entity lifecycle hook callbacks"
-      },
-      {
-        "key": "enableEventBridge",
-        "type": "boolean",
-        "required": false,
-        "defaultValue": false,
-        "label": "Enable Event Bridge",
-        "description": "Emit entity events to the platform event bridge"
-      }
-    ]
   }
 }
