@@ -55,6 +55,18 @@
         "bindable": false
       },
       {
+        "name": "logoHeight",
+        "type": "number | string",
+        "description": "Height of the logo picture. A number is px; a string is a CSS length (\"2.5rem\") or a var() with a fallback. Unset: 28px. The width follows the picture.",
+        "jsonSchema": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "bindable": false
+      },
+      {
         "name": "links",
         "type": "[{label, href, icon?, items?: [{label, href}], megaColumns?: [{heading?, items: [{label, href?, icon?, description?}]}], feature?: {title, description?, href?, icon?}}]",
         "jsonSchema": {
