@@ -45,6 +45,8 @@ export interface SelectProps {
   readonly valueKey?: string
   /** The field of each bound row that, when truthy, draws its option disabled (a sold-out size). */
   readonly disabledKey?: string
+  /** The field of each bound row that must be truthy for its option to be enabled (`stock`: 0, null or missing disables it). */
+  readonly enabledKey?: string
   /** form.radio's names for `valueKey` / `labelKey` — both work. */
   readonly optionValueField?: string
   readonly optionLabelField?: string
@@ -107,7 +109,8 @@ export function normaliseOptions(
   raw: unknown,
   valueField?: string,
   labelField?: string,
-  disabledField?: string
+  disabledField?: string,
+  enabledField?: string
 ): { value: string; label: string; disabled?: true }[] {
   if (!Array.isArray(raw)) return []
   const out: { value: string; label: string; disabled?: true }[] = []
@@ -123,7 +126,9 @@ export function normaliseOptions(
     const value = rawValue || rawLabel
     const label = rawLabel || value
     if (value === '' && label === '') continue
-    out.push(disabledField && pick(rec, disabledField) ? { value, label, disabled: true } : { value, label })
+    // Disabled when either says so: disabledKey truthy, or enabledKey falsy (0, "", null, missing).
+    const off = (disabledField !== undefined && Boolean(pick(rec, disabledField))) || (enabledField !== undefined && !pick(rec, enabledField))
+    out.push(off ? { value, label, disabled: true } : { value, label })
   }
   return out
 }
@@ -148,7 +153,8 @@ export const SelectBlock: BlockComponent = ({ props, block }) => {
     props.options,
     ((props.optionValueField ?? props.valueKey) as string | undefined) || undefined,
     ((props.optionLabelField ?? props.labelKey) as string | undefined) || undefined,
-    (typeof props.disabledKey === 'string' && props.disabledKey) || undefined
+    (typeof props.disabledKey === 'string' && props.disabledKey) || undefined,
+    (typeof props.enabledKey === 'string' && props.enabledKey) || undefined
   )
   const required = p.required
   const disabled = p.disabled

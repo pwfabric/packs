@@ -123,6 +123,15 @@
         "bindable": false
       },
       {
+        "name": "enabledKey",
+        "type": "string",
+        "jsonSchema": {
+          "type": "string",
+          "description": "Bound rows: the field that must be truthy for that option to be enabled; 0, false, an empty string, null or a missing field draws it disabled, shown but not choosable (e.g. \"stock\", or \"inventory.count\"). With disabledKey too, an option is disabled when either says so. Unset: no effect."
+        },
+        "bindable": false
+      },
+      {
         "name": "optionValueField",
         "type": "string",
         "jsonSchema": {

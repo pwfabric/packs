@@ -112,3 +112,49 @@ describe('select disabledKey', () => {
     expect(names.indexOf('disabledKey')).toBe(names.indexOf('valueKey') + 1)
   })
 })
+
+/**
+ * The mirror of disabledKey: `enabledKey` names the row field that must be
+ * truthy, so a shop disables a size by its stock (0, null or missing) without
+ * keeping a soldOut flag beside it.
+ */
+describe('select enabledKey', () => {
+  const rows = [
+    { id: 's', name: 'S', stock: 3, inv: { n: 0 } },
+    { id: 'm', name: 'M', stock: 0, inv: { n: 2 } },
+    { id: 'l', name: 'L', stock: null, inv: { n: 1 } },
+    { id: 'xl', name: 'XL' },
+  ]
+  const opts = (props: Record<string, unknown>): [string, boolean][] => {
+    const Comp = SelectBlock as unknown as React.FC<Record<string, unknown>>
+    const p = { label: 'Size', options: rows, valueKey: 'id', labelKey: 'name', ...props }
+    const { container } = render(
+      <BehaviorSurfaceProvider surfaceId="t">
+        <Comp props={applied('select', p)} block={{ id: 'size', type: 'select', props: p, layout: {} }} context={{}} />
+      </BehaviorSurfaceProvider>,
+    )
+    const out = [...container.querySelectorAll('option')].filter((o) => o.value !== '').map((o): [string, boolean] => [o.value, o.disabled])
+    cleanup()
+    return out
+  }
+
+  it('stock 3 is enabled; stock 0, null or missing is disabled', () => {
+    expect(opts({ enabledKey: 'stock' })).toEqual([['s', false], ['m', true], ['l', true], ['xl', true]])
+  })
+
+  it('a dotted path reaches a nested field', () => {
+    expect(opts({ enabledKey: 'inv.n' })).toEqual([['s', true], ['m', false], ['l', false], ['xl', true]])
+  })
+
+  it('with disabledKey too, either one disables', () => {
+    const both = [{ id: 'a', name: 'A', stock: 2, hidden: true }, { id: 'b', name: 'B', stock: 0 }, { id: 'c', name: 'C', stock: 1 }]
+    expect(opts({ options: both, enabledKey: 'stock', disabledKey: 'hidden' })).toEqual([['a', true], ['b', true], ['c', false]])
+  })
+
+  it('the manifest declares it beside disabledKey, bound like it', () => {
+    const m = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'atoms', 'blocks', 'form', 'select', 'manifest.json'), 'utf8')) as { definition: { props: { name: string; bindable?: boolean }[] } }
+    const names = m.definition.props.map((x) => x.name)
+    expect(names.indexOf('enabledKey')).toBe(names.indexOf('disabledKey') + 1)
+    expect(m.definition.props.find((x) => x.name === 'enabledKey')?.bindable).toBe(m.definition.props.find((x) => x.name === 'disabledKey')?.bindable)
+  })
+})
