@@ -664,8 +664,11 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
   // A link marks the page in view (`page`: aria-current="page", the full
   // mark) or, with `match: "prefix"`, the section the page is in (`section`:
   // a lighter mark and no aria-current — the visitor is below it, not on it).
+  // The app's root under a base path ("/shop/") is the root: active only on
+  // its own page, never as a prefix of every page.
+  const appRoot = typeof context?.appHref === 'function' ? context.appHref('/') : undefined
   const stateOf = (item: { href?: string; match?: unknown }): 'page' | 'section' | null =>
-    routeState(item.href, activeHref, item.match)
+    routeState(item.href, activeHref, item.match, appRoot)
   const linkState = (link: NavLinkData): 'page' | 'section' | null => {
     const own = stateOf(link)
     const subs = Array.isArray(link.items) ? link.items.map(stateOf) : []
