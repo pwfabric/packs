@@ -110,6 +110,8 @@ export const BottomBarBlock: BlockComponent = ({ props, block, context }) => {
   const account = readAccount(props.account)
   const { items, accountLabel } = placeAccountInBar(declared, account, MAX_TARGETS)
   const activeHref = props.activeHref as string | undefined
+  // The app's root under a base path ("/shop/") is active only on its own page.
+  const appRoot = typeof context?.appHref === 'function' ? context.appHref('/') : undefined
   const fixed = p.position !== 'static'
   const height = p.height
   // The wrapper is the element a shell hides from md up: the height is
@@ -171,7 +173,7 @@ export const BottomBarBlock: BlockComponent = ({ props, block, context }) => {
       <nav style={barStyle} aria-label={safeRenderValue(props.ariaLabel) || messageOf(appWords, 'ui.nav.bottom', '')}>
         {items.map((item, i) => {
           const href = safeHref(item.href)
-          const state = routeState(item.href, activeHref, item.match)
+          const state = routeState(item.href, activeHref, item.match, appRoot)
           const body = (
             <>
               {item.icon ? <BarIcon name={item.icon} /> : null}

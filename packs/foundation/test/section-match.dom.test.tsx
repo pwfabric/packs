@@ -144,3 +144,42 @@ describe('navbar: the root is active only on the root page', () => {
     expect(routeState('/shop/', '/shop/', 'prefix', '/shop')).toBe('page')
   })
 })
+
+/** The same root rule in the rail, the bottom bar (and the rail drawn as one) and the sidebar. */
+describe('rail, bottom bar and sidebar: the root under a base path is active only on the root page', () => {
+  const shop = { appHref: (path: string) => `/shop${path}` }
+  const items = [
+    { label: 'Home', href: '/shop/', icon: 'home', match: 'prefix' },
+    { label: 'Records', href: '/shop/records', icon: 'file', match: 'prefix' },
+  ]
+  const markedLinks = (): string[] =>
+    [...document.querySelectorAll('[data-pw-current], [aria-current="page"]')].map((a) => (a.textContent ?? '').trim())
+
+  it.each([
+    ['app-rail', AppRailBlock, {}],
+    ['app-rail as a bottom bar (xs)', AppRailBlock, { viewport: 'xs' }],
+    ['bottom-bar', BottomBarBlock, {}],
+  ] as const)('%s', (_name, C, extra) => {
+    const type = C === AppRailBlock ? 'app-rail' : 'bottom-bar'
+    mount(C, type, type, { items, activeHref: '/shop/product' }, { ...shop, ...extra })
+    expect(markedLinks()).toEqual([])
+    cleanup()
+    mount(C, type, type, { items, activeHref: '/shop/records/42' }, { ...shop, ...extra })
+    expect(new Set(markedLinks())).toEqual(new Set(['Records']))
+    cleanup()
+    mount(C, type, type, { items, activeHref: '/shop/' }, { ...shop, ...extra })
+    expect(new Set(markedLinks())).toEqual(new Set(['Home']))
+  })
+
+  it('sidebar', () => {
+    const tree = [
+      { label: 'Home', href: '/shop/', match: 'prefix' },
+      { label: 'Guides', href: '/shop/guides', match: 'prefix' },
+    ]
+    mount(SidebarBlock, 'side', 'sidebar', { items: tree, activeHref: '/shop/product' }, shop)
+    expect(markedLinks()).toEqual([])
+    cleanup()
+    mount(SidebarBlock, 'side', 'sidebar', { items: tree, activeHref: '/shop/guides/deploy' }, shop)
+    expect(markedLinks()).toEqual(['Guides'])
+  })
+})
