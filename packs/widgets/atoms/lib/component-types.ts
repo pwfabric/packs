@@ -95,6 +95,19 @@ export interface BlockComponentContext {
    * as a link to it is (`<base>de/preise/`). Engine 3.5.
    */
   readonly alternates?: Readonly<Record<string, string>>
+  /**
+   * The consent categories the app's `scripts` name, each once, in
+   * declaration order (envelope §2.2). Empty in the first frame.
+   */
+  readonly consentCategories?: readonly string[]
+  /**
+   * The visitor's answers so far, `{ <category>: true | false }`; a category
+   * not answered is absent. `{}` in the first frame and the hydrating render;
+   * the stored answers arrive in the update after hydration.
+   */
+  readonly consent?: Readonly<Record<string, boolean>>
+  /** Records answers, merged over the previous ones; a category not in consentCategories is ignored. */
+  readonly setConsent?: (answers: Readonly<Record<string, boolean>>) => void
 }
 
 // ============================================================

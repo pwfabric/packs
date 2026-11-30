@@ -1,0 +1,211 @@
+{
+  "id": "feedback.consent-banner",
+  "kind": "block",
+  "version": "1.0.0",
+  "category": "feedback",
+  "name": "consent-banner",
+  "state": "stable",
+  "knowledge": {
+    "purpose": "Asks the visitor for consent to the app's scripts of a category (app/plan.json `scripts`, each waiting for its `consent` category) and records the answer with context.setConsent; its settings button asks again.",
+    "useCases": [
+      "An app whose plan declares a script that waits for consent (a visit counter under `analytics`): the engine loads it only after a yes",
+      "An app with scripts of two categories (`analytics`, `advertising`): each category is answered on its own",
+      "A settings button in the footer that opens the same question again, so an answer can be changed"
+    ],
+    "composesWith": [
+      "layout.section",
+      "control.link",
+      "text.text"
+    ],
+    "antiPatterns": [
+      "An app whose scripts name none of the categories it asks about: the block draws nothing, there is nothing to ask",
+      "Two consent-banner blocks asking about the same category on one page"
+    ],
+    "implementation": "Draws nothing in the first frame (the build knows no visitor) and nothing unless context.consentCategories includes a category it asks about. Once mounted it draws an inline button (settingsLabel) where it is placed, and opens a fixed, bottom-centred, non-modal role=dialog while a category it asks about has no answer in context.consent; a returning visitor's stored answer arrives in the update after hydration, before the dialog would open. It asks about `choices` (each a category, a label and an optional line of text), or the one `category` when there are none; a choice whose category no script names is dropped. Accept sets every asked category true and reject every one false, each one click; with two or more labelled choices and a preferencesLabel a third button opens one checkbox per category, each starting at the visitor's earlier answer (unticked without one), and saveLabel records what is ticked. Every answer goes through context.setConsent, merged over the earlier ones; the runtime then dispatches pw:consent. While the engine's language strip shows (the document's scroll-padding-bottom), the dialog sits above it. Every word is a prop; it reads no ui.* messages. Colours are theme roles; settingsInk sets the settings button's ink."
+  },
+  "definition": {
+    "props": [
+      {
+        "name": "category",
+        "type": "string",
+        "description": "The consent category asked about when there are no choices: the `consent` of the plan's scripts it governs.",
+        "jsonSchema": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "bindable": false,
+        "default": "analytics"
+      },
+      {
+        "name": "choices",
+        "type": "{ category, label, text? }[]",
+        "copy": true,
+        "description": "The categories asked about, each with its switch label and an optional line on what it is for. Empty: the one `category`, with no preferences step.",
+        "jsonSchema": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 240
+              }
+            },
+            "required": [
+              "category",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "bindable": false,
+        "default": []
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "copy": true,
+        "description": "The dialog's heading.",
+        "jsonSchema": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "bindable": true,
+        "default": ""
+      },
+      {
+        "name": "message",
+        "type": "string",
+        "copy": true,
+        "description": "What is asked.",
+        "jsonSchema": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "bindable": true,
+        "default": ""
+      },
+      {
+        "name": "detailsLabel",
+        "type": "string",
+        "copy": true,
+        "description": "The words of the link after the message (to the page that says more).",
+        "jsonSchema": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "bindable": true,
+        "default": ""
+      },
+      {
+        "name": "detailsHref",
+        "type": "string",
+        "description": "The address the details link opens.",
+        "jsonSchema": {
+          "type": "string"
+        },
+        "bindable": false,
+        "default": ""
+      },
+      {
+        "name": "acceptLabel",
+        "type": "string",
+        "copy": true,
+        "description": "The button that answers yes to every category asked about.",
+        "jsonSchema": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "bindable": true,
+        "default": ""
+      },
+      {
+        "name": "rejectLabel",
+        "type": "string",
+        "copy": true,
+        "description": "The button that answers no to every category asked about.",
+        "jsonSchema": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "bindable": true,
+        "default": ""
+      },
+      {
+        "name": "preferencesLabel",
+        "type": "string",
+        "copy": true,
+        "description": "The button that opens one switch per category (with two or more labelled choices).",
+        "jsonSchema": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "bindable": true,
+        "default": ""
+      },
+      {
+        "name": "saveLabel",
+        "type": "string",
+        "copy": true,
+        "description": "The button that records the ticked switches.",
+        "jsonSchema": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "bindable": true,
+        "default": ""
+      },
+      {
+        "name": "settingsLabel",
+        "type": "string",
+        "copy": true,
+        "description": "The inline button drawn where the block is placed, which opens the dialog again.",
+        "jsonSchema": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "bindable": true,
+        "default": ""
+      },
+      {
+        "name": "dialogLabel",
+        "type": "string",
+        "copy": true,
+        "description": "The dialog's accessible name when there is no title.",
+        "jsonSchema": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "bindable": true,
+        "default": ""
+      },
+      {
+        "name": "settingsInk",
+        "type": "string",
+        "description": "Ink of the settings button, a theme colour (var(--pw-color-text-muted) in a footer). Unset: the text around it.",
+        "jsonSchema": {
+          "type": "string"
+        },
+        "bindable": false,
+        "default": ""
+      }
+    ],
+    "defaultProps": {
+      "category": "analytics"
+    },
+    "canHaveChildren": false,
+    "icon": "◪"
+  },
+  "tags": [
+    "tier:widget"
+  ]
+}
