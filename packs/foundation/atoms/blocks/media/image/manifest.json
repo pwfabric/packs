@@ -120,6 +120,26 @@
         "default": "lazy"
       },
       {
+        "name": "srcSet",
+        "type": "string",
+        "description": "The picture in several widths, written as HTML’s srcset attribute (\"/media/a-480.webp 480w, /media/a.webp 1600w\"); the browser picks one. Unset: src alone.",
+        "jsonSchema": {
+          "type": "string"
+        },
+        "bindable": true,
+        "default": ""
+      },
+      {
+        "name": "sizes",
+        "type": "string",
+        "description": "The width the picture is drawn at, written as HTML’s sizes attribute (\"(max-width: 640px) 100vw, 50vw\"); used with srcSet.",
+        "jsonSchema": {
+          "type": "string"
+        },
+        "bindable": false,
+        "default": ""
+      },
+      {
         "name": "priority",
         "type": "boolean",
         "jsonSchema": {

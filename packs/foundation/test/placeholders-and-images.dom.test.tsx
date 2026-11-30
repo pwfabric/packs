@@ -12,6 +12,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import * as React from 'react'
 import { render, cleanup, fireEvent, act } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import { ImageBlock, placeholderKey, readPlaceholder } from '../atoms/blocks/media/image/component.js'
 import { applied } from '../../../tools/test-support/applied-props.js'
 
@@ -195,3 +196,35 @@ describe('P-image-mark — a platform placeholder src is a slot, not a picture',
   })
 })
 
+
+/**
+ * B7: an app that ships a picture in several widths gives the browser the
+ * choice: `srcSet` and `sizes`, written on the element as HTML defines them,
+ * in the first frame and after hydration alike.
+ */
+describe('image srcSet and sizes', () => {
+  const srcSet = '/media/a-480.webp 480w, /media/a.webp 1600w'
+  const sizes = '(max-width: 640px) 100vw, 50vw'
+
+  it('are written on the img', () => {
+    const { container } = render(el(ImageBlock, 'r', 'image', { src: '/media/a.webp', alt: 'A', srcSet, sizes }))
+    const img = container.querySelector('img')!
+    expect(img.getAttribute('srcset')).toBe(srcSet)
+    expect(img.getAttribute('sizes')).toBe(sizes)
+  })
+
+  it('the first frame writes the same strings', () => {
+    const html = renderToString(el(ImageBlock, 'r', 'image', { src: '/media/a.webp', alt: 'A', srcSet, sizes }))
+    expect(html).toContain(`srcSet="${srcSet}"`)
+    expect(html).toContain(`sizes="${sizes}"`)
+  })
+
+  it('unset, or empty, writes neither attribute', () => {
+    for (const extra of [{}, { srcSet: '', sizes: '' }]) {
+      const img = render(el(ImageBlock, 'r', 'image', { src: '/media/a.webp', ...extra })).container.querySelector('img')!
+      expect(img.hasAttribute('srcset')).toBe(false)
+      expect(img.hasAttribute('sizes')).toBe(false)
+      cleanup()
+    }
+  })
+})
