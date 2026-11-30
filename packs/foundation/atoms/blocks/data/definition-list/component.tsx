@@ -67,6 +67,9 @@ const DL_CSS =
   '[data-pw-dl="columns"] { display: grid; grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr); column-gap: var(--pw-space-lg, 24px); }' +
   '[data-pw-dl="columns"] > div { display: contents; }' +
   '[data-pw-dl="columns"] > div > dt, [data-pw-dl="columns"] > div > dd { padding-top: var(--pw-dl-gap); padding-bottom: var(--pw-dl-gap); }' +
+  // The stacked rule above doubles a later term's top space; in columns the term and its
+  // description share a row and must start on one line (a term sat 3.75px below its value).
+  '[data-pw-dl="columns"] > div + div > dt { padding-top: var(--pw-dl-gap); }' +
   '[data-pw-dl="columns"] > div > dd + dd { grid-column: 2; padding-top: 0; }' +
   '[data-pw-dl="columns"] > div:first-child > dt, [data-pw-dl="columns"] > div:first-child > dt + dd { padding-top: 0; }' +
   `[data-pw-dl="columns"][data-pw-dl-rules] > div + div > dt + dd { border-top: ${RULE}; }` +
