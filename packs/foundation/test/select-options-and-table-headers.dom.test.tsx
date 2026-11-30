@@ -158,3 +158,35 @@ describe('select enabledKey', () => {
     expect(m.definition.props.find((x) => x.name === 'enabledKey')?.bindable).toBe(m.definition.props.find((x) => x.name === 'disabledKey')?.bindable)
   })
 })
+
+/** A disabled option says why in the app's words, not only by looking faded. */
+describe('select disabledSuffix', () => {
+  const rows = [{ id: 's', name: 'S', stock: 3 }, { id: 'm', name: 'M', stock: 0 }]
+  const labels = (props: Record<string, unknown>): string[] => {
+    const Comp = SelectBlock as unknown as React.FC<Record<string, unknown>>
+    const p = { label: 'Size', options: rows, valueKey: 'id', labelKey: 'name', enabledKey: 'stock', ...props }
+    const { container } = render(
+      <BehaviorSurfaceProvider surfaceId="t">
+        <Comp props={applied('select', p)} block={{ id: 'size', type: 'select', props: p, layout: {} }} context={{}} />
+      </BehaviorSurfaceProvider>,
+    )
+    const out = [...container.querySelectorAll('option')].filter((o) => o.value !== '').map((o) => o.textContent ?? '')
+    cleanup()
+    return out
+  }
+
+  it('is appended to every disabled option, and only to them', () => {
+    expect(labels({ disabledSuffix: ' — Tükendi' })).toEqual(['S', 'M — Tükendi'])
+  })
+
+  it('unset, no word is added (the block writes none)', () => {
+    expect(labels({})).toEqual(['S', 'M'])
+  })
+
+  it('the manifest declares it after enabledKey, with no default words', () => {
+    const m = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'atoms', 'blocks', 'form', 'select', 'manifest.json'), 'utf8')) as { definition: { props: { name: string; default?: unknown }[] } }
+    const names = m.definition.props.map((x) => x.name)
+    expect(names.indexOf('disabledSuffix')).toBe(names.indexOf('enabledKey') + 1)
+    expect(m.definition.props.find((x) => x.name === 'disabledSuffix')?.default).toBe('')
+  })
+})

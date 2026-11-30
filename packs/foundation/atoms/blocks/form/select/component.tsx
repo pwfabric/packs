@@ -47,6 +47,8 @@ export interface SelectProps {
   readonly disabledKey?: string
   /** The field of each bound row that must be truthy for its option to be enabled (`stock`: 0, null or missing disables it). */
   readonly enabledKey?: string
+  /** Words appended to the label of every disabled option (" — sold out"); the app writes them. Unset: none. */
+  readonly disabledSuffix?: string
   /** form.radio's names for `valueKey` / `labelKey` — both work. */
   readonly optionValueField?: string
   readonly optionLabelField?: string
@@ -157,6 +159,8 @@ export const SelectBlock: BlockComponent = ({ props, block }) => {
     (typeof props.enabledKey === 'string' && props.enabledKey) || undefined
   )
   const required = p.required
+  // A disabled option only looks faded; the app's words say why.
+  const disabledSuffix = typeof props.disabledSuffix === 'string' ? props.disabledSuffix : ''
   const disabled = p.disabled
   const multiple = p.multiple
   const name = props.name as string | undefined
@@ -263,7 +267,7 @@ export const SelectBlock: BlockComponent = ({ props, block }) => {
         {showEmpty && <option value="">{placeholder}</option>}
         {options.map((opt, i) => (
           <option key={`${opt.value}-${i}`} value={opt.value} disabled={opt.disabled}>
-            {opt.label}
+            {opt.disabled && disabledSuffix ? opt.label + disabledSuffix : opt.label}
           </option>
         ))}
       </select>

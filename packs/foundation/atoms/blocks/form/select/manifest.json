@@ -132,6 +132,17 @@
         "bindable": false
       },
       {
+        "name": "disabledSuffix",
+        "type": "string",
+        "copy": true,
+        "jsonSchema": {
+          "type": "string",
+          "description": "Words appended to the label of every disabled option, so the reason is read, not only seen faded (\" — sold out\"). Written in the app's language; include the separator. Unset: nothing is appended."
+        },
+        "bindable": true,
+        "default": ""
+      },
+      {
         "name": "optionValueField",
         "type": "string",
         "jsonSchema": {
