@@ -81,12 +81,12 @@ describe('theme-toggle: select', () => {
 describe('navbar: contentMaxWidth and drawerLinks', () => {
   it('contentMaxWidth centres the contents in that width; an unsafe value is ignored', () => {
     const wide = renderToString(el(NavbarBlock, 'navbar', { logoText: 'A', contentMaxWidth: 1440 }))
-    expect(wide).toContain('padding-inline:max(var(--pw-navbar-padding-inline, 24px), calc((100% - 1440px) / 2 + var(--pw-navbar-padding-inline, 24px)))')
+    expect(wide).toContain('padding-inline:max(var(--pw-navbar-padding-inline, max(16px, var(--pw-layout-surface-padding, 24px))), calc((100% - 1440px) / 2 + var(--pw-navbar-padding-inline, max(16px, var(--pw-layout-surface-padding, 24px)))))')
     expect(wide.match(/padding-inline:/g)).toHaveLength(1)
     expect(renderToString(el(NavbarBlock, 'navbar', { logoText: 'A', contentMaxWidth: '90rem' }))).toContain('calc((100% - 90rem) / 2')
     const unsafe = renderToString(el(NavbarBlock, 'navbar', { logoText: 'A', contentMaxWidth: '1px; color: red' }))
     expect(unsafe).not.toContain('calc((100%')
-    expect(unsafe).toContain('padding-inline:var(--pw-navbar-padding-inline, 24px)')
+    expect(unsafe).toContain('padding-inline:var(--pw-navbar-padding-inline, max(16px, var(--pw-layout-surface-padding, 24px)))')
   })
 
   it('drawerLinks are listed in the phone drawer only, with their pages under them', () => {

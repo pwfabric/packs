@@ -45,6 +45,13 @@ const NAV_FORM_CSS =
   '@media (max-width: 1023.98px) { [data-pw-nav-account-name] { display: none !important; } }' +
   '@media (min-width: 1024px) { [data-pw-nav-account-named] { padding: 2px 10px 2px 2px !important; } }'
 
+/**
+ * The bar's side inset when the app sets none: the page's own inset, so the brand
+ * starts where the page does — 16px on a phone, the theme's surface padding wider.
+ * A fixed 24px put the brand 8px right of every page on a phone, in every app.
+ */
+const NAV_INSET = 'var(--pw-navbar-padding-inline, max(16px, var(--pw-layout-surface-padding, 24px)))'
+
 export interface NavbarProps {
   readonly logoText: string
   readonly logoSrc?: string
@@ -1055,10 +1062,10 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
     justifyContent: 'space-between',
     paddingTop: 'var(--pw-navbar-padding-top, 12px)',
     paddingBottom: 'var(--pw-navbar-padding-bottom, 12px)',
-    paddingInline: 'var(--pw-navbar-padding-inline, 24px)',
+    paddingInline: NAV_INSET,
     // contentMaxWidth: the side padding grows so the contents sit in that width, centred;
     // never below the bar's own inset. The background and the line stay full width.
-    ...(contentWidth ? { paddingInline: `max(var(--pw-navbar-padding-inline, 24px), calc((100% - ${contentWidth}) / 2 + var(--pw-navbar-padding-inline, 24px)))` } : {}),
+    ...(contentWidth ? { paddingInline: `max(${NAV_INSET}, calc((100% - ${contentWidth}) / 2 + ${NAV_INSET}))` } : {}),
     backgroundColor,
     borderBottom: '1px solid var(--pw-color-border)',
     position: 'relative',
