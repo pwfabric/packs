@@ -81,41 +81,48 @@
       },
       {
         "name": "backgroundGradient",
-        "type": "{ from: string; to: string; via?: string; direction?: string; type?: \"linear\" | \"radial\" | \"conic\"; at?: string; angle?: number }",
-        "description": "Themeable gradient background. Color stops are theme color roles (primary/accent/background/…) resolved to var(--pw-color-*), so the gradient follows a theme recolour. Supports linear, radial (orb/glow), and conic (angular sweep). Prefer this over a pinned block.style gradient.",
+        "type": "string | { from: string; to: string; via?: string; direction?: string; type?: \"linear\" | \"radial\" | \"conic\"; at?: string; angle?: number }",
+        "description": "A gradient painted over backgroundColor, in either of two shapes (section and container take both). An object { from, to, via?, direction?, type?, at?, angle? } whose colour stops may be theme colour roles (primary/accent/background/…), resolved to var(--pw-color-*) so the gradient follows a theme recolour; linear (default, direction e.g. \"135deg\"), radial (an orb or glow, at e.g. \"50% 40%\") or conic (angle in degrees). Or a CSS gradient string (linear-gradient(135deg, var(--pw-color-primary), var(--pw-color-accent))), written as it is. Prefer either over a pinned block.style gradient.",
         "jsonSchema": {
-          "type": "object",
-          "properties": {
-            "from": {
+          "anyOf": [
+            {
               "type": "string"
             },
-            "to": {
-              "type": "string"
-            },
-            "via": {
-              "type": "string"
-            },
-            "direction": {
-              "type": "string"
-            },
-            "type": {
-              "type": "string",
-              "enum": [
-                "linear",
-                "radial",
-                "conic"
+            {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "via": {
+                  "type": "string"
+                },
+                "direction": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "linear",
+                    "radial",
+                    "conic"
+                  ]
+                },
+                "at": {
+                  "type": "string"
+                },
+                "angle": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "from",
+                "to"
               ]
-            },
-            "at": {
-              "type": "string"
-            },
-            "angle": {
-              "type": "number"
             }
-          },
-          "required": [
-            "from",
-            "to"
           ]
         },
         "bindable": false

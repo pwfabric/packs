@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { cssUnit, alignToCSS, justifyToCSS, type CSSUnit } from '../../../lib/_shared-utils.js'
+import { cssUnit, alignToCSS, justifyToCSS, gradientOf, type CSSUnit, type Gradient } from '../../../lib/_shared-utils.js'
 
 // ============================================================
 // PROPS — declared in manifest.json, applied by the runtime
@@ -30,7 +30,8 @@ export interface ContainerProps {
   readonly center?: boolean
   /** CSS aspect-ratio ('16/9', '4/3', or a number). */
   readonly aspectRatio?: number | string
-  readonly backgroundGradient?: string
+  /** A CSS gradient string, or a themeable gradient object (the section's shape). */
+  readonly backgroundGradient?: string | Gradient
   readonly borderColor?: string
   readonly borderWidth?: number
   /** The landmark this box IS (`header`, `main`, `footer`, `aside`, `nav`). Unset: a plain <div>. */
@@ -82,11 +83,12 @@ export const ContainerBlock: BlockComponent = ({ props, children, block }) => {
   // sitting directly on the page canvas, where text must stay in the
   // page-level tokens) — so the on-card override (see panel/card/component.tsx)
   // only applies when the receipt actually opted into a card-toned background.
+  const gradient = gradientOf(props.backgroundGradient)
   const paintsGround =
     bgColor != null ||
     props.borderWidth != null ||
     props.borderColor != null ||
-    props.backgroundGradient != null
+    gradient != null
   const paintsCardSurface = typeof bgColor === 'string' && bgColor.includes('--pw-color-card')
   const style: React.CSSProperties = {
     ...(paintsCardSurface
@@ -113,9 +115,7 @@ export const ContainerBlock: BlockComponent = ({ props, children, block }) => {
     alignItems: alignToCSS(props.align as string),
     justifyContent: justifyToCSS(props.justify as string),
     backgroundColor: bgColor,
-    ...(typeof props.backgroundGradient === 'string' && props.backgroundGradient.trim()
-      ? { backgroundImage: props.backgroundGradient }
-      : {}),
+    ...(gradient ? { backgroundImage: gradient } : {}),
     ...(props.borderWidth != null || props.borderColor != null
       ? {
           borderWidth: cssUnit((props.borderWidth ?? 1) as CSSUnit),

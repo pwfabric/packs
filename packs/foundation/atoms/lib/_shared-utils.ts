@@ -950,3 +950,68 @@ export function langOf(value: unknown): string | undefined {
   const tag = value.trim()
   return /^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$/.test(tag) ? tag : undefined
 }
+
+// ============================================================
+// GRADIENTS — section and container take the same shapes
+// ============================================================
+
+/** A themeable gradient: colour stops are theme ROLES (primary/accent/…) → `var(--pw-color-*)`; raw values pass through. */
+export interface Gradient {
+  readonly from: string
+  readonly to: string
+  readonly via?: string
+  readonly direction?: string
+  /** 'linear' (default), 'radial' (centered orb/glow), or 'conic' (angular sweep). */
+  readonly type?: 'linear' | 'radial' | 'conic'
+  /** Radial/conic focal point, e.g. '50% 40%' (default center). */
+  readonly at?: string
+  /** Conic start angle in degrees (default 0). */
+  readonly angle?: number
+}
+
+
+// Theme colour roles → `var(--pw-color-*)`. A gradient built from roles follows a
+// theme recolour; anything else (an existing token or raw value) passes through.
+const COLOR_ROLES: ReadonlySet<string> = new Set([
+  'primary', 'secondary', 'accent', 'background', 'card',
+  'text', 'textMuted', 'border', 'error', 'success', 'warning', 'info', 'textOnPrimary',
+])
+function gradientStop(v: string): string {
+  const t = v.trim()
+  if (!COLOR_ROLES.has(t)) return t
+  const kebab = t.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())
+  // Assemble via concatenation (not a `var(--pw-color-…)` template literal) so the
+  // static token linter, which scans this source, doesn't mis-read the dynamic
+  // role as a bare undefined `--pw-color-` token.
+  const prop = '--pw-color-' + kebab
+  return 'var(' + prop + ')'
+}
+function themeGradient(g: Gradient): string {
+  const stops = [gradientStop(g.from), ...(g.via ? [gradientStop(g.via)] : []), gradientStop(g.to)]
+  if (g.type === 'radial') {
+    const at = (g.at ?? '').trim() || '50% 50%'
+    return `radial-gradient(circle at ${at}, ${stops.join(', ')})`
+  }
+  if (g.type === 'conic') {
+    const at = (g.at ?? '').trim() || '50% 50%'
+    const from = g.angle ?? 0
+    return `conic-gradient(from ${from}deg at ${at}, ${stops.join(', ')})`
+  }
+  const dir = (g.direction ?? '').trim() || '135deg'
+  return `linear-gradient(${dir}, ${stops.join(', ')})`
+}
+
+/**
+ * A background gradient as CSS: a non-empty string is a CSS gradient written
+ * as it is; an object with `from` and `to` is a themeable gradient whose
+ * stops may be theme roles. Anything else (a binding that resolved to
+ * nothing) is no gradient.
+ */
+export function gradientOf(v: unknown): string | undefined {
+  if (typeof v === 'string') return v.trim() || undefined
+  if (v && typeof v === 'object') {
+    const g = v as Partial<Gradient>
+    if (typeof g.from === 'string' && typeof g.to === 'string') return themeGradient(g as Gradient)
+  }
+  return undefined
+}
