@@ -2,7 +2,7 @@ import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import { useAppMessage } from '@pwfabric/runtime'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { ICON_PATHS } from '../../../lib/_shared-utils.js'
+import { CONTROL_BORDER, ICON_PATHS } from '../../../lib/_shared-utils.js'
 
 // ============================================================
 // PROPS — declared in manifest.json, applied by the runtime
@@ -79,6 +79,12 @@ const TOGGLE_CSS =
  * no visitor), so this block's first render never depends on the stored
  * choice; the stored one arrives in the update right after.
  */
+/**
+ * The toggle's edge: a control's edge (3:1 on the ground, WCAG 1.4.11), not the
+ * divider colour, which measured 1.46:1 in theme-ember's dark mode.
+ */
+export const TOGGLE_EDGE = CONTROL_BORDER
+
 export const ThemeToggleBlock: BlockComponent = ({ props, block, context }) => {
   const p = props as unknown as ThemeToggleProps
   const showSystem = p.showSystem !== false
@@ -148,7 +154,9 @@ export const ThemeToggleBlock: BlockComponent = ({ props, block, context }) => {
         margin: 0,
         padding: '2px',
         minWidth: 0,
-        border: '1px solid var(--pw-color-border)',
+        borderWidth: '1px',
+        borderStyle: 'solid',
+        borderColor: TOGGLE_EDGE,
         borderRadius: 'var(--pw-border-radius-full, 9999px)',
         backgroundColor: 'var(--pw-color-card)',
         color: 'var(--pw-color-text-on-card, var(--pw-color-text))',
