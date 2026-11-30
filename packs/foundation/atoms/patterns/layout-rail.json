@@ -121,11 +121,7 @@
           "align": "stretch"
         },
         "style": {
-          "flex": "1 0 auto",
-          "minHeight": {
-            "xs": "0",
-            "sm": "calc(100dvh - 52px)"
-          }
+          "flex": "1 0 auto"
         },
         "children": [
           {
@@ -152,7 +148,8 @@
               "paddingBottom": "calc(24px + var(--pw-bottom-bar-height, 0px))",
               "--pw-section-inset": "0px",
               "boxSizing": "border-box",
-              "paddingTop": "24px"
+              "paddingTop": "24px",
+              "alignSelf": "stretch"
             },
             "children": [
               {

@@ -1,0 +1,81 @@
+{
+  "name": "form-section",
+  "role": "band",
+  "body": "dense",
+  "layoutOnly": true,
+  "description": "Form section: one titled form; its fields (labelled input, textarea, select, radio, checkbox…) are the page's, placed in the form's empty children in reading order.",
+  "provenPattern": "Derived from 28 real requests that had been met with hand-built workarounds — the band counterpart of those arrangements.",
+  "knowledge": {
+    "purpose": "Splitting a task's data entry into sensible groups",
+    "useCases": [
+      "Leave-request form",
+      "Creating a record",
+      "Settings section"
+    ],
+    "composesWith": [
+      "submit-feedback",
+      "contact-form"
+    ],
+    "antiPatterns": [
+      "Not marking required fields",
+      "Leaving fields without labels, placeholder only",
+      "Putting more than eight fields in one section",
+      "Two form-sections for one task — each is its own form with its own submit; the steps of ONE task go in one form (its fields gated by visibleWhen on state.step), and what the page writes goes through the page's form binding on {{ID}}-f",
+      "A section title off the outline — the title is an h2 under the page's h1 (TITLE_LEVEL h3 when the section sits under another h2), drawn at the size callout gives its h2"
+    ]
+  },
+  "mobileCollapse": "Fields drop to full width, single column.",
+  "placeholders": {
+    "{{ID}}": "block id prefix",
+    "{{TITLE}}": "heading.text",
+    "{{TITLE_LEVEL}}": {
+      "description": "heading level of the section title: \"h2\" directly under the page's h1; \"h3\" when the section sits under another h2 (a step inside a titled card); never skip a level",
+      "type": "text"
+    },
+    "{{SUBMIT_LABEL}}": "form.submitLabel — the one action of this form, e.g. Send to the courier"
+  },
+  "usesBlocks": [
+    "section",
+    "container",
+    "heading",
+    "form"
+  ],
+  "snippet": {
+    "id": "{{ID}}",
+    "type": "section",
+    "props": {},
+    "children": [
+      {
+        "id": "{{ID}}-c",
+        "type": "container",
+        "props": {
+          "direction": "column",
+          "gap": 12
+        },
+        "children": [
+          {
+            "id": "{{ID}}-h",
+            "type": "heading",
+            "props": {
+              "text": "{{TITLE}}",
+              "level": "{{TITLE_LEVEL}}"
+            },
+            "style": {
+              "fontSize": "var(--pw-font-size-lg, 1.125rem)",
+              "margin": "0"
+            }
+          },
+          {
+            "id": "{{ID}}-f",
+            "type": "form",
+            "props": {
+              "submitLabel": "{{SUBMIT_LABEL}}",
+              "gap": 12
+            },
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}

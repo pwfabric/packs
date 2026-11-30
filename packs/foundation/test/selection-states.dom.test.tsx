@@ -314,7 +314,7 @@ describe('the motion tokens reach the blocks', () => {
 const PATTERNS = join(dirname(fileURLToPath(import.meta.url)), '..', 'atoms', 'patterns')
 type Node = { id: string; type: string; props?: Record<string, unknown>; layout?: Record<string, unknown>; style?: Record<string, unknown>; children?: Node[] }
 const shells = readdirSync(PATTERNS)
-  .filter((f) => f.startsWith('shell-') && f.endsWith('.json'))
+  .filter((f) => /^shell-(topbar|bottombar|none)-.*.json$/.test(f)) // rail and composite: shells-rail.test.ts
   .map((f) => ({ f, atom: JSON.parse(readFileSync(join(PATTERNS, f), 'utf8')) as { snippet: Node; chrome: string } }))
 
 /** The slot the pattern expander fills: the first node whose `children` is an empty array. */
