@@ -54,7 +54,7 @@
   },
   "atomCap": 120,
   "expectTotal": {
-    "blocks": 75,
+    "blocks": 76,
     "patterns": 40,
     "surfaces": 0
   },
@@ -69,7 +69,7 @@
       "requires": [],
       "engines": ">=3.10.0 <4",
       "expect": {
-        "blocks": 58,
+        "blocks": 59,
         "patterns": 40
       },
       "license": "Apache-2.0",
@@ -112,6 +112,7 @@
         "safeFrameSrc",
         "safeHref",
         "safeRenderValue",
+        "searchFold",
         "textOf"
       ],
       "license": "Apache-2.0",

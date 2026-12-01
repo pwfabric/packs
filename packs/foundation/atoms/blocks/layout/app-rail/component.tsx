@@ -203,6 +203,7 @@ const BAR_HEIGHT = 60
 function AppRailAsBottomBar({
   items,
   activeHref,
+  appRoot,
   ariaLabel,
   account,
   inert,
@@ -210,6 +211,8 @@ function AppRailAsBottomBar({
 }: {
   items: AppRailProps['items']
   activeHref: string | undefined
+  /** The app's root ("/shop/" under a base path): never a prefix of every page. */
+  appRoot: string | undefined
   ariaLabel: string
   account: AccountInfo | undefined
   inert: boolean
@@ -264,7 +267,7 @@ function AppRailAsBottomBar({
       <nav style={barStyle} aria-label={ariaLabel}>
         {shown.map((item, i) => {
           const href = safeHref(item.href)
-          const state = routeState(item.href, activeHref, item.match)
+          const state = routeState(item.href, activeHref, item.match, appRoot)
           const body = (
             <>
               {item.icon ? <RailIcon name={item.icon} /> : null}
@@ -327,6 +330,8 @@ export const AppRailBlock: BlockComponent = ({ props, block, context }) => {
   const items = listOf<AppRailItem>(p.items)
   const footerItems = listOf<AppRailItem>(p.footerItems)
   const activeHref = p.activeHref
+  // The app's root under a base path ("/shop/") is active only on its own page.
+  const appRoot = typeof context?.appHref === 'function' ? context.appHref('/') : undefined
   const width = p.width
   const showLabels = p.showLabels
   const ariaLabel = safeRenderValue(props.ariaLabel) || messageOf(appWords, 'ui.nav.rail', '')
@@ -338,6 +343,7 @@ export const AppRailBlock: BlockComponent = ({ props, block, context }) => {
       <AppRailAsBottomBar
         items={[...items, ...footerItems]}
         activeHref={activeHref}
+        appRoot={appRoot}
         ariaLabel={ariaLabel}
         account={account}
         inert={inert}
@@ -385,7 +391,7 @@ export const AppRailBlock: BlockComponent = ({ props, block, context }) => {
           <RailItem
             key={`${item.label}-${i}`}
             item={item}
-            state={routeState(item.href, activeHref, item.match)}
+            state={routeState(item.href, activeHref, item.match, appRoot)}
             showLabels={showLabels}
           />
         ))}
@@ -395,7 +401,7 @@ export const AppRailBlock: BlockComponent = ({ props, block, context }) => {
               <RailItem
                 key={`f-${item.label}-${i}`}
                 item={item}
-                state={routeState(item.href, activeHref, item.match)}
+                state={routeState(item.href, activeHref, item.match, appRoot)}
                 showLabels={showLabels}
               />
             ))}

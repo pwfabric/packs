@@ -95,15 +95,34 @@ export const NumberStepperBlock: BlockComponent = ({ props, block }) => {
   // legitimate half-way states, so they are kept as text and not forced to a
   // number (emptying the field used to jump to `min`).
   const [draft, setDraft] = React.useState<string>(String(propValue))
+  // ONE SOURCE OF TRUTH. `value` may be bound to the very state this stepper
+  // writes (`"{{state.qty}}"` beside `"stateKey": "qty"`). Every value it
+  // writes is remembered until its echo comes back as `value`; an echo is
+  // skipped (with the older ones before it), so state lagging quick clicks no
+  // longer pulls the stepper back to an earlier count and starts the next
+  // click from there. A value that is not an echo was set from outside (a
+  // reset on a size change, a bound record resolving after the first render)
+  // and is shown.
+  const pendingEchoes = React.useRef<number[]>([])
   const lastPropValue = React.useRef(propValue)
-  if (lastPropValue.current !== propValue) {
-    // A bound value (`{{record.qty}}`) resolves after the first render.
+  React.useEffect(() => {
+    if (lastPropValue.current === propValue) return
     lastPropValue.current = propValue
+    const echo = pendingEchoes.current.indexOf(propValue)
+    if (echo >= 0) {
+      pendingEchoes.current.splice(0, echo + 1)
+      return
+    }
+    pendingEchoes.current = []
     setValue(propValue)
     setDraft(String(propValue))
-  }
+  }, [propValue])
 
   const announce = (next: number): void => {
+    if (stateKey) {
+      pendingEchoes.current.push(next)
+      if (pendingEchoes.current.length > 50) pendingEchoes.current.shift()
+    }
     emit({
       type: SURFACE_EVENTS.INPUT_CHANGE,
       surfaceId,

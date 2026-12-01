@@ -71,7 +71,7 @@ export function sidebarChildren(item: SidebarItem): readonly SidebarItem[] {
 }
 
 /** The keys of the groups above the item that routes to `activeHref` (empty when none does). */
-export function sidebarTrail(items: readonly SidebarItem[], activeHref: string | undefined): string[] {
+export function sidebarTrail(items: readonly SidebarItem[], activeHref: string | undefined, appRoot?: string): string[] {
   if (!activeHref) return []
   const visit = (list: readonly SidebarItem[], prefix: string, trail: string[]): string[] | null => {
     for (let i = 0; i < list.length; i++) {
@@ -85,7 +85,7 @@ export function sidebarTrail(items: readonly SidebarItem[], activeHref: string |
         const hit = visit(children, `${key}.`, [...trail, key])
         if (hit) return hit
       }
-      if (item.href && routeState(item.href, activeHref, item.match) !== null) return trail
+      if (item.href && routeState(item.href, activeHref, item.match, appRoot) !== null) return trail
     }
     return null
   }
@@ -146,6 +146,8 @@ export const SidebarBlock: BlockComponent = ({ props, block, context }) => {
   const title = typeof p.title === 'string' && p.title.trim() ? p.title.trim() : undefined
   const navLabel = typeof p.navLabel === 'string' && p.navLabel.trim() ? p.navLabel.trim() : undefined
   const activeHref = typeof p.activeHref === 'string' && p.activeHref ? p.activeHref : undefined
+  // The app's root under a base path ("/shop/") is active only on its own page.
+  const appRoot = typeof context?.appHref === 'function' ? context.appHref('/') : undefined
   const collapsible = p.collapsible !== false
   const inert = context?.interactionMode === 'inert'
   const { emit } = useSurfaceEvents()
@@ -158,7 +160,7 @@ export const SidebarBlock: BlockComponent = ({ props, block, context }) => {
   const menuWord = useAppMessage('ui.sidebar.menu', 'Menu')
   const [unfolded, setUnfolded] = React.useState(false)
 
-  const trail = sidebarTrail(items, activeHref)
+  const trail = sidebarTrail(items, activeHref, appRoot)
   const [open, setOpen] = React.useState<Set<string>>(() => new Set([...initiallyOpen(items), ...trail]))
   // A bound activeHref or items that arrive after the first render still open
   // the groups that hold the current page.
@@ -257,7 +259,7 @@ export const SidebarBlock: BlockComponent = ({ props, block, context }) => {
         const target = safe && safe !== '#' ? safe : undefined
         // Already in the router's form: the host rewrites the href of each entry.
         const href = target
-        const state = target ? routeState(item.href, activeHref, item.match) : null
+        const state = target ? routeState(item.href, activeHref, item.match, appRoot) : null
         const listId = `${block.id}-group-${key.replace(/\./g, '-')}`
         const link = href ? (
           <a

@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { CONTROL_HEIGHT, CONTROL_LABEL_STYLE, safeRenderValue, ICON_PATHS } from '../../../lib/_kit.js'
+import { CONTROL_HEIGHT, CONTROL_LABEL_STYLE, safeRenderValue, searchFold, ICON_PATHS } from '../../../lib/_kit.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 import { useAppMessage } from '@pwfabric/runtime'
@@ -153,11 +153,13 @@ export const ComboboxBlock: BlockComponent = ({ props, block }) => {
 
   const filtered = React.useMemo<Option[]>(() => {
     if (!searchable || query.trim() === '') return options
-    const q = query.trim().toLowerCase()
+    // The search fold every search uses (the engine's query filter, foundation's
+    // table): case, Turkish I and accents — "isik" finds "Işık".
+    const q = searchFold(query.trim())
     // The array itself is guarded, the ITEM shape is not: the schema requires
     // `label`, but the schema does not run on the render path, so an item
     // without a label would crash here.
-    return options.filter((o) => String(o?.label ?? '').toLowerCase().includes(q))
+    return options.filter((o) => searchFold(String(o?.label ?? '')).includes(q))
   }, [options, query, searchable])
 
   // Close on outside click. Listener is attached only while open; cleaned up on

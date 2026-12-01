@@ -525,3 +525,36 @@ describe('a picked file goes with the form (the engine refuses it when the recor
     expect((values.logo as File).name).toBe('logo.png')
   })
 })
+
+// ── combobox search folds Turkish I ──────────────────────────────────
+
+describe('combobox search folds like every search: Turkish I and accents', () => {
+  const options = [
+    { label: 'İstanbul', value: 'ist' },
+    { label: 'Işık Sokak', value: 'isik' },
+    { label: 'Izmir', value: 'izm' },
+    { label: 'Ankara', value: 'ank' },
+  ]
+  const shown = (typed: string): string[] => {
+    mount(inForm(el(ComboboxBlock, 'cb', 'combobox', { name: 'city', label: 'City', options })))
+    const input = screen.getByRole('combobox')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: typed } })
+    const out = screen.queryAllByRole('option').map((o) => o.textContent ?? '')
+    cleanup()
+    return out
+  }
+
+  it('typing "istanbul" keeps "İstanbul"; "isik" keeps "Işık Sokak"', () => {
+    expect(shown('istanbul')).toEqual(['İstanbul'])
+    expect(shown('isik')).toEqual(['Işık Sokak'])
+    expect(shown('sokak')).toEqual(['Işık Sokak'])
+  })
+
+  it('every I folds to one letter, both ways', () => {
+    expect(shown('IŞIK')).toEqual(['Işık Sokak'])
+    expect(shown('izmir')).toEqual(['Izmir'])
+    expect(shown('ızmir')).toEqual(['Izmir'])
+    expect(shown('ank')).toEqual(['Ankara'])
+  })
+})

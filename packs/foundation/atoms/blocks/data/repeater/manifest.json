@@ -71,7 +71,8 @@
           "description": "Item field rendered as the title. HTML in field values is stripped to plain text."
         },
         "bindable": false,
-        "default": "heading"
+        "default": "heading",
+        "withChildren": false
       },
       {
         "name": "textField",
@@ -80,7 +81,8 @@
           "type": "string",
           "description": "Item field rendered as the body/description text (card layout)."
         },
-        "bindable": false
+        "bindable": false,
+        "withChildren": false
       },
       {
         "name": "subtitleField",
@@ -89,7 +91,8 @@
           "type": "string",
           "description": "Item field rendered as the secondary line (row layout)."
         },
-        "bindable": false
+        "bindable": false,
+        "withChildren": false
       },
       {
         "name": "avatarField",
@@ -98,7 +101,8 @@
           "type": "string",
           "description": "Item field whose value is an image URL rendered as the leading avatar (layout row). An item with an empty value shows the initials of its heading, as control.avatar does; the icon (iconField/iconDefault) only when there is no heading either."
         },
-        "bindable": false
+        "bindable": false,
+        "withChildren": false
       },
       {
         "name": "iconField",
@@ -107,7 +111,8 @@
           "type": "string",
           "description": "Item field whose value picks the leading icon (see iconMap)."
         },
-        "bindable": false
+        "bindable": false,
+        "withChildren": false
       },
       {
         "name": "iconMap",
@@ -119,17 +124,19 @@
           },
           "description": "Maps iconField values to icon names from the shared icon set."
         },
-        "bindable": false
+        "bindable": false,
+        "withChildren": false
       },
       {
         "name": "iconDefault",
         "type": "string",
         "jsonSchema": {
           "type": "string",
-          "description": "Fallback icon name when no avatar/icon field resolves."
+          "description": "Fallback icon name when no avatar/icon field resolves. Empty: no icon is drawn (no chip, no space kept)."
         },
         "bindable": false,
-        "default": "star"
+        "default": "star",
+        "withChildren": false
       },
       {
         "name": "badgeField",
@@ -138,7 +145,8 @@
           "type": "string",
           "description": "Item field rendered as a trailing badge/count pill (row layout)."
         },
-        "bindable": false
+        "bindable": false,
+        "withChildren": false
       },
       {
         "name": "ctaLabelField",
@@ -147,7 +155,8 @@
           "type": "string",
           "description": "Item field whose value is the trailing CTA label (row layout)."
         },
-        "bindable": false
+        "bindable": false,
+        "withChildren": false
       },
       {
         "name": "ctaLabel",
@@ -156,7 +165,8 @@
           "type": "string",
           "description": "Fixed trailing CTA label applied to every item (alternative to ctaLabelField)."
         },
-        "bindable": true
+        "bindable": true,
+        "withChildren": false
       },
       {
         "name": "ctaHrefField",
@@ -165,7 +175,8 @@
           "type": "string",
           "description": "Item field whose value is the CTA link href."
         },
-        "bindable": false
+        "bindable": false,
+        "withChildren": false
       },
       {
         "name": "ctaVariant",
@@ -180,7 +191,8 @@
           "description": "Visual variant of the trailing CTA button/link."
         },
         "bindable": false,
-        "default": "outline"
+        "default": "outline",
+        "withChildren": false
       },
       {
         "name": "columns",
@@ -210,7 +222,8 @@
           "description": "Card layout: centered icon + small label tile look (app launcher)."
         },
         "bindable": false,
-        "default": false
+        "default": false,
+        "withChildren": false
       },
       {
         "name": "gap",
@@ -229,7 +242,8 @@
           "description": "Renders at most N items (field-mapping layouts only; the children item-template renders the full array)."
         },
         "bindable": false,
-        "default": 10
+        "default": 10,
+        "withChildren": false
       },
       {
         "name": "emptyText",

@@ -117,3 +117,41 @@ describe('navbar: contentMaxWidth takes the widths a page states', () => {
     expect(d).toMatch(/calc\(\)/)
   })
 })
+
+/**
+ * B24: the logo picture's height is the app's. It was fixed at 28px, so a
+ * lock-up logo drew small, and a site's override only arrived after hydration:
+ * the first frame drew 28px and then jumped.
+ */
+describe('navbar: logoHeight', () => {
+  const html = (extra: Record<string, unknown>): string => {
+    const Comp = NavbarBlock as unknown as React.FC<Record<string, unknown>>
+    const p = { logoText: 'Studio', logoSrc: '/logo.svg', ...extra }
+    return renderToString(
+      <BehaviorSurfaceProvider surfaceId="t" onEvent={() => {}}>
+        <Comp props={applied('navbar', p)} block={{ id: 'nav', type: 'navbar', props: p, layout: {} }} context={{ interactionMode: 'live' }} />
+      </BehaviorSurfaceProvider>,
+    )
+  }
+  const img = (out: string): string => out.match(/<img[^>]*>/)?.[0] ?? ''
+
+  it('a number sets the picture’s height in the first frame, attribute and style', () => {
+    const tag = img(html({ logoHeight: 40 }))
+    expect(tag).toContain('height="40"')
+    expect(tag).toContain('height:40px')
+  })
+
+  it('a CSS length sets the style; a px length also the attribute', () => {
+    expect(img(html({ logoHeight: '2.5rem' }))).toContain('height:2.5rem')
+    expect(img(html({ logoHeight: '2.5rem' }))).not.toMatch(/ height="/)
+    expect(img(html({ logoHeight: '36px' }))).toContain('height="36"')
+  })
+
+  it('unset, or not a length, keeps 28px', () => {
+    for (const v of [undefined, 'red; x', -4]) {
+      const tag = img(html(v === undefined ? {} : { logoHeight: v }))
+      expect(tag).toContain('height="28"')
+      expect(tag).toContain('height:28px')
+    }
+  })
+})

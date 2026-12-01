@@ -102,3 +102,84 @@ describe('sidebar', () => {
     expect(screen.getByRole('button', { name: 'Guides' }).getAttribute('aria-expanded')).toBe('true')
   })
 })
+
+/**
+ * The root link marks only the root page. With no base path `/` already was
+ * never a prefix; under a base path the host writes it `/shop/`, which as a
+ * prefix link marked every page of the app (a builder saw it underlined on
+ * /product). The navbar reads the app's root from context.appHref('/').
+ */
+describe('navbar: the root is active only on the root page', () => {
+  const shop = { appHref: (path: string) => `/shop${path}` }
+  const LINKS_UNDER_BASE = [
+    { label: 'Home', href: '/shop/', match: 'prefix' },
+    { label: 'Guides', href: '/shop/guides', match: 'prefix' },
+  ]
+  const marked = (): string[] => [...document.querySelectorAll('nav[data-pw-nav-wide] [data-pw-current], nav[data-pw-nav-wide] [aria-current="page"]')].map((a) => a.textContent ?? '')
+
+  it('"/" is not marked on /product, as exact or as prefix', () => {
+    mount(NavbarBlock, 'nav', 'navbar', { links: [{ label: 'Home', href: '/' }, { label: 'Product', href: '/product' }], activeHref: '/product' })
+    expect(marked()).toEqual(['Product'])
+    cleanup()
+    mount(NavbarBlock, 'nav', 'navbar', { links: [{ label: 'Home', href: '/', match: 'prefix' }], activeHref: '/product' })
+    expect(marked()).toEqual([])
+  })
+
+  it('under a base path the root link is not a prefix of every page; other prefix links still are', () => {
+    mount(NavbarBlock, 'nav', 'navbar', { links: LINKS_UNDER_BASE, activeHref: '/shop/guides/sizes' }, shop)
+    expect(marked()).toEqual(['Guides'])
+    cleanup()
+    mount(NavbarBlock, 'nav', 'navbar', { links: LINKS_UNDER_BASE, activeHref: '/shop/product' }, shop)
+    expect(marked()).toEqual([])
+  })
+
+  it('on the root page the root link is the page', () => {
+    mount(NavbarBlock, 'nav', 'navbar', { links: LINKS_UNDER_BASE, activeHref: '/shop/' }, shop)
+    expect(marked()).toEqual(['Home'])
+  })
+
+  it('routeState takes the root as never-a-prefix', () => {
+    expect(routeState('/shop/', '/shop/product', 'prefix', '/shop')).toBeNull()
+    expect(routeState('/shop/guides', '/shop/guides/x', 'prefix', '/shop')).toBe('section')
+    expect(routeState('/shop/', '/shop/', 'prefix', '/shop')).toBe('page')
+  })
+})
+
+/** The same root rule in the rail, the bottom bar (and the rail drawn as one) and the sidebar. */
+describe('rail, bottom bar and sidebar: the root under a base path is active only on the root page', () => {
+  const shop = { appHref: (path: string) => `/shop${path}` }
+  const items = [
+    { label: 'Home', href: '/shop/', icon: 'home', match: 'prefix' },
+    { label: 'Records', href: '/shop/records', icon: 'file', match: 'prefix' },
+  ]
+  const markedLinks = (): string[] =>
+    [...document.querySelectorAll('[data-pw-current], [aria-current="page"]')].map((a) => (a.textContent ?? '').trim())
+
+  it.each([
+    ['app-rail', AppRailBlock, {}],
+    ['app-rail as a bottom bar (xs)', AppRailBlock, { viewport: 'xs' }],
+    ['bottom-bar', BottomBarBlock, {}],
+  ] as const)('%s', (_name, C, extra) => {
+    const type = C === AppRailBlock ? 'app-rail' : 'bottom-bar'
+    mount(C, type, type, { items, activeHref: '/shop/product' }, { ...shop, ...extra })
+    expect(markedLinks()).toEqual([])
+    cleanup()
+    mount(C, type, type, { items, activeHref: '/shop/records/42' }, { ...shop, ...extra })
+    expect(new Set(markedLinks())).toEqual(new Set(['Records']))
+    cleanup()
+    mount(C, type, type, { items, activeHref: '/shop/' }, { ...shop, ...extra })
+    expect(new Set(markedLinks())).toEqual(new Set(['Home']))
+  })
+
+  it('sidebar', () => {
+    const tree = [
+      { label: 'Home', href: '/shop/', match: 'prefix' },
+      { label: 'Guides', href: '/shop/guides', match: 'prefix' },
+    ]
+    mount(SidebarBlock, 'side', 'sidebar', { items: tree, activeHref: '/shop/product' }, shop)
+    expect(markedLinks()).toEqual([])
+    cleanup()
+    mount(SidebarBlock, 'side', 'sidebar', { items: tree, activeHref: '/shop/guides/deploy' }, shop)
+    expect(markedLinks()).toEqual(['Guides'])
+  })
+})

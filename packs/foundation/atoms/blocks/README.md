@@ -32,7 +32,7 @@ blocks live in `widgets`):
 | `control` | one action | button, link, icon, badge, avatar, breadcrumb, divider, dropdown, pagination, copy-button, like-button, theme-toggle, language-switch |
 | `form` | input | form, input, textarea, select, combobox, checkbox, radio, toggle, slider, date-input, number-stepper, otp-input, tag-input, file-dropzone, rich-text-editor, segmented-control |
 | `data` | data made visible | table, repeater, list, definition-list, chart, progress, rating, skeleton, calendar-month, world-clock |
-| `feedback` | status | toast, spinner, radial-progress |
+| `feedback` | status | toast, spinner, radial-progress, consent-banner |
 | `overlay` | above the page | modal, drawer, popover, tooltip, command-palette |
 | `container` | holds children with a grammar | card, accordion, tabs, tree-view |
 

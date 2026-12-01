@@ -18,6 +18,10 @@ export interface ImageProps {
   readonly aspectRatio?: string
   readonly borderRadius?: number | string
   readonly loading: 'lazy' | 'eager'
+  /** The picture in several widths, as HTML's srcset ("a-480.webp 480w, a.webp 1600w"). */
+  readonly srcSet?: string
+  /** The width the picture is drawn at, as HTML's sizes ("(max-width: 640px) 100vw, 50vw"). */
+  readonly sizes?: string
   /**
    * The page's main picture (its LCP: a hero, a product shot above the fold):
    * loaded eagerly at high fetch priority, whatever `loading` says. Default off
@@ -264,11 +268,16 @@ export const ImageBlock: BlockComponent = ({ props, block, context }) => {
   }
 
   const priority = p.priority === true
+  // Passed through as HTML defines them; empty writes neither.
+  const srcSet = textOf(p.srcSet).trim() || undefined
+  const sizes = textOf(p.sizes).trim() || undefined
   const img = (
     <img
       id={block.id}
       data-block-id={block.id}
       src={src}
+      srcSet={srcSet}
+      sizes={sizes}
       alt={textOf(p.alt)}
       style={style}
       // The proportions, always: the inline style above sizes the picture.

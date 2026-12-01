@@ -103,6 +103,8 @@ export interface NavbarProps {
   readonly drawerLinks?: readonly NavLink[]
   /** Keep the bar's contents within this width, centred, while its background and line stay full width (the page's own width, e.g. 1440). */
   readonly contentMaxWidth?: number | string
+  /** Height of the logo picture: a number is px, a string a CSS length ("2.5rem"). Unset: 28px. */
+  readonly logoHeight?: number | string
   /** Small, muted, non-interactive status nodes at the front of the right cluster ("24°C İstanbul"). */
   readonly rightInfo: readonly NavInfoSlot[]
   /**
@@ -628,6 +630,17 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
   const logoSrc = props.logoSrc as string | undefined
   // A wordmark logo replaces the name instead of sitting beside it.
   const nameInLogo = props.logoCarriesName === true && !!logoSrc
+  // The logo picture's height, in the first frame: a number is px, a string a
+  // length (widthOf); anything else keeps 28px. The attribute takes whole px
+  // only, so a non-px length sets the style alone.
+  const rawLogoHeight = p.logoHeight
+  const logoHeight =
+    typeof rawLogoHeight === 'number' && rawLogoHeight > 0
+      ? `${rawLogoHeight}px`
+      : typeof rawLogoHeight === 'string'
+        ? (widthOf(rawLogoHeight) ?? '28px')
+        : '28px'
+  const logoHeightPx = /^\d+(?:\.\d+)?px$/.test(logoHeight) ? Math.round(parseFloat(logoHeight)) : undefined
   /**
    * `#` IS NOT A DESTINATION.
    *
@@ -651,8 +664,11 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
   // A link marks the page in view (`page`: aria-current="page", the full
   // mark) or, with `match: "prefix"`, the section the page is in (`section`:
   // a lighter mark and no aria-current — the visitor is below it, not on it).
+  // The app's root under a base path ("/shop/") is the root: active only on
+  // its own page, never as a prefix of every page.
+  const appRoot = typeof context?.appHref === 'function' ? context.appHref('/') : undefined
   const stateOf = (item: { href?: string; match?: unknown }): 'page' | 'section' | null =>
-    routeState(item.href, activeHref, item.match)
+    routeState(item.href, activeHref, item.match, appRoot)
   const linkState = (link: NavLinkData): 'page' | 'section' | null => {
     const own = stateOf(link)
     const subs = Array.isArray(link.items) ? link.items.map(stateOf) : []
@@ -1000,12 +1016,12 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
     const inner = (
       <>
         {logoSrc && (
-          // Above the fold on every page: loaded eagerly, and its 28px height
-          // is reserved (the width follows the picture) so nothing shifts.
+          // Above the fold on every page: loaded eagerly, and its height
+          // (logoHeight, 28px unset) is reserved (the width follows the picture) so nothing shifts.
           // Its alt is empty when the brand's name is the text beside it (an
           // alt repeating it made a screen reader say the name twice); a
           // wordmark (`logoCarriesName`) is the name, so it carries it as alt.
-          <img src={logoSrc} alt={nameInLogo ? logoText : ''} height={28} loading="eager" decoding="async" style={{ height: '28px', width: 'auto', objectFit: 'contain' }} />
+          <img src={logoSrc} alt={nameInLogo ? logoText : ''} height={logoHeightPx} loading="eager" decoding="async" style={{ height: logoHeight, width: 'auto', objectFit: 'contain' }} />
         )}
         {nameInLogo ? null : logoText}
         {logoTagline && <span data-pw-nav-tagline="" style={taglineStyle}>{logoTagline}</span>}

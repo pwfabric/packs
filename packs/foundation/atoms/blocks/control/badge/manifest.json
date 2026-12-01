@@ -51,9 +51,9 @@
             "error",
             "info"
           ],
-          "description": "primary is the SELECTED/active state: a filled brand chip with a 2px ink edge. default is the unselected state: empty, a control edge, muted ink. The status variants are soft tints with an edge."
+          "description": "primary is the SELECTED/active state: a filled brand chip with a 2px ink edge. default is the unselected state: empty, a control edge, muted ink. The status variants are soft tints with an edge. Bindable to a record field; a value that is not a variant draws as default (for a value-to-variant table, bind status and give variantMap)."
         },
-        "bindable": false,
+        "bindable": true,
         "default": "default"
       },
       {

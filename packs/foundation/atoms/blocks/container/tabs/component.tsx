@@ -3,7 +3,7 @@ import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
-import { listOf, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { CONTROL_BORDER, listOf, PRESS_CSS } from '../../../lib/_shared-utils.js'
 
 // ============================================================
 // PROPS — declared in manifest.json, applied by the runtime
@@ -118,12 +118,15 @@ export const TabsBlock: BlockComponent = ({ props, children, block, context }) =
         // block — it used to run under the panel content.
         borderBottom: variant === 'pills' ? undefined : '2px solid var(--pw-color-border)',
         marginBottom: '16px',
-        // More tabs than the width: the strip scrolls inside itself instead of
-        // being clipped by the page on a phone.
-        overflowX: 'auto',
         maxWidth: '100%',
         minWidth: 0,
-        scrollbarWidth: 'thin',
+        // More tabs than the width: pills are chips, and chips wrap onto
+        // further lines. The underlined strip cannot wrap (its rule runs under
+        // one row), so it scrolls inside itself instead of being clipped by
+        // the page on a phone.
+        ...(variant === 'pills'
+          ? { flexWrap: 'wrap' as const }
+          : { overflowX: 'auto' as const, scrollbarWidth: 'thin' as const }),
       }
 
   const tabStyle = (isActive: boolean, disabled?: boolean): React.CSSProperties => {
@@ -167,6 +170,13 @@ export const TabsBlock: BlockComponent = ({ props, children, block, context }) =
       return {
         ...base,
         borderRadius: 'var(--pw-tabs-radius, var(--pw-border-radius))',
+        // An edge on every pill: card-coloured, an inactive one vanished on a
+        // card-coloured band. The control edge (3:1 on the ground); the
+        // active pill the same width in the primary, so nothing moves.
+        border: undefined,
+        borderWidth: '1px',
+        borderStyle: 'solid',
+        borderColor: isActive ? 'var(--pw-color-primary)' : CONTROL_BORDER,
         backgroundColor: isActive ? 'var(--pw-color-primary)' : 'var(--pw-color-card)',
         color: isActive ? 'var(--pw-color-text-on-primary)' : 'var(--pw-color-text-muted)',
       }

@@ -1,7 +1,7 @@
 {
   "name": "page-header",
   "role": "band",
-  "description": "Page opening band: breadcrumb + title + subtitle. It has no background of its own: ask for one by wrapping it in a section (no invisible background default).",
+  "description": "Page opening band: title + subtitle. On a page that sits under another, place a breadcrumb block above the title. It has no background of its own: ask for one by wrapping it in a section (no invisible background default).",
   "provenPattern": "A pure arrangement with no state or behaviour of its own, so it is a composition rather than a block (arrangement-only → template).",
   "knowledge": {
     "purpose": "The opening band of every page other than the home page",
@@ -11,7 +11,8 @@
       "Greeting header: a personal salutation + the day's summary"
     ],
     "composesWith": [
-      "layout.section"
+      "layout.section",
+      "control.breadcrumb"
     ],
     "antiPatterns": [
       "Two page-headers on the same page",

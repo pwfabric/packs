@@ -43,6 +43,12 @@ export interface SelectProps {
   /** The field of each bound row holding the label / the value (a dotted path reaches a nested field). */
   readonly labelKey?: string
   readonly valueKey?: string
+  /** The field of each bound row that, when truthy, draws its option disabled (a sold-out size). */
+  readonly disabledKey?: string
+  /** The field of each bound row that must be truthy for its option to be enabled (`stock`: 0, null or missing disables it). */
+  readonly enabledKey?: string
+  /** Words appended to the label of every disabled option (" — sold out"); the app writes them. Unset: none. */
+  readonly disabledSuffix?: string
   /** form.radio's names for `valueKey` / `labelKey` — both work. */
   readonly optionValueField?: string
   readonly optionLabelField?: string
@@ -104,10 +110,12 @@ function pick(rec: Record<string, unknown>, key: string | undefined): unknown {
 export function normaliseOptions(
   raw: unknown,
   valueField?: string,
-  labelField?: string
-): { value: string; label: string }[] {
+  labelField?: string,
+  disabledField?: string,
+  enabledField?: string
+): { value: string; label: string; disabled?: true }[] {
   if (!Array.isArray(raw)) return []
-  const out: { value: string; label: string }[] = []
+  const out: { value: string; label: string; disabled?: true }[] = []
   for (const o of raw) {
     if (typeof o === 'string' || typeof o === 'number' || typeof o === 'boolean') {
       out.push({ value: asText(o), label: asText(o) })
@@ -120,7 +128,9 @@ export function normaliseOptions(
     const value = rawValue || rawLabel
     const label = rawLabel || value
     if (value === '' && label === '') continue
-    out.push({ value, label })
+    // Disabled when either says so: disabledKey truthy, or enabledKey falsy (0, "", null, missing).
+    const off = (disabledField !== undefined && Boolean(pick(rec, disabledField))) || (enabledField !== undefined && !pick(rec, enabledField))
+    out.push(off ? { value, label, disabled: true } : { value, label })
   }
   return out
 }
@@ -144,9 +154,13 @@ export const SelectBlock: BlockComponent = ({ props, block }) => {
   const options = normaliseOptions(
     props.options,
     ((props.optionValueField ?? props.valueKey) as string | undefined) || undefined,
-    ((props.optionLabelField ?? props.labelKey) as string | undefined) || undefined
+    ((props.optionLabelField ?? props.labelKey) as string | undefined) || undefined,
+    (typeof props.disabledKey === 'string' && props.disabledKey) || undefined,
+    (typeof props.enabledKey === 'string' && props.enabledKey) || undefined
   )
   const required = p.required
+  // A disabled option only looks faded; the app's words say why.
+  const disabledSuffix = typeof props.disabledSuffix === 'string' ? props.disabledSuffix : ''
   const disabled = p.disabled
   const multiple = p.multiple
   const name = props.name as string | undefined
@@ -252,8 +266,8 @@ export const SelectBlock: BlockComponent = ({ props, block }) => {
       >
         {showEmpty && <option value="">{placeholder}</option>}
         {options.map((opt, i) => (
-          <option key={`${opt.value}-${i}`} value={opt.value}>
-            {opt.label}
+          <option key={`${opt.value}-${i}`} value={opt.value} disabled={opt.disabled}>
+            {opt.disabled && disabledSuffix ? opt.label + disabledSuffix : opt.label}
           </option>
         ))}
       </select>

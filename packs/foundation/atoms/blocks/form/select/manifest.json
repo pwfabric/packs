@@ -114,6 +114,35 @@
         "bindable": false
       },
       {
+        "name": "disabledKey",
+        "type": "string",
+        "jsonSchema": {
+          "type": "string",
+          "description": "Bound rows: the field that, when truthy, draws that option disabled — shown but not choosable (e.g. \"soldOut\", or \"stock.out\"). Unset: every option can be chosen."
+        },
+        "bindable": false
+      },
+      {
+        "name": "enabledKey",
+        "type": "string",
+        "jsonSchema": {
+          "type": "string",
+          "description": "Bound rows: the field that must be truthy for that option to be enabled; 0, false, an empty string, null or a missing field draws it disabled, shown but not choosable (e.g. \"stock\", or \"inventory.count\"). With disabledKey too, an option is disabled when either says so. Unset: no effect."
+        },
+        "bindable": false
+      },
+      {
+        "name": "disabledSuffix",
+        "type": "string",
+        "copy": true,
+        "jsonSchema": {
+          "type": "string",
+          "description": "Words appended to the label of every disabled option, so the reason is read, not only seen faded (\" — sold out\"). Written in the app's language; include the separator. Unset: nothing is appended."
+        },
+        "bindable": true,
+        "default": ""
+      },
+      {
         "name": "optionValueField",
         "type": "string",
         "jsonSchema": {
