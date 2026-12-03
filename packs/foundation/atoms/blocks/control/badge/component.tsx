@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { CONTROL_BORDER, ICON_PATHS, textOf, tint, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { CONTROL_BORDER, HIT_AREA_CSS, ICON_PATHS, textOf, tint, PRESS_CSS } from '../../../lib/_shared-utils.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 import { messageOf, useAppMessages } from '@pwfabric/runtime'
@@ -193,8 +193,9 @@ export const BadgeBlock: BlockComponent = ({ props, block }) => {
       {text}
       {dismissible && (
         <>
-        <style>{PRESS_CSS}</style>
+        <style>{PRESS_CSS + HIT_AREA_CSS}</style>
         <button data-pw-press=""
+          data-pw-hit=""
           type="button"
           aria-label={messageOf(appWords, 'ui.remove', '', { name: textOf(text) })}
           onClick={handleDismiss}

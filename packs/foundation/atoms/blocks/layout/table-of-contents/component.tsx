@@ -76,6 +76,7 @@ const TOC_CSS =
   '[data-pw-toc] a[data-pw-level="3"] { margin-inline-start: var(--pw-table-of-contents-depth-indent, 12px); font-weight: var(--pw-table-of-contents-sub-entry-weight, 400); }' +
   '[data-pw-toc] a[aria-current] { color: var(--pw-table-of-contents-current-ink, var(--pw-color-primary-ink, var(--pw-color-text))); }' +
   '[data-pw-toc] a:focus-visible { outline: var(--pw-focus-ring-width, 2px) solid var(--pw-focus-ring-color, var(--pw-color-primary, #18181b)); outline-offset: 2px; border-radius: 2px; }' +
+  '[data-pw-toc] a { min-height: 24px; display: flex; align-items: center; }' +
   '@media (max-width: 640px), (pointer: coarse) { [data-pw-toc] a { min-height: 44px; display: flex; align-items: center; } }'
 
 // ============================================================

@@ -266,6 +266,7 @@ export const CommandPaletteBlock: BlockComponent = ({ props, block, context }) =
           {emptyText}
         </p>
       ) : null}
+      <style>{'@media (max-width: 640px), (pointer: coarse) { [data-pw-command-option] { min-height: 44px; box-sizing: border-box; } }'}</style>
       <ul id={listId} role="listbox" aria-label={listName} style={listStyle}>
         {filtered.map((item, idx) => {
           const active = idx === activeIndex
@@ -274,6 +275,7 @@ export const CommandPaletteBlock: BlockComponent = ({ props, block, context }) =
               key={`${item?.id ?? item?.label ?? 'item'}-${idx}`}
               id={optionId(idx)}
               role="option"
+              data-pw-command-option=""
               aria-selected={active}
               onMouseEnter={() => setActiveIndex(idx)}
               onClick={() => runItem(item)}

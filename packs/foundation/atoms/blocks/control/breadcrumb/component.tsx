@@ -46,6 +46,7 @@ export const breadcrumbDefinition: BlockDefinition = {
  * the box): the text keeps its size, the link grows around it.
  */
 const CRUMB_TOUCH_CSS =
+  '[data-pw-crumb] { display: inline-flex; align-items: center; min-height: 24px; min-width: 24px; }' +
   '@media (max-width: 640px), (pointer: coarse) { [data-pw-crumb] { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; } }'
 
 export const BreadcrumbBlock: BlockComponent = ({ props, block, context }) => {

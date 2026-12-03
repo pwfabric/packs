@@ -23,10 +23,13 @@ export const CONTROL_LABEL_STYLE: React.CSSProperties = {
 export type CSSUnit = number | string | undefined
 
 export const HIT_AREA_CSS =
-  '@media (max-width: 640px), (pointer: coarse) {' +
-  ' :where([data-pw-hit]) { position: relative; }' +
+  // Everywhere at least 24×24 (WCAG 2.5.8 AA): a 14px dismiss cross on a
+  // desktop was a target a mouse missed.
+  ':where([data-pw-hit]) { position: relative; }' +
   ' [data-pw-hit]::after { content: ""; position: absolute; left: 50%; top: 50%;' +
-  ' width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }' +
+  ' width: max(100%, 24px); height: max(100%, 24px); transform: translate(-50%, -50%); }' +
+  ' @media (max-width: 640px), (pointer: coarse) {' +
+  ' [data-pw-hit]::after { width: max(100%, 44px); height: max(100%, 44px); }' +
   ' }'
 
 export const ICON_PATHS: Record<string, readonly string[]> = {

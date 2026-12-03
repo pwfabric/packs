@@ -12,6 +12,7 @@ import { messageOf, useAppMessages } from '@pwfabric/runtime'
  * so the toast does not grow taller for it.
  */
 const TOAST_TOUCH_CSS =
+  '[data-pw-toast-x] { min-width: 24px; min-height: 24px; }' +
   '@media (max-width: 640px), (pointer: coarse) { [data-pw-toast-x] {' +
   ' width: 44px !important; height: 44px !important; margin: -12px -12px -12px 0 !important; } }'
 
