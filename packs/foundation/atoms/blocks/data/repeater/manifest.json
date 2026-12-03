@@ -23,7 +23,7 @@
       "Single featured item — bind {{source[0].Field}} expressions directly into content blocks",
       "Children with {{item.*}} and no block-level \"repeat\" — putting the source in props.items does NOT expand a template; the children render once outside any item (one ghost row). The block draws nothing in that case and the pack gate rejects it. Write \"repeat\": \"{{source}}\" on the repeater itself."
     ],
-    "implementation": "Further use cases:\n- Arbitrary per-item composition via children item-template ({{item.Title}}) when the two layouts don't fit\n\nTEMPLATE MODE REQUIRES repeat: {\"type\":\"repeater\",\"repeat\":\"{{products}}\",\"children\":[{\"type\":\"text\",\"props\":{\"content\":\"{{item.name}}\"}}]}. `items` feeds only the built-in card/row layouts. A single record bound to items is shown as a list of one.\n\nWhile loadingWhen is true a shimmer skeleton shows; errorWhen with a message shows a quiet error shape. In template mode the field-mapping props are ignored; `repeat` is a sibling of props, not a prop."
+    "implementation": "Further use cases:\n- Arbitrary per-item composition via children item-template ({{item.Title}}) when the two layouts don't fit\n\nTEMPLATE MODE REQUIRES repeat: {\"type\":\"repeater\",\"repeat\":\"{{products}}\",\"children\":[{\"type\":\"text\",\"props\":{\"content\":\"{{item.name}}\"}}]}. `items` feeds only the built-in card/row layouts. A single record bound to items is shown as a list of one.\n\nWhile loadingWhen is true a shimmer skeleton shows; errorWhen with a message shows a quiet error shape. In template mode the field-mapping props are ignored; `repeat` is a sibling of props, not a prop.\nLOADING FRAME (no layout shift): bind loadingWhen \"{{__loading.<sourceId>}}\" and give the loaded size — loadingCount (how many items), and loadingHeight (each item's height) or, for a card led by a picture, loadingAspectRatio (the picture's shape, \"4/3\") plus loadingHeight for the text under it. While loading, emptyText never shows."
   },
   "definition": {
     "props": [
@@ -288,6 +288,23 @@
             }
           ],
           "description": "One loaded item's height (px, or a CSS length such as \"clamp(94px, 30vw, 102px)\") — the height of each loading frame. Used with loadingCount."
+        },
+        "bindable": true
+      },
+      {
+        "name": "loadingAspectRatio",
+        "type": "number | string",
+        "jsonSchema": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Each item's picture shape, width/height (\"4/3\", \"1\", 1.5). With loadingCount, each loading frame is a box of that shape across the item's width, followed by loadingHeight (the text under the picture) when set — a picture-led card grows with its column, which a fixed height cannot follow."
         },
         "bindable": true
       },

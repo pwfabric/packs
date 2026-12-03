@@ -100,6 +100,21 @@ export const tableDefinition: BlockDefinition = {
 // COMPONENT
 // ============================================================
 
+/**
+ * The loading frame of one cell: a bar a line of text tall, or the box the
+ * loaded cell will draw (a picture's square, an avatar's circle, a button's
+ * height), so a skeleton row is exactly as tall as a loaded one.
+ */
+function skeletonShape(col: { type?: string; imageSize?: number }): { kind: string; width?: number; height: number } {
+  if (col.type === 'image') {
+    const box = typeof col.imageSize === 'number' && col.imageSize > 0 ? col.imageSize : 32
+    return { kind: 'image', width: box, height: box }
+  }
+  if (col.type === 'avatar') return { kind: 'avatar', width: 28, height: 28 }
+  if (col.type === 'button') return { kind: 'button', width: 72, height: 28 }
+  return { kind: 'text', height: 12 }
+}
+
 interface TableColumnData {
   key: string
   header: string
@@ -929,14 +944,18 @@ export const TableBlock: BlockComponent = ({ props, block, context }) => {
                       )}
                       {/* A line of text tall (the no-break space), so a skeleton row
                           is as tall as a loaded one; the bar sits in it. */}
+                      {/* A cell that draws a box (a picture, an avatar, a
+                          button) loads as a box of that size, so the loaded
+                          row is no taller than its frame. */}
                       <div
                         aria-hidden="true"
+                        data-pw-table-skeleton={skeletonShape(col).kind}
                         style={{
                           display: 'inline-block',
                           verticalAlign: 'middle',
-                          width: `${55 + ((i * 17) % 30)}%`,
-                          height: 12,
-                          borderRadius: 'var(--pw-border-radius)',
+                          width: skeletonShape(col).width ?? `${55 + ((i * 17) % 30)}%`,
+                          height: skeletonShape(col).height,
+                          borderRadius: skeletonShape(col).kind === 'avatar' ? '50%' : 'var(--pw-border-radius)',
                           backgroundColor: 'color-mix(in srgb, var(--pw-color-text) 7%, transparent)',
                           backgroundImage:
                             'linear-gradient(90deg, transparent, color-mix(in srgb, var(--pw-color-text) 14%, transparent), transparent)',

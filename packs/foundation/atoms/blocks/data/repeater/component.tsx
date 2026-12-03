@@ -82,11 +82,32 @@ export interface RepeaterProps {
   readonly loadingCount?: number
   readonly loadingHeight?: number | string
   /**
+   * The width-to-height ratio of each item's picture ("4/3", "1", 1.5): the
+   * frame opens with a box of that shape across the item's width, and
+   * `loadingHeight` (when set) is the text under it. A card led by a picture
+   * grows with its column, which a fixed height cannot follow.
+   */
+  readonly loadingAspectRatio?: number | string
+  /**
    * Bind to `"{{__errors.<sourceId>}}"` (the error MESSAGE string, or null when
    * healthy). Truthy + zero items renders a quiet error-tinted shape; the
    * message only surfaces as a title tooltip.
    */
   readonly errorWhen?: string | boolean
+}
+
+/**
+ * A CSS aspect-ratio from what an app writes: 1.5, "4/3", "4:3", "16 / 9".
+ * Anything else (zero, negative, words) is no ratio.
+ */
+export function aspectRatioOf(v: unknown): string | undefined {
+  if (typeof v === 'number') return Number.isFinite(v) && v > 0 ? String(v) : undefined
+  if (typeof v !== 'string') return undefined
+  const m = /^\s*(\d+(?:\.\d+)?)\s*(?:[/:]\s*(\d+(?:\.\d+)?)\s*)?$/.exec(v)
+  if (!m) return undefined
+  const w = Number(m[1])
+  const h = m[2] === undefined ? 1 : Number(m[2])
+  return w > 0 && h > 0 ? `${w} / ${h}` : undefined
 }
 
 // ============================================================
@@ -578,7 +599,7 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
 
   // Truthy-tolerant: the {{__loading.x}} binding resolves to a real boolean,
   // but interpolated contexts can yield the string "true".
-  const isLoading = p.loadingWhen === true
+  const isLoading = p.loadingWhen === true || (p.loadingWhen as unknown) === 'true'
   // errorWhen resolves to the error MESSAGE string ({{__errors.x}}) — truthy
   // check and tooltip content in one binding.
   const errorMessage =
@@ -617,13 +638,23 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
     const placeholderCount = layout === 'row' ? 3 : layout === 'inline' ? 4 : Math.min(4, Math.max(2, columns))
     const frameCount = typeof p.loadingCount === 'number' && Number.isFinite(p.loadingCount) ? Math.min(60, Math.max(1, Math.round(p.loadingCount))) : 0
     const frameHeight = cssUnit(p.loadingHeight as CSSUnit)
-    if (frameCount > 0 && frameHeight) {
+    const frameRatio = aspectRatioOf(p.loadingAspectRatio)
+    if (frameCount > 0 && (frameHeight || frameRatio)) {
       return (
         <div id={block.id} data-block-id={block.id} style={wrapperStyle} data-block-type="repeater" aria-busy="true">
           <style>{'@keyframes pw-skeleton-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}'}</style>
-          {Array.from({ length: frameCount }, (_, i) => (
-            <div key={i} data-pw-repeater-frame="" style={{ ...bar('100%'), height: frameHeight, boxSizing: 'border-box', borderRadius: 'var(--pw-border-radius, 8px)' }} />
-          ))}
+          {Array.from({ length: frameCount }, (_, i) =>
+            frameRatio ? (
+              // A picture-led item: the picture's box (its ratio across the
+              // item's width), then the text under it at loadingHeight.
+              <div key={i} data-pw-repeater-frame="" style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+                <div data-pw-repeater-frame-media="" style={{ ...bar('100%'), height: undefined, aspectRatio: frameRatio, borderRadius: 'var(--pw-border-radius, 8px)' }} />
+                {frameHeight ? <div style={{ ...bar('100%'), height: frameHeight, boxSizing: 'border-box', borderRadius: 'var(--pw-border-radius, 8px)' }} /> : null}
+              </div>
+            ) : (
+              <div key={i} data-pw-repeater-frame="" style={{ ...bar('100%'), height: frameHeight, boxSizing: 'border-box', borderRadius: 'var(--pw-border-radius, 8px)' }} />
+            ),
+          )}
         </div>
       )
     }
