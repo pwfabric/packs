@@ -65,11 +65,14 @@ const VISUALLY_HIDDEN: React.CSSProperties = {
 /** The select form: a focus ring on the list, a touch-sized target on a phone. */
 const SELECT_CSS =
   '[data-pw-scheme-select] select:focus-visible { outline: var(--pw-focus-ring-width, 2px) solid var(--pw-focus-ring-color, var(--pw-color-primary, #18181b)); outline-offset: 2px; border-radius: 4px; }' +
-  '@media (max-width: 640px), (pointer: coarse) { [data-pw-scheme-select] select { min-height: 44px; } }'
+  '@media (max-width: 640px), (pointer: coarse) { [data-pw-scheme-select] select { min-height: 44px; font-size: 16px; } }'
 
 const TOGGLE_CSS =
   '[data-pw-scheme-option]:has(> input:focus-visible) { outline: var(--pw-focus-ring-width, 2px) solid var(--pw-focus-ring-color, var(--pw-color-primary, #18181b)); outline-offset: 1px; }' +
-  '@media (max-width: 640px), (pointer: coarse) { [data-pw-scheme-option] { min-height: 44px; min-width: 44px; } }'
+  '@media (max-width: 640px), (pointer: coarse) { [data-pw-scheme-option] { min-height: 44px; min-width: 44px; } }' +
+  // ON A PHONE THE SEGMENTS ARE ICONS. Three worded segments (about 260px)
+  // pushed a 390px bar past the screen; the words stay the radios' names.
+  '@media (max-width: 640px) { [data-pw-scheme-option] { padding: 6px 8px !important; gap: 0 !important; } [data-pw-scheme-word] { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; } }'
 
 /**
  * Light, dark or the device's choice, for the whole app. It READS the scheme
@@ -91,10 +94,11 @@ export const ThemeToggleBlock: BlockComponent = ({ props, block, context }) => {
   const showLabels = p.showLabels !== false
   const current = schemeOf(context?.colorScheme)
   const inert = context?.interactionMode === 'inert'
-  const groupWord = useAppMessage('ui.colorScheme', 'Colour scheme')
-  const lightWord = useAppMessage('ui.colorScheme.light', 'Light')
-  const darkWord = useAppMessage('ui.colorScheme.dark', 'Dark')
-  const systemWord = useAppMessage('ui.colorScheme.system', 'System')
+  // Every word is the app's (manifest messages); the block has none of its own.
+  const groupWord = useAppMessage('ui.colorScheme', '')
+  const lightWord = useAppMessage('ui.colorScheme.light', '')
+  const darkWord = useAppMessage('ui.colorScheme.dark', '')
+  const systemWord = useAppMessage('ui.colorScheme.system', '')
   const options: { value: ColorScheme; label: string; icon: readonly string[] }[] = [
     { value: 'light', label: lightWord, icon: ICON_PATHS.sun ?? CIRCLE },
     { value: 'dark', label: darkWord, icon: MOON },
@@ -119,7 +123,8 @@ export const ThemeToggleBlock: BlockComponent = ({ props, block, context }) => {
           alignItems: 'center',
           gap: '6px',
           color: 'var(--pw-color-text-on-card, var(--pw-color-text))',
-          fontSize: 'var(--pw-font-size-xs)',
+          // Body-small, not caption size: the current choice is read at a glance.
+          fontSize: 'var(--pw-font-size-sm)',
           fontWeight: 500,
           ...block.style,
         }}
@@ -207,7 +212,7 @@ export const ThemeToggleBlock: BlockComponent = ({ props, block, context }) => {
               focusable="false"
               dangerouslySetInnerHTML={{ __html: o.icon.join('') }}
             />
-            <span style={showLabels ? undefined : VISUALLY_HIDDEN}>{o.label}</span>
+            <span data-pw-scheme-word="" style={showLabels ? undefined : VISUALLY_HIDDEN}>{o.label}</span>
           </label>
         )
       })}

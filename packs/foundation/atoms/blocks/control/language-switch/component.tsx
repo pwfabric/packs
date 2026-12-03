@@ -83,7 +83,7 @@ export const LanguageSwitchBlock: BlockComponent = ({ props, block, context }) =
   const p = props as unknown as LanguageSwitchProps
   const { emit } = useSurfaceEvents()
   const surfaceId = useSurfaceId()
-  const navWord = useAppMessage('ui.language', 'Language')
+  const navWord = useAppMessage('ui.language', '')
   const entries = switchEntries(context?.locales, context?.alternates)
   if (entries.length < 2) return null
   const current = langOf(context?.locale)
