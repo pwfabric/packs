@@ -102,14 +102,14 @@ describe('F9 band rhythm', () => {
 
 describe('F7 theme toggle', () => {
   it('segments are icons up to 640px; the words stay the names', () => {
-    const html = renderToString(tree(ThemeToggleBlock, 'theme-toggle', {}))
+    const html = renderToString(tree(ThemeToggleBlock, 'theme-toggle', { variant: 'segmented' }))
     expect(html).toContain('@media (max-width: 640px) { [data-pw-scheme-option] { padding: 6px 8px !important; gap: 0 !important; } [data-pw-scheme-word] { position: absolute;')
     expect(html).toContain('data-pw-scheme-word=""')
   })
-  it('the select form reads at body-small size, 16px on touch', () => {
+  it('the select form is gone: it draws the icon button (no list a visitor picks a scheme from)', () => {
     const { container } = render(tree(ThemeToggleBlock, 'theme-toggle', { variant: 'select' }))
-    expect((container.querySelector('[data-pw-scheme-select]') as HTMLElement).style.fontSize).toBe('var(--pw-font-size-sm)')
-    expect(container.innerHTML).toContain('select { min-height: 44px; font-size: 16px; }')
+    expect(container.querySelector('select')).toBeNull()
+    expect(container.querySelector('button[data-pw-scheme-cycle]')).not.toBeNull()
   })
   it('no word of its own: without the app\'s messages the names are empty', () => {
     const { container } = render(tree(ThemeToggleBlock, 'theme-toggle', {}, undefined, {}))
