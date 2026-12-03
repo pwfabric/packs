@@ -180,7 +180,8 @@
                       "name": "name",
                       "label": "{{LABEL_NAME}}",
                       "required": true,
-                      "type": "text"
+                      "type": "text",
+                      "autocomplete": "name"
                     }
                   },
                   {

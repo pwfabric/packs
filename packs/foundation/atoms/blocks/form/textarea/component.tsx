@@ -16,6 +16,8 @@ export interface TextareaProps {
   readonly placeholder?: string
   readonly rows: number
   readonly maxLength?: number
+  /** What the browser may fill in: the HTML autocomplete token ("street-address"). */
+  readonly autocomplete?: string
   readonly required: boolean
   readonly disabled: boolean
   readonly resize: 'none' | 'vertical' | 'horizontal' | 'both'
@@ -115,6 +117,7 @@ export const TextareaBlock: BlockComponent = ({ props, block }) => {
         required={p.required}
         name={safeRenderValue(props.name)}
         maxLength={typeof p.maxLength === 'number' ? p.maxLength : undefined}
+        autoComplete={typeof p.autocomplete === 'string' && p.autocomplete.trim() ? p.autocomplete.trim() : undefined}
         style={taStyle}
         onChange={handleChange}
       />
