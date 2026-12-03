@@ -930,6 +930,21 @@ export const PRESS_CSS =
   ' [data-pw-press]:focus-visible { outline: var(--pw-focus-ring-width, 2px) solid var(--pw-focus-ring-color, var(--pw-color-primary)); outline-offset: var(--pw-focus-ring-offset, 2px); }' +
   ' @media (prefers-reduced-motion: reduce) { [data-pw-press="sink"]:active { transform: none; } }'
 
+/**
+ * THE SKIP LINK. A bar that comes before the page's content (the navbar, the
+ * app rail) draws, as its first keyboard stop, a link to the page's main
+ * landmark (`skipTo`, an id), hidden until it is focused. One per page: a shell
+ * sets `skipTo` on the first bar of its frame only.
+ */
+export const SKIP_LINK_CSS =
+  '[data-pw-skip-link] { position: absolute; left: -9999px; top: 8px; z-index: 1; padding: 8px 12px; border-radius: var(--pw-border-radius-sm, 6px); background: var(--pw-color-background); color: var(--pw-color-text); border: 1px solid var(--pw-color-border); font-size: var(--pw-font-size-sm); }' +
+  '[data-pw-skip-link]:focus { left: 8px; outline: var(--pw-focus-ring-width, 2px) solid var(--pw-focus-ring-color, var(--pw-color-primary, #18181b)); outline-offset: 2px; }'
+
+/** A `skipTo` value that is an id the link can name (a letter, then letters, digits, - or _); else none. */
+export function skipTargetOf(v: unknown): string | undefined {
+  return typeof v === 'string' && /^[A-Za-z][A-Za-z0-9_-]*$/.test(v) ? v : undefined
+}
+
 /** Whether a locale writes clock times on a 24-hour dial (en-GB, de-DE: yes; en-US: no). */
 export function localeUses24h(locale: string | undefined): boolean {
   try {

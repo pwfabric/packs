@@ -128,7 +128,8 @@
             "id": "{{ID}}-rail",
             "type": "app-rail",
             "props": {
-              "items": "{{RAIL_ITEMS}}"
+              "items": "{{RAIL_ITEMS}}",
+              "skipTo": "{{ID}}-content"
             },
             "style": {
               "alignSelf": "stretch"

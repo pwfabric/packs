@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { safeRenderValue, safeHref, ICON_PATHS, listOf, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { safeRenderValue, safeHref, ICON_PATHS, listOf, PRESS_CSS, SKIP_LINK_CSS, skipTargetOf, textOf } from '../../../lib/_shared-utils.js'
 import {
   AccountAvatar,
   AccountControl,
@@ -13,7 +13,7 @@ import {
   useBottomBarHeightVar,
   type AccountInfo,
 } from '../../../lib/_shared-account-menu.js'
-import { messageOf, useAppMessages } from '@pwfabric/runtime'
+import { createSkipLink, messageOf, useAppMessages } from '@pwfabric/runtime'
 
 // ============================================================
 // PROPS — declared in manifest.json, applied by the runtime
@@ -51,6 +51,14 @@ export interface AppRailProps {
    * at the rail's bottom, or a "Sign in" target. Read through `readAccount`.
    */
   readonly account?: AccountInfo
+  /**
+   * The id of the page's main content (its main landmark). A "Skip to content"
+   * link becomes the rail's first keyboard stop, hidden until focused — set it
+   * when the rail is the first bar of the frame (no navbar before it).
+   */
+  readonly skipTo?: string
+  /** The skip link's word. Unset: the app's ui.skipToContent. */
+  readonly skipLinkLabel?: string
 }
 
 // ============================================================
@@ -208,7 +216,10 @@ function AppRailAsBottomBar({
   account,
   inert,
   block,
+  lead,
 }: {
+  /** Drawn first, before the bar's destinations: the skip link. */
+  lead?: React.ReactNode
   items: AppRailProps['items']
   activeHref: string | undefined
   /** The app's root ("/shop/" under a base path): never a prefix of every page. */
@@ -264,6 +275,7 @@ function AppRailAsBottomBar({
       style={{ height: 0, flexShrink: 0, width: '100%', ...block.style, flex: undefined }}
     >
       <style>{PRESS_CSS}</style>
+      {lead}
       <nav style={barStyle} aria-label={ariaLabel}>
         {shown.map((item, i) => {
           const href = safeHref(item.href)
@@ -337,10 +349,24 @@ export const AppRailBlock: BlockComponent = ({ props, block, context }) => {
   const ariaLabel = safeRenderValue(props.ariaLabel) || messageOf(appWords, 'ui.nav.rail', '')
   const account = readAccount(props.account)
   const inert = context?.interactionMode === 'inert'
+  // The skip link: the first keyboard stop of the rail, at every width (on a
+  // phone the bar is drawn at the bottom, but it still comes before the page).
+  const skipTo = skipTargetOf(p.skipTo)
+  const skipLabel = textOf(p.skipLinkLabel) || messageOf(appWords, 'ui.skipToContent', '')
+  const skipEl =
+    skipTo && skipLabel ? (
+      <>
+        <style>{SKIP_LINK_CSS}</style>
+        <a href={`#${skipTo}`} data-pw-skip-link="" onClick={(e) => createSkipLink(skipTo, skipLabel).handleClick(e.nativeEvent)}>
+          {skipLabel}
+        </a>
+      </>
+    ) : null
 
   if (context?.viewport === 'xs') {
     return (
       <AppRailAsBottomBar
+        lead={skipEl}
         items={[...items, ...footerItems]}
         activeHref={activeHref}
         appRoot={appRoot}
@@ -371,6 +397,7 @@ export const AppRailBlock: BlockComponent = ({ props, block, context }) => {
   return (
     <div id={block.id} data-block-id={block.id} data-block-type="app-rail" style={outerStyle}>
       <style>{PRESS_CSS}</style>
+      {skipEl}
       <nav
         aria-label={ariaLabel}
         style={{

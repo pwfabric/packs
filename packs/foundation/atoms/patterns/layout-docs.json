@@ -63,7 +63,8 @@
         "props": {
           "logoText": "{{HEADER}}",
           "links": "{{NAV_LINKS}}",
-          "contentMaxWidth": "var(--pw-layout-container-max-width, 1280px)"
+          "contentMaxWidth": "var(--pw-layout-container-max-width, 1280px)",
+          "skipTo": "{{ID}}-main"
         },
         "layout": {
           "widthScope": {

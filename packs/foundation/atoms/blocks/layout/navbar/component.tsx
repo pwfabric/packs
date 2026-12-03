@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { HIT_AREA_CSS, ICON_PATHS, langOf, safeHref, listOf, textOf } from '../../../lib/_shared-utils.js'
+import { HIT_AREA_CSS, ICON_PATHS, SKIP_LINK_CSS, langOf, safeHref, listOf, skipTargetOf, textOf } from '../../../lib/_shared-utils.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 import { createSkipLink, useAppMessage } from '@pwfabric/runtime'
@@ -25,8 +25,7 @@ const NAV_BRAND_TOUCH_CSS = '@media (max-width: 640px), (pointer: coarse) { [dat
   // first frame: a page opened at #section lands below it, not under it. 64px until the bar's
   // own height is published (the effect below).
   ':root:has([data-pw-position] > [data-pw-navbar]) { scroll-padding-top: var(--pw-sticky-top-offset, 64px); }' +
-  '[data-pw-skip-link] { position: absolute; left: -9999px; top: 8px; z-index: 1; padding: 8px 12px; border-radius: var(--pw-border-radius-sm, 6px); background: var(--pw-color-background); color: var(--pw-color-text); border: 1px solid var(--pw-color-border); font-size: var(--pw-font-size-sm); }' +
-  '[data-pw-skip-link]:focus { left: 8px; outline: var(--pw-focus-ring-width, 2px) solid var(--pw-focus-ring-color, var(--pw-color-primary, #18181b)); outline-offset: 2px; }'
+  SKIP_LINK_CSS
 
 /**
  * ONE PAINTED FRAME IS RIGHT AT EVERY WIDTH.
@@ -698,7 +697,7 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
   const socialLinks = listOf<NavSocialLinkData>(p.socialLinks)
   const secondaryLogoText = textOf(p.secondaryLogoText) || undefined
   const logoTagline = textOf(p.logoTagline) || undefined
-  const skipTo = typeof p.skipTo === 'string' && /^[A-Za-z][A-Za-z0-9_-]*$/.test(p.skipTo) ? p.skipTo : undefined
+  const skipTo = skipTargetOf(p.skipTo)
   const skipWord = useAppMessage('ui.skipToContent', '')
   const skipLabel = textOf(p.skipLinkLabel) || skipWord
   const rightInfo = listOf<NavInfoSlotData>(p.rightInfo)

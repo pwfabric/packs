@@ -67,7 +67,8 @@
           "logoText": "{{HEADER}}",
           "links": "{{NAV_LINKS}}",
           "activeHref": "{{ACTIVE}}",
-          "contentMaxWidth": "var(--pw-layout-container-max-width, 1280px)"
+          "contentMaxWidth": "var(--pw-layout-container-max-width, 1280px)",
+          "skipTo": "{{ID}}-content"
         },
         "layout": {
           "widthScope": {
