@@ -88,11 +88,17 @@ describe('navbar: no drawer to open, no menu button', () => {
     expect(narrow.querySelector('button[aria-haspopup]')).not.toBeNull()
   })
 
-  it('links, or a tool the drawer carries (search, a CTA), bring the button back', () => {
-    for (const p of [{ links: [{ label: 'Work', href: '/work' }] }, { showSearch: true, searchPlaceholder: 'Search' }, { showCTA: true, ctaLabel: 'Book', ctaHref: '/book' }]) {
+  it('links, or a tool the drawer carries (search), bring the button back', () => {
+    for (const p of [{ links: [{ label: 'Work', href: '/work' }] }, { showSearch: true, searchPlaceholder: 'Search' }]) {
       only({ logoText: 'Studio', ...p })
       expect(document.querySelector('button[aria-controls="nav-menu"]')).not.toBeNull()
       cleanup()
     }
+  })
+
+  it('the CTA alone is in the bar on a phone, so it brings no menu button', () => {
+    only({ logoText: 'Studio', showCTA: true, ctaLabel: 'Book', ctaHref: '/book' })
+    expect(document.querySelector('button[aria-controls="nav-menu"]')).toBeNull()
+    expect(document.querySelector('[data-pw-nav-cta-narrow]')?.textContent).toBe('Book')
   })
 })
