@@ -26,7 +26,7 @@
       "Inline notification — use text.alert or a toast",
       "Persistent side panel — use overlay.drawer"
     ],
-    "implementation": "Further use cases:\n- Onboarding step dialog"
+    "implementation": "Further use cases:\n- Onboarding step dialog\nON A PHONE: presentation \"auto\" (the default) draws the dialog as a bottom sheet up to 640px — the drawer's bottom placement, full width, rounded top corners, at most 90% of the screen tall — and a centred dialog above. Focus trap, Escape, the scrim and the close button are the same in both. Set \"dialog\" to keep it centred everywhere (a short confirmation)."
   },
   "definition": {
     "props": [
@@ -53,6 +53,21 @@
         },
         "bindable": false,
         "default": "md"
+      },
+      {
+        "name": "presentation",
+        "type": "\"auto\" | \"dialog\" | \"sheet\"",
+        "jsonSchema": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "dialog",
+            "sheet"
+          ],
+          "description": "auto (default): on a phone (up to 640px) the dialog is a sheet rising from the bottom edge, full width, within the thumb's reach; above, a centred dialog. sheet: a sheet at every width. dialog: always centred. A full-size modal is never a sheet."
+        },
+        "bindable": false,
+        "default": "auto"
       },
       {
         "name": "closeOnOverlayClick",
@@ -145,7 +160,8 @@
       "closeOnOverlayClick": true,
       "closeOnEscape": true,
       "showCloseButton": true,
-      "triggerVariant": "primary"
+      "triggerVariant": "primary",
+      "presentation": "auto"
     },
     "canHaveChildren": true,
     "icon": "◻",
