@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { HIT_AREA_CSS, ICON_PATHS, SKIP_LINK_CSS, langOf, safeHref, listOf, skipTargetOf, textOf } from '../../../lib/_shared-utils.js'
+import { HIT_AREA_CSS, ICON_PATHS, NAV_LINK_CSS, PRESS_CSS, SKIP_LINK_CSS, langOf, safeHref, listOf, skipTargetOf, textOf } from '../../../lib/_shared-utils.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 import { createSkipLink, useAppMessage } from '@pwfabric/runtime'
@@ -269,6 +269,7 @@ const NavLinkItem: React.FC<{ link: NavLinkData; kit: NavLinkKit }> = ({ link, k
         aria-current={kit.state === 'page' ? 'page' : undefined}
         data-pw-current={kit.state ?? undefined}
         data-pw-hit=""
+        data-pw-nav-link=""
       >
         {link.label}
       </a>
@@ -307,6 +308,7 @@ const NavLinkItem: React.FC<{ link: NavLinkData; kit: NavLinkKit }> = ({ link, k
           aria-current={kit.state === 'page' ? 'page' : undefined}
           data-pw-current={kit.state ?? undefined}
           data-pw-hit=""
+          data-pw-nav-link=""
           style={{ ...kit.style, display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}
         >
           {link.label}
@@ -493,6 +495,7 @@ const NavLinkItem: React.FC<{ link: NavLinkData; kit: NavLinkKit }> = ({ link, k
         aria-current={kit.state === 'page' ? 'page' : undefined}
         data-pw-current={kit.state ?? undefined}
         data-pw-hit=""
+        data-pw-nav-link=""
         style={{
           ...kit.style,
           display: 'inline-flex',
@@ -1023,7 +1026,7 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
   }, [collapsed, links.length])
   const stickyOffsetCss = (
     <style>
-      {(sticky ? 'html{scroll-padding-top:var(--pw-sticky-top-offset,64px)}' : '') + HIT_AREA_CSS + NAV_BRAND_TOUCH_CSS + NAV_FORM_CSS}
+      {(sticky ? 'html{scroll-padding-top:var(--pw-sticky-top-offset,64px)}' : '') + HIT_AREA_CSS + PRESS_CSS + NAV_LINK_CSS + NAV_BRAND_TOUCH_CSS + NAV_FORM_CSS}
     </style>
   )
   /** A drawer link closes the drawer on the way out. */
@@ -1064,7 +1067,7 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
     )
     if (!logoHref) return <span style={logoStyle}>{inner}</span>
     return (
-      <a href={logoHref} style={logoStyle} onClick={handleNavClick(logoHref)} data-pw-hit="" data-pw-nav-brand="">
+      <a href={logoHref} style={logoStyle} onClick={handleNavClick(logoHref)} data-pw-hit="" data-pw-nav-link="" data-pw-nav-brand="">
         {inner}
       </a>
     )
@@ -1470,7 +1473,7 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
           )}
           {hasSecondaryCta && <GhostCta href={secondaryCtaHref} label={secondaryCtaLabel} baseStyle={ghostCtaStyle} onNavClick={handleNavClick} />}
           {showCTA && (
-            <a href={safeHref(ctaHref)} style={ctaStyle} onClick={handleNavClick(ctaHref)}>
+            <a href={safeHref(ctaHref)} style={ctaStyle} onClick={handleNavClick(ctaHref)} data-pw-press="">
               {ctaLabel}
             </a>
           )}
@@ -1492,7 +1495,9 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
             button: behind the menu a phone visitor never saw it (a shop's
             cart, a "Book" button). Compact, on one line. */}
         {showCTA && (
-          <a href={safeHref(ctaHref)} data-pw-nav-cta-narrow="" style={{ ...ctaStyle, padding: '8px 12px', whiteSpace: 'nowrap', minHeight: '44px', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center' }} onClick={handleNavClick(ctaHref)}>
+          // A label longer than the room wraps (a long Turkish word breaks
+          // anywhere) and the button grows taller; it never runs off the bar.
+          <a href={safeHref(ctaHref)} data-pw-nav-cta-narrow="" data-pw-press="" style={{ ...ctaStyle, padding: '8px 12px', whiteSpace: 'normal', overflowWrap: 'anywhere', textAlign: 'center', maxWidth: '45vw', flexShrink: 0, minHeight: '44px', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center' }} onClick={handleNavClick(ctaHref)}>
             {ctaLabel}
           </a>
         )}
@@ -1519,7 +1524,10 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
           aria-expanded={mobileOpen}
           aria-controls={drawerId}
         >
-          {mobileOpen ? '✕' : '☰'}
+          {/* A drawn icon, not a text glyph: the button's name is its aria-label
+              alone (a "☰" character read as part of the name, and text in the
+              button could grow past the bar). */}
+          <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" style={{ display: 'block', margin: '0 auto' }} dangerouslySetInnerHTML={{ __html: (ICON_PATHS[mobileOpen ? 'x' : 'menu'] ?? []).join('') }} />
         </button>
         )}
       </div>

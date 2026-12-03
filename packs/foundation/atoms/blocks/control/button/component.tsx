@@ -9,7 +9,13 @@ import { HIT_AREA_CSS, ICON_PATHS, MOTION, inkOn, safeHref, safeRenderValue, tra
  * hit area); the label stays centred. An instance's own minHeight still wins.
  */
 const BUTTON_TOUCH_CSS =
-  '@media (max-width: 640px), (pointer: coarse) { [data-pw-btn-touch] { min-height: 44px; } }'
+  '@media (max-width: 640px), (pointer: coarse) { [data-pw-btn-touch] { min-height: 44px; } }' +
+  // A LABEL LONGER THAN THE ROOM WRAPS; IT NEVER RUNS OUT OF THE FRAME. The
+  // block's wrapper keeps its content width in a row (the engine does not
+  // shrink an intrinsic block) but never more than the row: a short label
+  // stays on one line, and one that is wider than the whole row (a long
+  // Turkish word) breaks inside the button, which grows taller.
+  ' [data-block-wrapper]:has(> [data-pw-btn-touch]) { max-width: 100%; }'
 
 /**
  * A button answers the pointer and the keyboard. Hover and press lay a tint of
@@ -202,9 +208,14 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
     // (Arial on Windows), so a serif theme drew serif headings and Arial
     // buttons. bottom-bar and navbar already did this.
     fontFamily: 'inherit',
-    // A short label never breaks ("Save" / "changes" on two lines in a
-    // narrow row). A full-width button has the room and may wrap a long one.
-    whiteSpace: p.fullWidth ? undefined : 'nowrap',
+    // A label wraps only when it is wider than the room the button has (see
+    // BUTTON_TOUCH_CSS): a short one keeps one line, as its wrapper keeps the
+    // content width; a long word breaks anywhere rather than overflow, and
+    // the button grows taller (no fixed height to clip it).
+    maxWidth: '100%',
+    whiteSpace: 'normal',
+    overflowWrap: 'anywhere',
+    textAlign: 'center',
     // Motion tokens: colour changes at the theme's normal pace, a press
     // or lift springs on its bounce easing — a lively theme moves like one, and
     // a theme with zero durations does not move at all.

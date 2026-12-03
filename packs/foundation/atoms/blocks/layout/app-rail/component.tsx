@@ -168,6 +168,8 @@ function RailItem({
   return href ? (
     <a
       href={href}
+      // Hover tints the item in its own ink (PRESS_CSS, inside hover: hover).
+      data-pw-press=""
       style={style}
       aria-current={active ? 'page' : undefined}
       data-pw-current={state ?? undefined}
@@ -320,7 +322,7 @@ function AppRailAsBottomBar({
             </>
           )
           return href ? (
-            <a key={`${item.label}-${i}`} href={href} style={itemStyle(state)} aria-current={state === 'page' ? 'page' : undefined} data-pw-current={state ?? undefined}>
+            <a key={`${item.label}-${i}`} href={href} data-pw-press="" style={itemStyle(state)} aria-current={state === 'page' ? 'page' : undefined} data-pw-current={state ?? undefined}>
               {body}
             </a>
           ) : (

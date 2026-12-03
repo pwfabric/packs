@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { listOf, safeHref, safeRenderValue } from '../../../lib/_shared-utils.js'
+import { NAV_LINK_CSS, listOf, safeHref, safeRenderValue } from '../../../lib/_shared-utils.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 import { messageOf, useAppMessages } from '@pwfabric/runtime'
@@ -103,7 +103,7 @@ export const BreadcrumbBlock: BlockComponent = ({ props, block, context }) => {
 
   return (
     <nav aria-label={messageOf(appWords, 'ui.breadcrumb', '')} data-block-type="breadcrumb" style={{ ...navStyle, ...block.style }}>
-      <style>{CRUMB_TOUCH_CSS}</style>
+      <style>{CRUMB_TOUCH_CSS + NAV_LINK_CSS}</style>
       <ol id={block.id} data-block-id={block.id} style={olStyle}>
         {items.map((item, i) => {
           const isLast = i === items.length - 1
@@ -139,6 +139,7 @@ export const BreadcrumbBlock: BlockComponent = ({ props, block, context }) => {
                   href={href}
                   onClick={handleNavClick(rawHref)}
                   data-pw-crumb=""
+                  data-pw-nav-link=""
                   style={{
                     fontSize: 'var(--pw-font-size-sm)',
                     // A token with today's ink as its fallback: a docs site draws the trail in its muted ink.

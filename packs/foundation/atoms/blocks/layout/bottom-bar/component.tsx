@@ -219,6 +219,7 @@ export const BottomBarBlock: BlockComponent = ({ props, block, context }) => {
             <a
               key={`${item.label}-${i}`}
               href={href}
+              data-pw-press=""
               style={itemStyle(state)}
               aria-current={state === 'page' ? 'page' : undefined}
               data-pw-current={state ?? undefined}

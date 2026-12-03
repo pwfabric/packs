@@ -3,7 +3,7 @@ import type { BlockDefinition } from '@pwfabric/core'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useAppMessage } from '@pwfabric/runtime'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { HIT_AREA_CSS, langOf, safeHref } from '../../../lib/_shared-utils.js'
+import { HIT_AREA_CSS, NAV_LINK_CSS, langOf, safeHref } from '../../../lib/_shared-utils.js'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 
 // ============================================================
@@ -97,7 +97,7 @@ export const LanguageSwitchBlock: BlockComponent = ({ props, block, context }) =
   }
   return (
     <nav id={block.id} data-block-id={block.id} data-block-type="language-switch" aria-label={navWord} style={{ minWidth: 0, ...block.style }}>
-      <style>{HIT_AREA_CSS}</style>
+      <style>{HIT_AREA_CSS + NAV_LINK_CSS}</style>
       <ul style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: rule ? 0 : '12px', listStyle: 'none', margin: 0, padding: 0 }}>
         {entries.map((e, i) => {
           const isCurrent = current !== undefined && e.lang.toLowerCase() === current.toLowerCase()
@@ -113,6 +113,7 @@ export const LanguageSwitchBlock: BlockComponent = ({ props, block, context }) =
                 hrefLang={e.lang}
                 lang={e.lang}
                 data-pw-hit=""
+                data-pw-nav-link=""
                 aria-current={isCurrent ? 'page' : undefined}
                 onClick={onClick(e.href)}
                 style={{

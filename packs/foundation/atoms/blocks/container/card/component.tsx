@@ -13,7 +13,12 @@ import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
  */
 const CARD_LINK_CSS =
   '[data-pw-card-link] :is(a, button, input, select, textarea, summary, [tabindex]):not([data-pw-card-cover]) { position: relative; z-index: 1; }' +
-  '[data-pw-card-cover]:focus-visible { outline: 2px solid var(--pw-color-focus, var(--pw-color-primary)); outline-offset: 2px; }'
+  '[data-pw-card-cover]:focus-visible { outline: 2px solid var(--pw-color-focus, var(--pw-color-primary)); outline-offset: 2px; }' +
+  // A pointer over a linked card is seen to land: a faint wash of the card's
+  // ink and a ring in the brand inside its edge (a shape, not only a colour).
+  // Only where a pointer hovers; nothing moves, so reduced motion has nothing to stop.
+  ' @media (hover: hover) { [data-pw-card-cover]:hover { background-color: color-mix(in srgb, currentColor 5%, transparent);' +
+  ' box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pw-color-primary) 50%, transparent); } }'
 
 // ============================================================
 // PROPS — declared in manifest.json, applied by the runtime

@@ -863,12 +863,16 @@ export const TableBlock: BlockComponent = ({ props, block, context }) => {
                   // access and no role; the arrow is decoration only.
                   <button data-pw-press=""
                     type="button"
+                    data-pw-hit=""
                     onClick={() => cycleSort(col.key)}
                     style={{
                       background: 'none',
                       border: 'none',
                       padding: 0,
-                      margin: 0,
+                      // 24px tall (WCAG 2.5.8; the header text alone was 20px),
+                      // the extra taken from the cell's padding, not added to the row.
+                      minHeight: '24px',
+                      margin: '-2px 0',
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -903,7 +907,10 @@ export const TableBlock: BlockComponent = ({ props, block, context }) => {
                     padding: '6px 10px',
                     borderRadius: 'var(--pw-border-radius-sm, 6px)',
                     border: '1px solid var(--pw-color-error, #dc2626)',
-                    color: 'var(--pw-color-error-ink, var(--pw-color-error, #dc2626))',
+                    // On the error tint the theme's error ink alone measured
+                    // 4.27:1 (#d92d20 on #fceeed): the words are the error
+                    // hue mixed toward the text ink, as the alert block draws them.
+                    color: 'color-mix(in srgb, var(--pw-color-error-ink, var(--pw-color-error, #dc2626)) 55%, var(--pw-color-text-on-card, var(--pw-color-text)))',
                     background: 'color-mix(in srgb, var(--pw-color-error, #dc2626) 8%, transparent)',
                   }}
                 >

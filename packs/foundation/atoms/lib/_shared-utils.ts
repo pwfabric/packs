@@ -934,6 +934,25 @@ export const PRESS_CSS =
   ' @media (prefers-reduced-motion: reduce) { [data-pw-press="sink"]:active { transform: none; } }'
 
 /**
+ * A TEXT LINK THAT NAVIGATES ANSWERS THE POINTER, AND IS A TARGET.
+ *
+ * Navbar links, the brand, language-switch links and breadcrumb crumbs drew no
+ * hover state at all (76 measured links in 9 apps) and were 20–22px tall on a
+ * desktop. An element marked `data-pw-nav-link`:
+ * - is at least 24px tall (WCAG 2.5.8), its text centred and its size unchanged
+ *   (`inline-flex`; an inline `display` the block writes still wins);
+ * - on a hover-capable pointer, shows an underline in its own ink — a shape, not
+ *   only a colour change. A current link that is already underlined takes the
+ *   ink colour instead of the brand's and the 2px line.
+ * There is no transition, so there is nothing for reduced motion to stop.
+ * `!important` because the links write `text-decoration: none` inline.
+ */
+export const NAV_LINK_CSS =
+  ':where([data-pw-nav-link]) { display: inline-flex; align-items: center; min-height: 24px; box-sizing: border-box; }' +
+  ' @media (hover: hover) { [data-pw-nav-link]:hover { text-decoration-line: underline !important; text-decoration-color: currentColor !important;' +
+  ' text-decoration-thickness: 2px !important; text-underline-offset: 6px !important; } }'
+
+/**
  * THE SKIP LINK. A bar that comes before the page's content (the navbar, the
  * app rail) draws, as its first keyboard stop, a link to the page's main
  * landmark (`skipTo`, an id), hidden until it is focused. One per page: a shell
