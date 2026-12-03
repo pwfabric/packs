@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { HIT_AREA_CSS, CONTROL_BORDER, ICON_PATHS, MOTION, safeRenderValue, safeHref, textOf, cssUnit, type CSSUnit } from '../../../lib/_shared-utils.js'
+import { HIT_AREA_CSS, CONTROL_BORDER, ICON_PATHS, iconOf, type AppIcons, MOTION, safeRenderValue, safeHref, textOf, cssUnit, type CSSUnit } from '../../../lib/_shared-utils.js'
 
 // ============================================================
 // PROPS — declared in manifest.json, applied by the runtime
@@ -152,8 +152,8 @@ const ON_CARD_TEXT_VARS: React.CSSProperties = {
   ['--pw-color-text-muted' as string]: 'var(--pw-color-text-muted-on-card, var(--pw-color-text-muted))',
 }
 
-function renderIcon(icon: string): React.ReactElement {
-  const paths = ICON_PATHS[icon] ?? ICON_PATHS.circle ?? ['<circle cx="12" cy="12" r="10"/>']
+function renderIcon(icon: string, icons: AppIcons | undefined): React.ReactElement {
+  const paths = iconOf(icon, icons) ?? ICON_PATHS.circle ?? ['<circle cx="12" cy="12" r="10"/>']
   return (
     <svg
       width={20}
@@ -213,6 +213,7 @@ function RepeaterCard({
   heading,
   text,
   icon,
+  icons,
   avatarSrc,
   linkHref,
   compact,
@@ -221,6 +222,8 @@ function RepeaterCard({
   heading: string
   text: string | undefined
   icon: string
+  /** The app's own icons (`context.icons`), read before the set. */
+  icons: AppIcons | undefined
   avatarSrc: string | undefined
   linkHref: string | undefined
   compact: boolean
@@ -276,7 +279,7 @@ function RepeaterCard({
         <img src={avatarSrc} alt="" style={avatarImgStyle} />
       ) : icon ? (
         <span style={iconChipStyle} data-icon-name={icon} aria-hidden="true">
-          {renderIcon(icon)}
+          {renderIcon(icon, icons)}
         </span>
       ) : null}
       <h3 style={headingStyle}>{safeRenderValue(heading, '')}</h3>
@@ -319,6 +322,7 @@ function RepeaterRow({
   heading,
   subtitle,
   icon,
+  icons,
   avatarSrc,
   personRow,
   badge,
@@ -330,6 +334,8 @@ function RepeaterRow({
   heading: string
   subtitle: string | undefined
   icon: string
+  /** The app's own icons (`context.icons`), read before the set. */
+  icons: AppIcons | undefined
   avatarSrc: string | undefined
   /** The row names an `avatarField`: it is a person, so a missing picture shows initials. */
   personRow: boolean
@@ -413,7 +419,7 @@ function RepeaterRow({
         </span>
       ) : icon ? (
         <span style={avatarStyle} aria-hidden="true">
-          {renderIcon(icon)}
+          {renderIcon(icon, icons)}
         </span>
       ) : null}
       <div style={bodyStyle}>
@@ -717,6 +723,7 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
                 heading={heading}
                 subtitle={subtitleField ? stripHtml(item[subtitleField] as string) : undefined}
                 icon={icon}
+                icons={context.icons}
                 avatarSrc={avatarField ? (item[avatarField] as string) : undefined}
                 personRow={Boolean(avatarField)}
                 badge={badgeField ? (item[badgeField] as string) : undefined}
@@ -733,6 +740,7 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
               heading={heading}
               text={text}
               icon={icon}
+              icons={context.icons}
               avatarSrc={avatarField ? (item[avatarField] as string) : undefined}
               linkHref={ctaHrefField ? (item[ctaHrefField] as string) : undefined}
               compact={compact}

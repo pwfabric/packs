@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { HIT_AREA_CSS, ICON_PATHS, MOTION, inkOn, safeHref, safeRenderValue, transitionOf } from '../../../lib/_shared-utils.js'
+import { HIT_AREA_CSS, ICON_PATHS, iconOf, MOTION, inkOn, safeHref, safeRenderValue, transitionOf } from '../../../lib/_shared-utils.js'
 
 /**
  * Buttons are 30–43px tall (large measured 41–43 with a short line height). On
@@ -279,7 +279,7 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
       aria-hidden="true"
       dangerouslySetInnerHTML={{
         __html: (
-          ICON_PATHS[iconName] ??
+          iconOf(iconName, context.icons) ??
           ICON_PATHS.circle ?? ['<circle cx="12" cy="12" r="10"/>']
         ).join(''),
       }}

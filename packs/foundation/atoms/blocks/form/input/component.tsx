@@ -158,7 +158,7 @@ export const inputDefinition: BlockDefinition = {
 // COMPONENT
 // ============================================================
 
-export const InputBlock: BlockComponent = ({ props, block }) => {
+export const InputBlock: BlockComponent = ({ props, block, context }) => {
   const { emit } = useSurfaceEvents()
   const surfaceId = useSurfaceId()
   const p = props as unknown as InputProps
@@ -218,8 +218,12 @@ export const InputBlock: BlockComponent = ({ props, block }) => {
   // unknown names render nothing rather than a fallback glyph.
   const leadingIconName = props.leadingIcon as string | undefined
   const trailingIconName = props.trailingIcon as string | undefined
-  const leadingPaths = !isTextarea && leadingIconName ? INPUT_ICON_PATHS[leadingIconName] : undefined
-  const trailingPaths = !isTextarea && trailingIconName ? INPUT_ICON_PATHS[trailingIconName] : undefined
+  // The app's own icons (`context.icons`, app/icons) come first.
+  const affixPaths = (name: string): readonly string[] | undefined =>
+    (context.icons && Object.prototype.hasOwnProperty.call(context.icons, name) ? context.icons[name] : undefined) ??
+    (Object.prototype.hasOwnProperty.call(INPUT_ICON_PATHS, name) ? INPUT_ICON_PATHS[name] : undefined)
+  const leadingPaths = !isTextarea && leadingIconName ? affixPaths(leadingIconName) : undefined
+  const trailingPaths = !isTextarea && trailingIconName ? affixPaths(trailingIconName) : undefined
   const hasLeading = Boolean(leadingPaths)
   const hasTrailing = Boolean(trailingPaths)
 
@@ -324,7 +328,7 @@ export const InputBlock: BlockComponent = ({ props, block }) => {
     pointerEvents: 'none',
   })
 
-  const renderAffix = (paths: string[], side: 'left' | 'right'): React.ReactElement => (
+  const renderAffix = (paths: readonly string[], side: 'left' | 'right'): React.ReactElement => (
     <span style={affixStyle(side)} aria-hidden="true" data-affix={side === 'left' ? 'leading' : 'trailing'}>
       <svg
         width={ICON_SIZE}

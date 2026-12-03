@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { CONTROL_BORDER, HIT_AREA_CSS, ICON_PATHS, inkOn, listOf, safeHref, searchFold, textOf, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { CONTROL_BORDER, HIT_AREA_CSS, ICON_PATHS, iconOf, inkOn, listOf, safeHref, searchFold, textOf, PRESS_CSS } from '../../../lib/_shared-utils.js'
 import { useAppMessage } from '@pwfabric/runtime'
 
 /** Stacked-card layout for a narrow table (see the render). */
@@ -720,7 +720,7 @@ export const TableBlock: BlockComponent = ({ props, block, context }) => {
     if (type === 'icon') {
       const iconName = col.icon ?? (text.length > 0 ? text : 'circle')
       const paths =
-        ICON_PATHS[iconName] ?? ICON_PATHS.circle ?? ['<circle cx="12" cy="12" r="10"/>']
+        iconOf(iconName, context.icons) ?? ICON_PATHS.circle ?? ['<circle cx="12" cy="12" r="10"/>']
       const size = 18
       return (
         <span

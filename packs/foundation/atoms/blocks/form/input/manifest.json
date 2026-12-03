@@ -202,7 +202,7 @@
         "type": "string",
         "jsonSchema": {
           "type": "string",
-          "description": "Name of an icon rendered inside the field on the leading (left) edge. One of: search, check, x, mail, lock, eye, user, phone, calendar, bell, globe. Ignored for type=textarea."
+          "description": "Name of an icon rendered inside the field on the leading (left) edge. One of: search, check, x, mail, lock, eye, user, phone, calendar, bell, globe, or an icon the app draws in app/icons. Ignored for type=textarea."
         },
         "bindable": true
       },
@@ -211,7 +211,7 @@
         "type": "string",
         "jsonSchema": {
           "type": "string",
-          "description": "Name of an icon rendered inside the field on the trailing (right) edge. One of: search, check, x, mail, lock, eye, user, phone, calendar, bell, globe. Ignored for type=textarea."
+          "description": "Name of an icon rendered inside the field on the trailing (right) edge. One of: search, check, x, mail, lock, eye, user, phone, calendar, bell, globe, or an icon the app draws in app/icons. Ignored for type=textarea."
         },
         "bindable": true
       },

@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { safeRenderValue, safeHref, ICON_PATHS, listOf, PRESS_CSS, BOTTOM_BAR_SCROLL_CSS, SKIP_LINK_CSS, skipTargetOf, textOf } from '../../../lib/_shared-utils.js'
+import { safeRenderValue, safeHref, ICON_PATHS, iconOf, type AppIcons, listOf, PRESS_CSS, BOTTOM_BAR_SCROLL_CSS, SKIP_LINK_CSS, skipTargetOf, textOf } from '../../../lib/_shared-utils.js'
 import {
   AccountAvatar,
   AccountControl,
@@ -94,8 +94,8 @@ export const app_railDefinition: BlockDefinition = {
  */
 const FALLBACK_ICON_PATHS: readonly string[] = ['<circle cx="12" cy="12" r="10"/>']
 
-function RailIcon({ name }: { name: string }): React.ReactElement {
-  const paths = ICON_PATHS[name] ?? ICON_PATHS.circle ?? FALLBACK_ICON_PATHS
+function RailIcon({ name, icons }: { name: string; icons?: AppIcons | undefined }): React.ReactElement {
+  const paths = iconOf(name, icons) ?? ICON_PATHS.circle ?? FALLBACK_ICON_PATHS
   return (
     <svg
       width="22"
@@ -114,10 +114,13 @@ function RailIcon({ name }: { name: string }): React.ReactElement {
 
 function RailItem({
   item,
+  icons,
   state,
   showLabels,
 }: {
   item: AppRailProps['items'][number]
+  /** The app's own icons (`context.icons`), read before the set. */
+  icons: AppIcons | undefined
   /** `page`: the page in view (aria-current); `section`: a `match: "prefix"` item above it (a lighter mark). */
   state: 'page' | 'section' | null
   showLabels: boolean
@@ -152,7 +155,7 @@ function RailItem({
     <>
       {item.icon ? (
         <span style={{ display: 'inline-flex', color: state !== null ? 'var(--pw-color-primary-ink, #18181b)' : 'inherit' }}>
-          <RailIcon name={item.icon} />
+          <RailIcon name={item.icon} icons={icons} />
         </span>
       ) : null}
       {showLabels ? (
@@ -246,9 +249,12 @@ function AppRailAsBottomBar({
   inert,
   block,
   lead,
+  icons,
 }: {
   /** Drawn first, before the bar's destinations: the skip link. */
   lead?: React.ReactNode
+  /** The app's own icons (`context.icons`), read before the set. */
+  icons: AppIcons | undefined
   items: AppRailProps['items']
   activeHref: string | undefined
   /** The app's root ("/shop/" under a base path): never a prefix of every page. */
@@ -313,7 +319,7 @@ function AppRailAsBottomBar({
             <>
               {item.icon ? (
                 <span data-pw-bar-indicator="" style={barIndicatorStyle(state)}>
-                  <RailIcon name={item.icon} />
+                  <RailIcon name={item.icon} icons={icons} />
                 </span>
               ) : null}
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>
@@ -355,7 +361,7 @@ function AppRailAsBottomBar({
                     cursor: 'pointer',
                   }}
                 >
-                  {state.signedIn ? <AccountAvatar account={state.account} size={22} /> : <RailIcon name="log-in" />}
+                  {state.signedIn ? <AccountAvatar account={state.account} size={22} /> : <RailIcon name="log-in" icons={icons} />}
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>
                     {state.signedIn ? accountLabel || firstWord(state.label) : state.label}
                   </span>
@@ -400,6 +406,7 @@ export const AppRailBlock: BlockComponent = ({ props, block, context }) => {
     return (
       <AppRailAsBottomBar
         lead={skipEl}
+        icons={context.icons}
         items={[...items, ...footerItems]}
         activeHref={activeHref}
         appRoot={appRoot}
@@ -449,6 +456,7 @@ export const AppRailBlock: BlockComponent = ({ props, block, context }) => {
       >
         {items.map((item, i) => (
           <RailItem
+            icons={context.icons}
             key={`${item.label}-${i}`}
             item={item}
             state={routeState(item.href, activeHref, item.match, appRoot)}
@@ -459,6 +467,7 @@ export const AppRailBlock: BlockComponent = ({ props, block, context }) => {
           <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 4 }}>
             {footerItems.map((item, i) => (
               <RailItem
+                icons={context.icons}
                 key={`f-${item.label}-${i}`}
                 item={item}
                 state={routeState(item.href, activeHref, item.match, appRoot)}
@@ -500,7 +509,7 @@ export const AppRailBlock: BlockComponent = ({ props, block, context }) => {
                       cursor: 'pointer',
                     }}
                   >
-                    {state.signedIn ? <AccountAvatar account={state.account} size={32} /> : <RailIcon name="log-in" />}
+                    {state.signedIn ? <AccountAvatar account={state.account} size={32} /> : <RailIcon name="log-in" icons={context.icons} />}
                     {showLabels && !state.signedIn ? (
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>
                         {state.label}

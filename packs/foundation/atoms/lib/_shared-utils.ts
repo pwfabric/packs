@@ -780,6 +780,26 @@ export const ICON_PATHS: Record<string, readonly string[]> = {
 }
 // </ICON_PATHS-GENERATED>
 
+/** The app's own icons as a block's context carries them (`context.icons`): name → drawing elements. */
+export type AppIcons = Readonly<Record<string, readonly string[]>>
+
+/**
+ * The drawing of the icon `name`: the app's own (`app/icons/<name>.svg`,
+ * handed to every block as `context.icons`, engine 3.5) first, then this
+ * pack's set. Undefined when neither carries it; the caller picks its own
+ * fallback. Both are drawn the same way: the elements go inside a
+ * `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">`, so an app
+ * icon takes the text colour and follows dark mode like a bundled one.
+ */
+export function iconOf(name: string | undefined, icons?: AppIcons): readonly string[] | undefined {
+  if (!name) return undefined
+  if (icons && Object.prototype.hasOwnProperty.call(icons, name)) {
+    const own = icons[name]
+    if (Array.isArray(own) && own.length > 0) return own
+  }
+  return Object.prototype.hasOwnProperty.call(ICON_PATHS, name) ? ICON_PATHS[name] : undefined
+}
+
 
 // ============================================================
 // THEME-INDEPENDENT SCRIM COLOURS

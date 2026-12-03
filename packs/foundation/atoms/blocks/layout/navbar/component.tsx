@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { HIT_AREA_CSS, ICON_PATHS, NAV_LINK_CSS, PRESS_CSS, SKIP_LINK_CSS, langOf, safeHref, listOf, skipTargetOf, textOf } from '../../../lib/_shared-utils.js'
+import { HIT_AREA_CSS, ICON_PATHS, iconOf, NAV_LINK_CSS, PRESS_CSS, SKIP_LINK_CSS, langOf, safeHref, listOf, skipTargetOf, textOf } from '../../../lib/_shared-utils.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 import { createSkipLink, useAppMessage } from '@pwfabric/runtime'
@@ -860,7 +860,7 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
   )
 
   const renderSocial = (item: NavSocialLinkData, i: number): React.ReactElement => {
-    const paths = ICON_PATHS[item.icon] ?? ICON_PATHS.circle ?? []
+    const paths = iconOf(item.icon, context.icons) ?? ICON_PATHS.circle ?? []
     const icon = (
       <svg
         width={18}
@@ -904,7 +904,7 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
   // A tiny inline icon used by info-slots and mega-menu rows. Falls back to the
   // `circle` glyph for unknown names, exactly like renderSocial.
   const renderInlineIcon = (name: string, dim: number): React.ReactElement => {
-    const paths = ICON_PATHS[name] ?? ICON_PATHS.circle ?? []
+    const paths = iconOf(name, context.icons) ?? ICON_PATHS.circle ?? []
     return (
       <svg
         width={dim}

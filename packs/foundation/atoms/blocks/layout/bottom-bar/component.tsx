@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { safeRenderValue, safeHref, ICON_PATHS, listOf, PRESS_CSS, BOTTOM_BAR_SCROLL_CSS } from '../../../lib/_shared-utils.js'
+import { safeRenderValue, safeHref, ICON_PATHS, iconOf, type AppIcons, listOf, PRESS_CSS, BOTTOM_BAR_SCROLL_CSS } from '../../../lib/_shared-utils.js'
 import {
   AccountAvatar,
   AccountControl,
@@ -103,8 +103,8 @@ export function barIndicatorStyle(state: 'page' | 'section' | null): React.CSSPr
   }
 }
 
-function BarIcon({ name }: { name: string }): React.ReactElement {
-  const paths = ICON_PATHS[name] ?? ICON_PATHS.circle ?? FALLBACK_ICON_PATHS
+function BarIcon({ name, icons }: { name: string; icons?: AppIcons | undefined }): React.ReactElement {
+  const paths = iconOf(name, icons) ?? ICON_PATHS.circle ?? FALLBACK_ICON_PATHS
   return (
     <svg
       width="20"
@@ -200,7 +200,7 @@ export const BottomBarBlock: BlockComponent = ({ props, block, context }) => {
             <>
               {item.icon ? (
                 <span data-pw-bar-indicator="" style={barIndicatorStyle(state)}>
-                  <BarIcon name={item.icon} />
+                  <BarIcon name={item.icon} icons={context.icons} />
                 </span>
               ) : null}
               <span
@@ -259,7 +259,7 @@ export const BottomBarBlock: BlockComponent = ({ props, block, context }) => {
                     cursor: 'pointer',
                   }}
                 >
-                  {state.signedIn ? <AccountAvatar account={state.account} size={22} /> : <BarIcon name="log-in" />}
+                  {state.signedIn ? <AccountAvatar account={state.account} size={22} /> : <BarIcon name="log-in" icons={context.icons} />}
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>
                     {state.signedIn ? accountLabel || firstWord(state.label) : state.label}
                   </span>

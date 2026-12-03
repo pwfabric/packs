@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { ICON_PATHS, cssUnit } from '../../../lib/_shared-utils.js'
+import { ICON_PATHS, cssUnit, iconOf } from '../../../lib/_shared-utils.js'
 
 // ============================================================
 // PROPS — declared in manifest.json, applied by the runtime
@@ -49,7 +49,7 @@ export const iconDefinition: BlockDefinition = {
 // COMPONENT
 // ============================================================
 
-export const IconBlock: BlockComponent = ({ props, block }) => {
+export const IconBlock: BlockComponent = ({ props, block, context }) => {
   const sizeMap: Record<string, number> = {
     xs: 12,
     sm: 16,
@@ -80,7 +80,7 @@ export const IconBlock: BlockComponent = ({ props, block }) => {
   const iconName = p.name
   const strokeWidth = p.strokeWidth
   const label = typeof p.label === 'string' && p.label.trim() ? p.label.trim() : undefined
-  const paths = ICON_PATHS[iconName] ?? ICON_PATHS.circle ?? ['<circle cx="12" cy="12" r="10"/>']
+  const paths = iconOf(iconName, context.icons) ?? ICON_PATHS.circle ?? ['<circle cx="12" cy="12" r="10"/>']
 
   return (
     <span

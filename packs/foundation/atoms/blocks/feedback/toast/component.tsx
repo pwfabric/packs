@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { MOTION, safeRenderValue, ICON_PATHS, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { MOTION, safeRenderValue, ICON_PATHS, iconOf, PRESS_CSS } from '../../../lib/_shared-utils.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 import { messageOf, useAppMessages } from '@pwfabric/runtime'
@@ -96,7 +96,7 @@ export const ToastBlock: BlockComponent = ({ props, block, context }) => {
   const iconName = (p.icon || DEFAULT_ICON[variant]) ?? 'bell'
 
   const token = VARIANT_TOKEN[variant] ?? VARIANT_TOKEN.info
-  const iconPaths = ICON_PATHS[iconName] ?? ICON_PATHS.bell ?? FALLBACK_ICON_PATHS
+  const iconPaths = iconOf(iconName, context.icons) ?? ICON_PATHS.bell ?? FALLBACK_ICON_PATHS
 
   // Unset means hidden: a "Notification" placeholder reached visitors.
   if (!visible || (!title && !message)) return null

@@ -122,7 +122,7 @@
           "additionalProperties": {
             "type": "string"
           },
-          "description": "Maps iconField values to icon names from the shared icon set."
+          "description": "Maps iconField values to icon names: the app's own (app/icons), else the shared icon set."
         },
         "bindable": false,
         "withChildren": false
