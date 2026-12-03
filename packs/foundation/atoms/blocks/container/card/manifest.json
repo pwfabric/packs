@@ -25,7 +25,7 @@
       "Modal dialog — a card is inline content, not an overlay",
       "Single value display — a heading or a large text with its label"
     ],
-    "implementation": "Further use cases:\n- Settings group container"
+    "implementation": "Further use cases:\n- Settings group container\nFOOTER AT THE BOTTOM: a card is a column. In a row of equal cards (grid alignItems \"stretch\") give the last row (a price, a button) style {\"marginTop\": \"auto\"}: it sits at the card's bottom edge and lines up across the row."
   },
   "definition": {
     "props": [

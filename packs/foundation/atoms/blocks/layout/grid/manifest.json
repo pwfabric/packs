@@ -23,7 +23,7 @@
       "Nested grids as direct children — wrap inner grid in a container first",
       "Tabular data with rows + columns — a grid lays out tiles; it has no header row and no column alignment"
     ],
-    "implementation": "Further use cases:\n- Dashboard tile arrangement that reflows on mobile"
+    "implementation": "Further use cases:\n- Dashboard tile arrangement that reflows on mobile\nEQUAL CARDS: alignItems \"stretch\" makes every cell's block fill the row's height, repeated cards included (\"repeat\" on the card). Inside such a card, pin the price or footer row to the bottom with style {\"marginTop\": \"auto\"} on that row, so it lines up across the row whatever the title's length."
   },
   "definition": {
     "props": [
@@ -83,7 +83,8 @@
             "end",
             "stretch",
             "baseline"
-          ]
+          ],
+          "description": "How each cell's block sits in its row. \"stretch\": equal cells — every block fills its cell's height (a row of repeated cards ends level). Unset: each block keeps its own height."
         },
         "bindable": false
       },

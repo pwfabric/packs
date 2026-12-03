@@ -115,8 +115,19 @@ export const GridBlock: BlockComponent = ({ props, children, block }) => {
     ...block.style,
   }
 
+  // alignItems "stretch" IS A REQUEST FOR EQUAL CELLS. The grid stretches each
+  // cell (the renderer's wrapper), but the card inside kept its own height, so
+  // cards of a repeated row ended at different heights. Asked for, each cell
+  // passes its height on: the wrapper is a column and its block fills it (a
+  // card's price row can then sit at the bottom with marginTop "auto").
+  // :where() keeps it at zero specificity, so a responsive hide still wins.
+  const fillCells = props.alignItems === 'stretch'
+    ? `:where(${sel}>[data-block-wrapper]){display:flex;flex-direction:column}:where(${sel}>[data-block-wrapper]>:not(style)){flex:1 1 auto}`
+    : ''
+
   return (
     <div id={block.id} data-block-id={block.id} style={style} data-block-type="grid">
+      {fillCells ? <style>{fillCells}</style> : null}
       {phoneRule ? (
         <style>
           {(tabletStep ? `@media (min-width: 641px) and (max-width: 1024px){${sel}{grid-template-columns:repeat(${tabletTracks},minmax(0,1fr)) !important}}` : '') +
