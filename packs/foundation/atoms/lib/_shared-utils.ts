@@ -940,6 +940,18 @@ export const SKIP_LINK_CSS =
   '[data-pw-skip-link] { position: absolute; left: -9999px; top: 8px; z-index: 1; padding: 8px 12px; border-radius: var(--pw-border-radius-sm, 6px); background: var(--pw-color-background); color: var(--pw-color-text); border: 1px solid var(--pw-color-border); font-size: var(--pw-font-size-sm); }' +
   '[data-pw-skip-link]:focus { left: 8px; outline: var(--pw-focus-ring-width, 2px) solid var(--pw-focus-ring-color, var(--pw-color-primary, #18181b)); outline-offset: 2px; }'
 
+/**
+ * FOCUS NOT OBSCURED (WCAG 2.4.11). A bar fixed to the bottom of the screen
+ * covers whatever scrolls under it, a focused field included. While one is
+ * shown it marks the document (`data-pw-bottom-bar-height`, with its height in
+ * `--pw-bottom-bar-height`), and the document then keeps that much room at the
+ * bottom whenever the browser scrolls a focused element (or an anchor) into
+ * view. The engine's language strip writes its own inline value, which counts
+ * the bar too.
+ */
+export const BOTTOM_BAR_SCROLL_CSS =
+  ':root[data-pw-bottom-bar-height] { scroll-padding-bottom: calc(var(--pw-bottom-bar-height, 60px) + env(safe-area-inset-bottom, 0px) + 8px); }'
+
 /** A `skipTo` value that is an id the link can name (a letter, then letters, digits, - or _); else none. */
 export function skipTargetOf(v: unknown): string | undefined {
   return typeof v === 'string' && /^[A-Za-z][A-Za-z0-9_-]*$/.test(v) ? v : undefined

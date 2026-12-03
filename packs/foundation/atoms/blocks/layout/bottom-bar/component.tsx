@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { safeRenderValue, safeHref, ICON_PATHS, listOf, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { safeRenderValue, safeHref, ICON_PATHS, listOf, PRESS_CSS, BOTTOM_BAR_SCROLL_CSS } from '../../../lib/_shared-utils.js'
 import {
   AccountAvatar,
   AccountControl,
@@ -169,7 +169,7 @@ export const BottomBarBlock: BlockComponent = ({ props, block, context }) => {
       data-block-type="bottom-bar"
       style={fixed ? { height: `calc(${height}px + env(safe-area-inset-bottom, 0px))`, flexShrink: 0 } : undefined}
     >
-      <style>{PRESS_CSS}</style>
+      <style>{PRESS_CSS + (fixed ? BOTTOM_BAR_SCROLL_CSS : '')}</style>
       <nav style={barStyle} aria-label={safeRenderValue(props.ariaLabel) || messageOf(appWords, 'ui.nav.bottom', '')}>
         {items.map((item, i) => {
           const href = safeHref(item.href)

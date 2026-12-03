@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { safeRenderValue, safeHref, ICON_PATHS, listOf, PRESS_CSS, SKIP_LINK_CSS, skipTargetOf, textOf } from '../../../lib/_shared-utils.js'
+import { safeRenderValue, safeHref, ICON_PATHS, listOf, PRESS_CSS, BOTTOM_BAR_SCROLL_CSS, SKIP_LINK_CSS, skipTargetOf, textOf } from '../../../lib/_shared-utils.js'
 import {
   AccountAvatar,
   AccountControl,
@@ -274,7 +274,7 @@ function AppRailAsBottomBar({
       data-pw-shape="bottom-bar"
       style={{ height: 0, flexShrink: 0, width: '100%', ...block.style, flex: undefined }}
     >
-      <style>{PRESS_CSS}</style>
+      <style>{PRESS_CSS + BOTTOM_BAR_SCROLL_CSS}</style>
       {lead}
       <nav style={barStyle} aria-label={ariaLabel}>
         {shown.map((item, i) => {
