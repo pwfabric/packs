@@ -136,10 +136,11 @@ function RailItem({
     fontSize: 'var(--pw-font-size-xs, 12px)',
     lineHeight: 1.2,
     textAlign: 'center',
-    // Text on the card is ink, never the brand fill: --pw-color-primary as text
-    // can fall to about 2:1 on a mid-lightness brand. The active background is a tint
-    // of the brand, so it differs from the card it sits on.
-    color: state !== null ? 'var(--pw-color-primary-ink, #18181b)' : 'var(--pw-color-text-muted, #71717a)',
+    // The label is text ink, never the brand: --pw-color-primary as text can
+    // fall to about 2:1 on a mid-lightness brand, and the brand ink is no
+    // brighter than the muted labels in a dark theme. The icon takes the brand
+    // ink; the active background is a tint of the brand.
+    color: state !== null ? 'var(--pw-color-text, #18181b)' : 'var(--pw-color-text-muted, #71717a)',
     backgroundColor: active
       ? 'color-mix(in srgb, var(--pw-color-primary, #18181b) 12%, var(--pw-color-card, #ffffff))'
       : state === 'section'
@@ -149,7 +150,11 @@ function RailItem({
   }
   const body = (
     <>
-      {item.icon ? <RailIcon name={item.icon} /> : null}
+      {item.icon ? (
+        <span style={{ display: 'inline-flex', color: state !== null ? 'var(--pw-color-primary-ink, #18181b)' : 'inherit' }}>
+          <RailIcon name={item.icon} />
+        </span>
+      ) : null}
       {showLabels ? (
         // The label WRAPS, never clips: at the old 76px default "Dashboard"
         // was cut to "Dashboa". 88px fits a common one-word label at 12px; a
@@ -182,6 +187,28 @@ function RailItem({
       {showLabels ? null : <span style={VISUALLY_HIDDEN}>{safeRenderValue(item.label)}</span>}
     </span>
   )
+}
+
+/**
+ * THE CURRENT DESTINATION STANDS OUT IN BOTH MODES. Its label is the full text
+ * ink and heavier; its icon is the brand ink on a pill of the brand's tint. A
+ * label in the brand ink was no brighter than the muted labels beside it in a
+ * dark theme (base dark: 7.53:1 against 7.54:1), so the current one looked
+ * dimmer. The pill's padding is the same on every item, so nothing moves.
+ */
+export function barIndicatorStyle(state: 'page' | 'section' | null): React.CSSProperties {
+  return {
+    display: 'inline-flex',
+    padding: '2px 14px',
+    borderRadius: 'var(--pw-border-radius-full, 9999px)',
+    color: state !== null ? 'var(--pw-color-primary-ink, var(--pw-color-primary, #18181b))' : 'inherit',
+    backgroundColor:
+      state === 'page'
+        ? 'color-mix(in srgb, var(--pw-color-primary, #18181b) 18%, transparent)'
+        : state === 'section'
+          ? 'color-mix(in srgb, var(--pw-color-primary, #18181b) 8%, transparent)'
+          : 'transparent',
+  }
 }
 
 const VISUALLY_HIDDEN: React.CSSProperties = {
@@ -259,7 +286,7 @@ function AppRailAsBottomBar({
     // The page in view is bold ink; the section a `match: "prefix"` item
     // marks is ink at a medium weight.
     fontWeight: state === 'page' ? 600 : state === 'section' ? 500 : 400,
-    color: state !== null ? 'var(--pw-color-primary-ink, #18181b)' : 'var(--pw-color-text-muted, #71717a)',
+    color: state !== null ? 'var(--pw-color-text, #18181b)' : 'var(--pw-color-text-muted, #71717a)',
   })
   return (
     // The outer element takes no room. A rail sits FIRST in its shell's body
@@ -282,7 +309,11 @@ function AppRailAsBottomBar({
           const state = routeState(item.href, activeHref, item.match, appRoot)
           const body = (
             <>
-              {item.icon ? <RailIcon name={item.icon} /> : null}
+              {item.icon ? (
+                <span data-pw-bar-indicator="" style={barIndicatorStyle(state)}>
+                  <RailIcon name={item.icon} />
+                </span>
+              ) : null}
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>
                 {safeRenderValue(item.label)}
               </span>

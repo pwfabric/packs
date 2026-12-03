@@ -81,6 +81,28 @@ export const bottom_barDefinition: BlockDefinition = {
  */
 const FALLBACK_ICON_PATHS: readonly string[] = ['<circle cx="12" cy="12" r="10"/>']
 
+/**
+ * THE CURRENT TAB STANDS OUT IN BOTH MODES. Its label is the full text ink and
+ * heavier; its icon is the brand ink on a pill of the brand's tint. A label in
+ * the brand ink was no brighter than the muted labels beside it in a dark
+ * theme (base dark: 7.53:1 against 7.54:1), so the current tab looked dimmer.
+ * The pill's padding is the same on every tab, so nothing moves.
+ */
+export function barIndicatorStyle(state: 'page' | 'section' | null): React.CSSProperties {
+  return {
+    display: 'inline-flex',
+    padding: '2px 14px',
+    borderRadius: 'var(--pw-border-radius-full, 9999px)',
+    color: state !== null ? 'var(--pw-color-primary-ink, var(--pw-color-primary, #18181b))' : 'inherit',
+    backgroundColor:
+      state === 'page'
+        ? 'color-mix(in srgb, var(--pw-color-primary, #18181b) 18%, transparent)'
+        : state === 'section'
+          ? 'color-mix(in srgb, var(--pw-color-primary, #18181b) 8%, transparent)'
+          : 'transparent',
+  }
+}
+
 function BarIcon({ name }: { name: string }): React.ReactElement {
   const paths = ICON_PATHS[name] ?? ICON_PATHS.circle ?? FALLBACK_ICON_PATHS
   return (
@@ -152,10 +174,10 @@ export const BottomBarBlock: BlockComponent = ({ props, block, context }) => {
     padding: '6px 4px',
     textDecoration: 'none',
     fontSize: 'var(--pw-font-size-xs, 12px)',
-    // The page in view is bold ink; the section a `match: "prefix"` tab marks
-    // is ink at a medium weight. Active label is INK (primary pushed to AA), not the fill colour.
+    // The page in view is bold text ink; the section a `match: "prefix"` tab
+    // marks is text ink at a medium weight; the brand ink is on the icon's pill.
     fontWeight: state === 'page' ? 600 : state === 'section' ? 500 : 400,
-    color: state !== null ? 'var(--pw-color-primary-ink, var(--pw-color-primary, #18181b))' : 'var(--pw-color-text-muted, #71717a)',
+    color: state !== null ? 'var(--pw-color-text, #18181b)' : 'var(--pw-color-text-muted, #71717a)',
   })
 
   return (
@@ -176,7 +198,11 @@ export const BottomBarBlock: BlockComponent = ({ props, block, context }) => {
           const state = routeState(item.href, activeHref, item.match, appRoot)
           const body = (
             <>
-              {item.icon ? <BarIcon name={item.icon} /> : null}
+              {item.icon ? (
+                <span data-pw-bar-indicator="" style={barIndicatorStyle(state)}>
+                  <BarIcon name={item.icon} />
+                </span>
+              ) : null}
               <span
                 style={{
                   overflow: 'hidden',
