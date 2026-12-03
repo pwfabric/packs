@@ -55,6 +55,29 @@ export interface ButtonProps {
   readonly fullWidth: boolean
   readonly icon?: string
   readonly iconPosition?: 'left' | 'right'
+  /**
+   * The action this button started is running ("{{state.saving}}"): a spinner
+   * covers the label, the button says aria-busy and ignores clicks, and its
+   * width stays what the label made it.
+   */
+  readonly loading?: boolean
+  /** The button's accessible name while it loads ("Saving…"), written by the app. */
+  readonly loadingLabel?: string
+}
+
+/**
+ * The loading spinner sits over the label, which stays in place (transparent)
+ * so the button keeps its width and its name. Reduced motion slows the turn to
+ * a still ring.
+ */
+export const BUTTON_LOADING_CSS =
+  '@keyframes pw-btn-spin{to{transform:rotate(360deg)}}' +
+  ' [data-pw-btn-spinner]{position:absolute;inset:0;margin:auto;width:1em;height:1em;border-radius:50%;border:2px solid color-mix(in srgb, currentColor 35%, transparent);border-top-color:currentColor;animation:pw-btn-spin .8s linear infinite;box-sizing:border-box}' +
+  ' @media (prefers-reduced-motion: reduce){[data-pw-btn-spinner]{animation-duration:2.4s}}'
+
+/** A truthy flag as a bound prop may carry it: true or "true". */
+function flagOf(v: unknown): boolean {
+  return v === true || v === 'true'
 }
 
 // ============================================================
@@ -155,6 +178,7 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
   const p = props as unknown as ButtonProps
   const variant = p.variant
   const size = p.size
+  const loading = flagOf(p.loading)
   const disabled = p.disabled
   const iconName = p.icon
   const iconPosition = p.iconPosition ?? 'left'
@@ -164,7 +188,7 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
     ...(variantStyles[variant] ?? variantStyles.primary),
     ...(sizeStyles[size] ?? sizeStyles.medium),
     borderRadius: 'var(--pw-button-radius, var(--pw-border-radius))',
-    cursor: disabled ? 'not-allowed' : 'pointer',
+    cursor: disabled ? 'not-allowed' : loading ? 'progress' : 'pointer',
     opacity: disabled ? 0.5 : 1,
     width: p.fullWidth ? '100%' : undefined,
     display: 'inline-flex',
@@ -196,7 +220,8 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
     const h = safeHref(typeof p.href === 'string' ? p.href : undefined)
     return h === '#' ? undefined : h
   })()
-  const resolvedHref = disabled ? undefined : ownHref
+  // A loading button is busy, not a way out: it renders as a <button>.
+  const resolvedHref = disabled || loading ? undefined : ownHref
 
   // Whether the address opens in a new tab compares it with the page's own
   // origin, which only a browser knows: render is pure (a pre-rendered page
@@ -208,7 +233,7 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
   }, [resolvedHref, target])
 
   const handleClick = (): void => {
-    if (disabled) return
+    if (disabled || loading) return
     const href = ownHref
     // Real navigation is a SIDE-EFFECT: only perform it in live mode. In inert
     // (editor/preview) renders we skip it so the surface doesn't actually
@@ -252,6 +277,27 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
 
   const ariaCurrent = p.current === true || (p.current as unknown) === 'true' ? 'page' : undefined
 
+  // While loading the label and icon stay in place, transparent, so the width
+  // does not jump; the spinner is drawn over them. The accessible name is the
+  // app's loadingLabel when it wrote one, else the label itself.
+  const loadingLabel = loading ? safeRenderValue(p.loadingLabel) : ''
+  const content = loading ? (
+    <>
+      <span data-pw-btn-content="" style={{ display: 'inline-flex', alignItems: 'center', gap: 'inherit', opacity: 0 }}>
+        {iconEl && iconPosition !== 'right' && iconEl}
+        {label}
+        {iconEl && iconPosition === 'right' && iconEl}
+      </span>
+      <span data-pw-btn-spinner="" aria-hidden="true" />
+    </>
+  ) : (
+    <>
+      {iconEl && iconPosition !== 'right' && iconEl}
+      {label}
+      {iconEl && iconPosition === 'right' && iconEl}
+    </>
+  )
+
   // A BUTTON WITH AN ADDRESS IS A LINK. It renders <a href> in the button's
   // look, so the browser offers "open in new tab", middle-click and the link
   // context menu, and a screen reader announces a link — a <button> that
@@ -290,7 +336,7 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
 
   return (
     <>
-    <style>{HIT_AREA_CSS + BUTTON_TOUCH_CSS + BUTTON_STATE_CSS}</style>
+    <style>{HIT_AREA_CSS + BUTTON_TOUCH_CSS + BUTTON_STATE_CSS + (loading ? BUTTON_LOADING_CSS : '')}</style>
     <button
       data-pw-hit=""
       data-pw-btn-touch=""
@@ -300,15 +346,18 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
       type="button"
       id={block.id}
       data-block-id={block.id}
-      style={style}
+      style={loading ? { ...style, position: 'relative' } : style}
       disabled={disabled}
       onClick={handleClick}
       data-block-type="button"
       aria-current={ariaCurrent}
+      // Busy, not disabled: a disabled button drops the keyboard focus the
+      // visitor just used to press it.
+      aria-busy={loading || undefined}
+      aria-disabled={loading && !disabled ? true : undefined}
+      aria-label={loadingLabel || undefined}
     >
-      {iconEl && iconPosition !== 'right' && iconEl}
-      {label}
-      {iconEl && iconPosition === 'right' && iconEl}
+      {content}
     </button>
     </>
   )
