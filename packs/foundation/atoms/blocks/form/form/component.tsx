@@ -294,6 +294,19 @@ export function fieldMessage(field: Field, messages: Messages): string {
 function showFieldError(field: Field, form: HTMLFormElement, messages: Messages): void {
   const host = fieldHost(field, form)
   const id = `${field.id || field.name || 'field'}-error`
+  field.setAttribute('aria-invalid', 'true')
+  // THE FIELD NEVER POINTS AT AN EMPTY MESSAGE. The words are the app's
+  // (fieldMessage; a field that is required declares its ui.form.* word, so
+  // validation names a missing one). An app that still left one unset gets
+  // the browser's sentence, in the visitor's browser language, rather than an
+  // empty line that aria-describedby read as nothing. With no words at all
+  // there is no message and no link: the field is only marked invalid.
+  const text = fieldMessage(field, messages).trim() || field.validationMessage.trim()
+  if (!text) {
+    host.querySelector(`[${FIELD_ERROR}]`)?.remove()
+    field.removeAttribute('aria-describedby')
+    return
+  }
   let note = host.querySelector(`[${FIELD_ERROR}]`) as HTMLElement | null
   if (!note) {
     note = document.createElement('p')
@@ -303,8 +316,7 @@ function showFieldError(field: Field, form: HTMLFormElement, messages: Messages)
     host.appendChild(note)
   }
   note.id = id
-  note.textContent = fieldMessage(field, messages)
-  field.setAttribute('aria-invalid', 'true')
+  note.textContent = text
   field.setAttribute('aria-describedby', id)
 }
 

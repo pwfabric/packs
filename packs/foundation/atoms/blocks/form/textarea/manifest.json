@@ -1,7 +1,7 @@
 {
   "id": "form.textarea",
   "kind": "block",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "category": "form",
   "name": "textarea",
   "state": "stable",
@@ -143,6 +143,12 @@
     "icon": "⬚",
     "traits": [
       "form-field"
+    ],
+    "messages": [
+      {
+        "id": "ui.form.required",
+        "when": "required"
+      }
     ]
   },
   "tags": [

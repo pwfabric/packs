@@ -1,7 +1,7 @@
 {
   "id": "form.input",
   "kind": "block",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "category": "form",
   "name": "input",
   "state": "stable",
@@ -259,6 +259,12 @@
     "traits": [
       "form-field",
       "modal-content"
+    ],
+    "messages": [
+      {
+        "id": "ui.form.required",
+        "when": "required"
+      }
     ]
   },
   "tags": [
