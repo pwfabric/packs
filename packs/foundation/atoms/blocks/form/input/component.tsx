@@ -376,7 +376,7 @@ export const InputBlock: BlockComponent = ({ props, block }) => {
       {label && (
         <label htmlFor={fieldId} style={hideLabel ? VISUALLY_HIDDEN : labelStyle}>
           {label}
-          {required && <span style={{ color: 'var(--pw-color-error)' }}> *</span>}
+          {required && <span style={{ color: 'var(--pw-color-error-ink, var(--pw-color-error))' }}> *</span>}
         </label>
       )}
       {isTextarea ? (

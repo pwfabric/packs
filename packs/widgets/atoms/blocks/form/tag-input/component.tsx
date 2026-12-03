@@ -192,7 +192,7 @@ export const TagInputBlock: BlockComponent = ({ props, block }) => {
       {label && (
         <label style={labelStyle} htmlFor={inputId}>
           {label}
-          {required && <span style={{ color: 'var(--pw-color-error)', marginLeft: '2px' }}>*</span>}
+          {required && <span style={{ color: 'var(--pw-color-error-ink, var(--pw-color-error))', marginLeft: '2px' }}>*</span>}
         </label>
       )}
       {name ? <input type="hidden" name={name} value={tags.join(',')} /> : null}

@@ -299,7 +299,7 @@ function showFieldError(field: Field, form: HTMLFormElement, messages: Messages)
     note = document.createElement('p')
     note.setAttribute(FIELD_ERROR, '')
     note.style.cssText =
-      'margin:6px 0 0;color:var(--pw-color-error, #b91c1c);font-size:var(--pw-font-size-sm, 14px);line-height:1.4'
+      'margin:6px 0 0;color:var(--pw-color-error-ink, var(--pw-color-error, #b91c1c));font-size:var(--pw-font-size-sm, 14px);line-height:1.4'
     host.appendChild(note)
   }
   note.id = id
@@ -561,7 +561,7 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
             padding: '10px 12px',
             border: '1px solid var(--pw-color-error)',
             borderRadius: 'var(--pw-border-radius)',
-            color: 'var(--pw-color-error)',
+            color: 'var(--pw-color-error-ink, var(--pw-color-error))',
             fontSize: 'var(--pw-font-size-sm)',
           }}
         >

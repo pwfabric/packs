@@ -903,7 +903,7 @@ export const TableBlock: BlockComponent = ({ props, block, context }) => {
                     padding: '6px 10px',
                     borderRadius: 'var(--pw-border-radius-sm, 6px)',
                     border: '1px solid var(--pw-color-error, #dc2626)',
-                    color: 'var(--pw-color-error, #dc2626)',
+                    color: 'var(--pw-color-error-ink, var(--pw-color-error, #dc2626))',
                     background: 'color-mix(in srgb, var(--pw-color-error, #dc2626) 8%, transparent)',
                   }}
                 >

@@ -104,7 +104,7 @@ export const TextareaBlock: BlockComponent = ({ props, block }) => {
       {!!props.label && (
         <label htmlFor={fieldId} style={labelStyle}>
           {safeRenderValue(props.label)}
-          {!!props.required && <span style={{ color: 'var(--pw-color-error)' }}> *</span>}
+          {!!props.required && <span style={{ color: 'var(--pw-color-error-ink, var(--pw-color-error))' }}> *</span>}
         </label>
       )}
       <textarea

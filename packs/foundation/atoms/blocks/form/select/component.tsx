@@ -226,7 +226,7 @@ export const SelectBlock: BlockComponent = ({ props, block }) => {
       {label && (
         <label htmlFor={block.id + '-select'} style={hideLabel ? VISUALLY_HIDDEN : labelStyle}>
           {label}
-          {required && <span style={{ color: 'var(--pw-color-error)', marginLeft: '2px' }}>*</span>}
+          {required && <span style={{ color: 'var(--pw-color-error-ink, var(--pw-color-error))', marginLeft: '2px' }}>*</span>}
         </label>
       )}
       <style>{SELECT_TOUCH_CSS}</style>
