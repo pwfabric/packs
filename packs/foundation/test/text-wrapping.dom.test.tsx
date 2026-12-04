@@ -12,6 +12,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import * as React from 'react'
 import { render, cleanup } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import { BehaviorSurfaceProvider } from '@pwfabric/runtime'
 import { BadgeBlock } from '../atoms/blocks/control/badge/component.js'
 import { HeadingBlock } from '../atoms/blocks/text/heading/component.js'
@@ -91,9 +92,9 @@ describe('-4 — a long single word breaks instead of overflowing', () => {
       cleanup()
     }
   })
-  it('the heading font size is unchanged (h1 still on the theme h1 / 4xl token)', () => {
-    const root = mount(el(HeadingBlock, 'h', 'heading', { text: 'Neighbourhoods', level: 1 }))
-    expect(byId(root, 'h').style.fontSize).toBe('var(--pw-font-size-h1, var(--pw-font-size-4xl, 36px))')
+  it('the heading font size is still the theme h1 / 4xl token (capped on a phone since round 3)', () => {
+    const out = renderToString(el(HeadingBlock, 'h', 'heading', { text: 'Neighbourhoods', level: 1 }))
+    expect(out).toContain('font-size:min(var(--pw-font-size-h1, var(--pw-font-size-4xl, 36px)), ')
   })
   it('the accent-bar heading (a flex child) carries the same rule', () => {
     const root = mount(el(HeadingBlock, 'h', 'heading', { text: 'Neighbourhoods', level: 1, accentBar: true }))

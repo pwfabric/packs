@@ -24,7 +24,7 @@
       "Pure visual emphasis without semantic outline — use text.text with style overrides",
       "Caption beneath an image — use text.text"
     ],
-    "implementation": "Further use cases:\n- Form section header"
+    "implementation": "Further use cases:\n- Form section header\nLONG WORDS: a heading hyphenates long words in the document language (the app locale; `lang` for a heading in another language) before it breaks inside a word, and h1–h3 are fluid on a phone (h1 ≤ 1.25rem + 6vw): a theme display size stays on a desktop. A theme caps them its own way with --pw-font-size-h1-fluid / -h2-fluid / -h3-fluid.\nsrOnly: a visually hidden heading (still in the outline) — the page h1 of a design that shows no title."
   },
   "definition": {
     "props": [
@@ -183,6 +183,15 @@
           "type": "string"
         },
         "bindable": false
+      },
+      {
+        "name": "srOnly",
+        "type": "boolean",
+        "jsonSchema": {
+          "type": "boolean",
+          "description": "Read by a screen reader, not drawn (visually hidden), like text srOnly — a page h1 when the design shows no title (a wordless cover, a slide deck), so the heading outline still starts with one. Never for a heading a sighted reader needs."
+        },
+        "bindable": true
       }
     ],
     "defaultProps": {

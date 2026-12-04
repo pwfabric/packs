@@ -14,6 +14,12 @@ import { BehaviorSurfaceProvider } from '@pwfabric/runtime'
 import { TableBlock, TABLE_TOUCH_CSS } from '../atoms/blocks/data/table/component.js'
 import { FormBlock } from '../atoms/blocks/form/form/component.js'
 import { ButtonBlock } from '../atoms/blocks/control/button/component.js'
+import { HeadingBlock } from '../atoms/blocks/text/heading/component.js'
+import { ProseBlock } from '../atoms/blocks/text/prose/component.js'
+import { AppRailBlock } from '../atoms/blocks/layout/app-rail/component.js'
+import { BottomBarBlock } from '../atoms/blocks/layout/bottom-bar/component.js'
+import { barLabelStyle } from '../atoms/lib/_shared-utils.js'
+import { RepeaterBlock } from '../atoms/blocks/data/repeater/component.js'
 import { applied } from '../../../tools/test-support/applied-props.js'
 
 afterEach(cleanup)
@@ -160,5 +166,103 @@ describe('3 icon-only button: always an accessible name (e4d)', () => {
     const m = MANIFEST('control/button')
     expect(m.definition.props.some((p: { name: string }) => p.name === 'ariaLabel')).toBe(true)
     expect(m.knowledge.antiPatterns.join(' ')).toMatch(/icon-only button .* without ariaLabel/)
+  })
+})
+
+describe('5 headings: long Turkish words hyphenate before they break (F35, 4 sightings)', () => {
+  it('a heading hyphenates long words in the document language; overflow-wrap stays the last resort', () => {
+    const c = dom(HeadingBlock, 'heading', { text: 'Bulaşık makinesi değişikliği', level: 'h2' })
+    const h = c.querySelector<HTMLElement>('h2')!
+    expect(h.style.hyphens).toBe('auto')
+    expect(h.style.overflowWrap).toBe('anywhere')
+    expect(html(HeadingBlock, 'heading', { text: 'Koşucuları', level: 'h1' })).toContain('hyphenate-limit-chars:8 4 3')
+    // The heading's own language, when it differs from the page's, picks the dictionary.
+    expect(dom(HeadingBlock, 'heading', { text: 'Rennwagen', level: 'h2', lang: 'de' }).querySelector('h2')!.getAttribute('lang')).toBe('de')
+  })
+  it('h1–h3 are fluid on a phone and keep the theme size on a desktop (min of the two)', () => {
+    const out = html(HeadingBlock, 'heading', { text: 'Koşucuları', level: 'h1' })
+    expect(out).toContain('font-size:min(var(--pw-font-size-h1, var(--pw-font-size-4xl, 36px)), var(--pw-font-size-h1-fluid, calc(1.25rem + 6vw)))')
+    expect(html(HeadingBlock, 'heading', { text: 'x', level: 'h2' })).toContain('var(--pw-font-size-h2-fluid, calc(1.125rem + 4.5vw))')
+    expect(html(HeadingBlock, 'heading', { text: 'x', level: 'h4' })).toContain('font-size:var(--pw-font-size-h4, var(--pw-font-size-xl, 20px))')
+  })
+  it('prose headings hyphenate too', () => {
+    expect(html(ProseBlock, 'prose', { content: '## Değişikliğimizdir' })).toMatch(/:is\(h1, h2, h3, h4\) \{ hyphens: auto;/)
+  })
+})
+
+describe('9 heading srOnly (e4d: a visually hidden h1 needed text, not a heading)', () => {
+  it('is in the outline, not drawn', () => {
+    const h = dom(HeadingBlock, 'heading', { text: 'Koku', level: 'h1', srOnly: true, accentBar: true }).querySelector<HTMLElement>('h1')!
+    expect(h.textContent).toBe('Koku')
+    expect(h.style.position).toBe('absolute')
+    expect(html(HeadingBlock, 'heading', { text: 'Koku', level: 'h1', srOnly: true })).toContain('clip:rect(0 0 0 0)')
+    expect(h.style.width).toBe('1px')
+    expect(MANIFEST('text/heading').definition.props.some((p: { name: string }) => p.name === 'srOnly')).toBe(true)
+  })
+})
+
+describe('10 phone bar labels fit their slot, never a silent ellipsis (e1i "Öğretmenler")', () => {
+  const items = [
+    { label: 'Ana sayfa', href: '/', icon: 'home' },
+    { label: 'Öğretmenler', href: '/ogretmen', icon: 'users' },
+    { label: 'Öğrenciler', href: '/ogrenci', icon: 'users' },
+    { label: 'Duyurular', href: '/duyuru', icon: 'bell' },
+  ]
+  it('the size steps down with the longest word, floored at 10px; then two hyphenated lines', () => {
+    const s = barLabelStyle('Öğretmenler')
+    expect(s.fontSize).toBe('max(10px, min(var(--pw-font-size-xs, 12px), calc(100cqi / 6.60)))')
+    expect(s.whiteSpace).toBe('normal')
+    expect(s.hyphens).toBe('auto')
+    expect(s.WebkitLineClamp).toBe(2)
+    expect(s.textOverflow).toBeUndefined()
+  })
+  it('bottom-bar: labels are fitted, slots are size containers', () => {
+    const c = dom(BottomBarBlock, 'bottom-bar', { items })
+    const labels = [...c.querySelectorAll<HTMLElement>('[data-pw-bar-label]')]
+    expect(labels.map((l) => l.textContent)).toEqual(items.map((i) => i.label))
+    for (const l of labels) {
+      expect(l.style.whiteSpace).toBe('normal')
+      expect(l.style.textOverflow).toBe('')
+    }
+    const slot = labels[1]!.closest('a')!
+    expect(slot.getAttribute('style')).toContain('container-type: inline-size')
+  })
+  it('app-rail on a phone (bottom form): the same', () => {
+    const c = dom(AppRailBlock, 'app-rail', { items }, { viewport: 'xs' })
+    const label = [...c.querySelectorAll<HTMLElement>('[data-pw-bar-label]')].find((l) => l.textContent === 'Öğretmenler')!
+    expect(label.style.whiteSpace).toBe('normal')
+    expect(label.style.textOverflow).toBe('')
+    expect(label.closest('a')!.getAttribute('style')).toContain('container-type: inline-size')
+  })
+})
+
+describe('6 repeater', () => {
+  it('errorWhen shows the message and announces it (role=alert; e1b A16)', () => {
+    const c = dom(RepeaterBlock, 'repeater', { items: [], errorWhen: 'Görevler yüklenemedi.' })
+    const alert = c.querySelector<HTMLElement>('[role="alert"]')!
+    expect(alert.textContent).toBe('Görevler yüklenemedi.')
+    expect(alert.hasAttribute('title')).toBe(false)
+  })
+  const items = [{ heading: 'Çok uzun bir görev başlığı ki satıra sığmaz ve kesilmemeli', sub: 'Ayrıntılı açıklama satırı' }]
+  it('row text wraps by default; truncate keeps one line with an ellipsis (e4a, e1b)', () => {
+    const c = dom(RepeaterBlock, 'repeater', { items, layout: 'row', subtitleField: 'sub' })
+    const title = [...c.querySelectorAll<HTMLElement>('*')].find((e) => e.childElementCount === 0 && e.textContent === items[0]!.heading)!
+    expect(title.style.whiteSpace).toBe('normal')
+    expect(title.style.textOverflow).toBe('')
+    const t = dom(RepeaterBlock, 'repeater', { items, layout: 'row', subtitleField: 'sub', truncate: true })
+    const cut = [...t.querySelectorAll<HTMLElement>('*')].filter((e) => e.childElementCount === 0 && e.textContent === items[0]!.heading).pop()!
+    expect(cut.style.textOverflow).toBe('ellipsis')
+  })
+  it('no icon is drawn when none is set (the default star is gone)', () => {
+    const c = dom(RepeaterBlock, 'repeater', { items, layout: 'row' })
+    expect(c.querySelector('svg')).toBeNull()
+    expect(dom(RepeaterBlock, 'repeater', { items, layout: 'row', iconDefault: 'star' }).querySelector('svg')).not.toBeNull()
+  })
+  it('columns is the most cells a line holds, in both card modes (e5h: 2 drew 3)', () => {
+    const out = html(RepeaterBlock, 'repeater', { items, columns: 2, gap: 16 })
+    expect(out).toContain('grid-template-columns:repeat(auto-fill, minmax(min(max(280px, calc((100% - 1 * 16px) / 2)), 100%), 1fr))')
+    const tpl = html(RepeaterBlock, 'repeater', { columns: 3, gap: 24 }, {}, <div>a</div>)
+    expect(tpl).toContain('calc((100% - 2 * 24px) / 3)')
+    expect(html(RepeaterBlock, 'repeater', { items })).toContain('grid-template-columns:repeat(auto-fill, minmax(min(100%, 100%), 1fr))')
   })
 })
