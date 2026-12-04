@@ -1,6 +1,5 @@
 /**
- * The third UI/UX round, from the lab's experiment E (33 apps on engine r3,
- * foundation 3.5.0) and the after-arm builds. Each block of tests names the
+ * Findings measured on apps built with foundation 3.5.0. Each block of tests names the
  * finding it closes; "SIDE EFFECT" means builders removed a feature to pass
  * the check because the block itself fell short.
  */
@@ -173,7 +172,7 @@ describe('3 icon-only button: always an accessible name (e4d)', () => {
   })
 })
 
-describe('5 headings: long words fit the phone instead of hyphenating (F35; lab 2026-12-04 phone 1–9)', () => {
+describe('5 headings: long words fit the phone instead of hyphenating', () => {
   it('a heading does not hyphenate; overflow-wrap stays the last resort', () => {
     const c = dom(HeadingBlock, 'heading', { text: 'Bulaşık makinesi değişikliği', level: 'h2' }, { locale: 'tr-TR' })
     const h = c.querySelector<HTMLElement>('h2')!

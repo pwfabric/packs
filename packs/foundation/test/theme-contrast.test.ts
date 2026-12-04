@@ -116,12 +116,12 @@ describe('contrast in every preset × light / derived dark', () => {
 })
 
 /**
- * Round 3 (lab E-runs e5h, e5e, e1f): the soft badge variants read 4.11–4.47:1
+ * The soft badge variants read 4.11–4.47:1
  * on paper and ember light, and the navbar tagline 4.41:1 on zinc light. Every
  * soft label (badge, chip) and the tagline reach 4.5:1 on every stock theme,
  * light and dark, on the card and on the page ground.
  */
-describe('round 3: stock themes read soft labels and the tagline at 4.5:1', () => {
+describe('stock themes read soft labels and the tagline at 4.5:1', () => {
   const soft = ['secondary', 'accent', 'success', 'warning', 'error', 'info'] as const
   const cells = sets.flatMap(({ preset, mode, vars }) =>
     ['var(--pw-color-card)', 'var(--pw-color-background)'].map((g) => ({ cell: `${preset}/${mode} on ${g.slice(17, -1)}`, vars, ground: evalColor(resolveVars(g, vars)) })),

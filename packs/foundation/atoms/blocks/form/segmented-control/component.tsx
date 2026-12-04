@@ -347,8 +347,8 @@ export const SegmentedControlBlock: BlockComponent = ({ props, block, context })
                 fontFamily: 'inherit',
                 fontWeight: 500,
                 borderRadius: 'var(--pw-border-radius-sm, 6px)',
-                // A LONG LABEL WRAPS INSIDE ITS PILL, never clipped (lab e5e,
-                // e1h: builders swapped the control for a select): the pill is
+                // A LONG LABEL WRAPS INSIDE ITS PILL, never clipped (a clipped label
+                // made authors swap the control for a select): the pill is
                 // never wider than the row, a long word hyphenates in the
                 // document language and breaks only when it has no hyphenation
                 // point. A short label keeps its line (break-word, unlike

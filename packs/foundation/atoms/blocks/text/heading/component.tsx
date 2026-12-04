@@ -150,7 +150,7 @@ export const HeadingBlock: BlockComponent = ({ props, block, context }) => {
     // h1–h3 are FLUID ON A PHONE: never larger than a share of the viewport
     // (h1 1.25rem + 6vw = 43px at 390px; h2 35px; h3 30px), so a theme's 56–60px
     // display size stays on a desktop and a 390px screen gets a size its words
-    // fit in (lab F29, F35: 4-line h1, mid-word breaks). A theme sets
+    // fit in (a 4-line h1, mid-word breaks). A theme sets
     // --pw-font-size-h1-fluid (h2, h3) to its own cap, or to its size to opt out.
     h1: {
       fontSize: 'min(var(--pw-font-size-h1, var(--pw-font-size-4xl, 36px)), var(--pw-font-size-h1-fluid, calc(1.25rem + 6vw)))',
@@ -207,8 +207,7 @@ export const HeadingBlock: BlockComponent = ({ props, block, context }) => {
     overflowWrap: 'anywhere',
     // A HEADING DOES NOT HYPHENATE. Hyphenation fills lines, so it also broke
     // words that would have fit on the next line ("haf-talık", "etkinlik-ler",
-    // "seçe-ceğinizden" at 390px), and blind judges marked every such phone
-    // page down (lab 2026-12-04, design-it-yourself lost phone 1–9). Instead the
+    // "seçe-ceğinizden" at 390px), which reads as broken on a phone. Instead the
     // size steps down until the longest word fits the phone's width (below);
     // overflow-wrap stays the last resort.
     hyphens: 'manual',

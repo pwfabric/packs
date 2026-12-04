@@ -3,7 +3,7 @@
   "role": "band",
   "body": "flow",
   "description": "Bento band: six tiles of unequal size on a four-track grid — a 2×2 lead tile, a wide tile, small tiles and a three-wide tile — set by the grid's spans, no style hacks.",
-  "provenPattern": "Lab experiment E (e2d software homepage, b2): a 2×2 / 2×1 / 1×1 feature bento was hand-built twice with style.gridColumn / gridRow / gridAutoRows because the grid had no span props; this is that arrangement on grid.spans.",
+  "provenPattern": "A feature grid with tiles of different sizes (2×2, 2×1, 1×1) is common on product pages and was otherwise hand-built with style.gridColumn / gridRow on each child; grid spans now express it.",
   "knowledge": {
     "purpose": "A feature or highlight band where one item leads and the others support it, in tiles of different sizes",
     "useCases": [

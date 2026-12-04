@@ -64,7 +64,7 @@ function spanOn(v: SpanValue | undefined, range: Range): number | undefined {
 /**
  * GRID CHILDREN SPAN TRACKS BY PROP. A bento (a 2×2 lead tile beside 1×1
  * ones) or a 7/5 split needed style.gridColumn / gridRow by hand on each
- * child (lab e2d, b2). `spans` writes one rule per child and range, scoped to
+ * child. `spans` writes one rule per child and range, scoped to
  * this grid, matching the child's place among the cells (`:nth-child(n of
  * [data-block-wrapper])`, so the grid's own style elements do not count).
  */

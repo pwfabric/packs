@@ -301,7 +301,7 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
   // does not jump; the spinner is drawn over them. The accessible name is the
   // app's loadingLabel when it wrote one, else the label itself.
   const loadingLabel = loading ? safeRenderValue(p.loadingLabel) : ''
-  // AN ICON-ONLY BUTTON ALWAYS HAS A NAME (lab e4d: an icon-only button was
+  // AN ICON-ONLY BUTTON ALWAYS HAS A NAME (an icon-only button was
   // announced as "button"). The app's ariaLabel; else, with no label at all,
   // the icon's own name ("shopping-cart" → "shopping cart") as a last resort —
   // a word in the pack's language, so the knowledge tells builders to write

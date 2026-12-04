@@ -3,7 +3,7 @@
   "role": "band",
   "body": "flow",
   "description": "Wide site footer: a brand column (name and one line) plus four link columns — five columns on a desktop. Drop link columns for four or three and set the grid's columns to match. The copyright line is NOT here — the shell's copyright slot carries it.",
-  "provenPattern": "Lab experiment E (e2d): a 4-column mega footer was hand-built with style.gridColumn because footer has three fixed columns and the grid had no spans; the brand column spans the phone's two tracks via grid.spans.",
+  "provenPattern": "A footer with four or more link columns is common on product and company sites; footer draws three fixed columns, so it was otherwise hand-built with style.gridColumn.",
   "knowledge": {
     "purpose": "End-of-page navigation band for a site with many sections: brand plus up to four link columns",
     "useCases": [

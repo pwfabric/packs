@@ -376,7 +376,7 @@ function RepeaterRow({
   }
   const bodyStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 0, minWidth: 0, flex: 1 }
   // A ROW'S WORDS WRAP unless the app asks to cut them (`truncate`): a
-  // one-line ellipsis hid the end of every long title (lab e4a, e1b, e5c).
+  // one-line ellipsis hid the end of every long title.
   const lineStyle: React.CSSProperties = truncate
     ? { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
     : { whiteSpace: 'normal', overflowWrap: 'anywhere', hyphens: 'auto' }
@@ -562,7 +562,7 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
           // auto-fill, not auto-fit: the empty cells keep their place, so one
           // item (or the last of an uneven count) keeps its cell's width.
           // `columns` is the most cells a line holds: a cell is never narrower
-          // than its share of `columns` (2 drew 3 on a wide screen, lab e5h),
+          // than its share of `columns` (2 drew 3 on a wide screen),
           // and a narrow screen still drops to fewer at minCellWidth.
           gridTemplateColumns:
             columns <= 1
@@ -632,7 +632,7 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
     return (
       <div id={block.id} data-block-id={block.id} style={wrapperStyle} data-block-type="repeater">
         {/* The message is shown and announced (role=alert), as the table's
-            error row: a tooltip reached nobody (lab e1b, A16). */}
+            error row: a tooltip reached nobody. */}
         <div
           data-source-error
           role="alert"

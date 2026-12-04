@@ -22,7 +22,7 @@ const TABLE_STACK_CSS = [
 /**
  * THE TABLE'S OWN CONTROLS ARE TARGETS ON A PHONE. The sort buttons (24px),
  * the filter box (33px) and link cells (17–20px) were measured under 44px at
- * 390px, and eight lab builders deleted sorting or the search to pass the
+ * 390px, and apps dropped sorting or the search to pass a target-size
  * check. Their own box (not only an invisible hit area) is at least 24px
  * everywhere and 44px on a phone or a touch screen; the row grows by the
  * difference. `!important`: each writes its smaller height inline.

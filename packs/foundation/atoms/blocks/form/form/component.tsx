@@ -394,7 +394,7 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
   const resetLabel = typeof props.resetLabel === 'string' ? props.resetLabel.trim() : ''
   // A LABEL LONGER THAN THE ROOM WRAPS, as the button block's does: the form's
   // own buttons kept one line and a long Turkish label ran out of the frame at
-  // 390px (lab: 5 apps). The button grows taller; a long word breaks anywhere
+  // 390px. The button grows taller; a long word breaks anywhere
   // rather than overflow.
   const wrapLabel: React.CSSProperties = {
     maxWidth: '100%',

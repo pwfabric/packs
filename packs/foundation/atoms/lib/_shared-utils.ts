@@ -1102,7 +1102,7 @@ export function searchFold(s: string): string {
  * A PHONE BAR'S LABEL FITS ITS SLOT; IT IS NEVER CUT SILENTLY.
  *
  * A bar of five slots gives a label about 70px at 390px, and a one-line
- * ellipsis cut "Öğretmenler" (lab e1i: the builder renamed it "Öğretmen").
+ * ellipsis cut "Öğretmenler" (an author shortened it to "Öğretmen" to fit).
  * The label now steps its size down with its longest word (the slot is a
  * size container: the size is the slot's width over the word's length, never
  * above the theme's xs step, never below 10px), and a word still too long

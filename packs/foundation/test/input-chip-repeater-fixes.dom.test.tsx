@@ -198,7 +198,7 @@ describe('data.repeater — an empty icon draws nothing', () => {
       expect(container.querySelectorAll('svg')).toHaveLength(1)
     })
 
-    // Round 3 (lab e4a): unset draws no icon — a star nobody chose was drawn on every item.
+    // Unset draws no icon — a star nobody chose was drawn on every item.
     it(`${layout}: unset, no icon is drawn; a named iconDefault is drawn on every item`, () => {
       const { container } = render(el(RepeaterBlock, 'r', 'repeater', { layout, headingField: 'name', items }))
       expect(container.querySelectorAll('svg')).toHaveLength(0)

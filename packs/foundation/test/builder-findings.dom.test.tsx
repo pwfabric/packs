@@ -1,5 +1,5 @@
 /**
- * Builder findings from the UI/UX round (lab notes F1, F2, F7, F8, F9):
+ * Findings from measured app builds:
  *   F1 the navbar's call to action stays in the bar on a phone, beside the menu
  *      button (it was only inside the closed menu);
  *   F2 a grid that asks for stretched cells passes the height on to its blocks;

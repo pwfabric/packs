@@ -1,6 +1,5 @@
 /**
- * The second UI/UX round, from the before-arm measurements (9 apps on
- * foundation 3.4.0, reproduced on 3.5.0):
+ * Findings measured on apps built with foundation 3.4.0, reproduced on 3.5.0:
  * - A19: navbar links, the brand, app-rail and bottom-bar items, language and
  *   breadcrumb links, always-underlined links and linked cards had no hover;
  * - A4: desktop navbar links (20–22px), table sort headers (20px) and

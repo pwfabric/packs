@@ -172,7 +172,7 @@ export const CardBlock: BlockComponent = ({ props, children, block, context }) =
     // linked card) follows the theme's pace and springs on its bounce easing.
     transition: `${transitionOf(['box-shadow', 'border-color', 'background-color'], MOTION.normal)}, transform ${MOTION.spring}`,
     ...(href ? { position: 'relative' as const } : {}),
-    // SELECTED IS SEEN (lab b10: a chosen plan card could not be shown). The
+    // SELECTED IS SEEN (a chosen plan card could not be shown before). The
     // edge is an inset ring over the card's own shadow, so the card keeps its
     // size; the ink is the brand pushed to 4.5:1 against the card, the fill a
     // light brand tint. A shape and a fill: never colour alone.

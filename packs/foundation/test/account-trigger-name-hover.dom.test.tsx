@@ -1,7 +1,7 @@
 /**
  * The shells' account trigger: named by the app's `ui.account.menu` word plus
  * the signed-in name (on a phone the avatar is all it shows — axe button-name
- * critical in 3 lab apps), never an English fallback; trigger and menu rows
+ * critical), never an English fallback; trigger and menu rows
  * answer hover (only where a pointer hovers), show the focus ring and are 44px
  * on touch; each shell declares the word under the runner-injected `account`.
  */
