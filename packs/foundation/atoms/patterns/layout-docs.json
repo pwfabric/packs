@@ -78,7 +78,7 @@
         "props": {
           "direction": "row",
           "gap": 32,
-          "align": "start"
+          "align": "stretch"
         },
         "style": {
           "width": "100%",
