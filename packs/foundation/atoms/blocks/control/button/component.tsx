@@ -305,7 +305,7 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
   // a word in the pack's language, so the knowledge tells builders to write
   // ariaLabel for every icon-only button.
   const ariaLabel = safeRenderValue(p.ariaLabel)
-  const accessibleName = loadingLabel || ariaLabel || (!label && iconName ? iconName.replace(/[-_]+/g, ' ') : '')
+  const accessibleName = loadingLabel || ariaLabel || (!label && typeof iconName === 'string' && iconName ? iconName.replace(/[-_]+/g, ' ') : '')
   const content = loading ? (
     <>
       <span data-pw-btn-content="" style={{ display: 'inline-flex', alignItems: 'center', gap: 'inherit', opacity: 0 }}>
