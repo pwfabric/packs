@@ -392,6 +392,17 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
   }
   const submitLabel = typeof props.submitLabel === 'string' ? props.submitLabel.trim() : ''
   const resetLabel = typeof props.resetLabel === 'string' ? props.resetLabel.trim() : ''
+  // A LABEL LONGER THAN THE ROOM WRAPS, as the button block's does: the form's
+  // own buttons kept one line and a long Turkish label ran out of the frame at
+  // 390px (lab: 5 apps). The button grows taller; a long word breaks anywhere
+  // rather than overflow.
+  const wrapLabel: React.CSSProperties = {
+    maxWidth: '100%',
+    minWidth: 0,
+    whiteSpace: 'normal',
+    overflowWrap: 'anywhere',
+    textAlign: 'center',
+  }
   const submitStyle: React.CSSProperties = {
     // A real 44px box everywhere (R3): 10px padding plus one line measured
     // 41–43px, under the touch minimum on a phone.
@@ -410,6 +421,8 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
     fontWeight: 'var(--pw-font-weight-heading, 600)',
     fontFamily: 'inherit',
     fontSize: 'inherit',
+    justifyContent: 'center',
+    ...wrapLabel,
   }
   const resetStyle: React.CSSProperties = {
     minHeight: '44px',
@@ -425,6 +438,7 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
     fontWeight: 'var(--pw-font-weight-heading, 600)',
     fontFamily: 'inherit',
     fontSize: 'inherit',
+    ...wrapLabel,
   }
 
   // THE SECONDARY CONTROL ("Back" on a step, "Cancel"): beside submit, in the
@@ -456,6 +470,8 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
     fontFamily: 'inherit',
     fontSize: 'inherit',
     textDecoration: 'none',
+    justifyContent: 'center',
+    ...wrapLabel,
   }
   const pressSecondary = (): void => {
     emit({
@@ -588,7 +604,7 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
           )}
         </div>
       ) : null}
-      {submitHidden ? (secondaryEl ? <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>{secondaryEl}</div> : null) : (
+      {submitHidden ? (secondaryEl ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '8px' }}>{secondaryEl}</div> : null) : (
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '8px' }}>
         {secondaryEl}
         {submitLabel === '' ? (
