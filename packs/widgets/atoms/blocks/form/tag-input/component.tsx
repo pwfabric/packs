@@ -169,7 +169,7 @@ export const TagInputBlock: BlockComponent = ({ props, block }) => {
     gap: '4px',
     padding: '2px 8px',
     backgroundColor: 'color-mix(in srgb, var(--pw-color-primary) 14%, var(--pw-color-card))',
-    color: 'color-mix(in srgb, var(--pw-color-primary) 45%, var(--pw-color-text-on-card, var(--pw-color-text)))',
+    color: 'color-mix(in srgb, var(--pw-color-primary) 35%, var(--pw-color-text-on-card, var(--pw-color-text)))',
     borderRadius: 'var(--pw-border-radius-sm)',
     fontSize: 'var(--pw-font-size-sm)',
     fontWeight: 500,

@@ -1138,11 +1138,14 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
   }
 
   /** The tagline: smaller, lighter and fainter than the name it follows. */
+  // Fainter by the bar's own muted ink, not by opacity: 55% of the text read
+  // 3.73–4.43:1 on the stock light themes (zinc 4.41 measured); the muted
+  // token is held at 4.5:1 or more against the bar it paints on.
   const taglineStyle: React.CSSProperties = {
     fontSize: '0.85em',
     fontWeight: 500,
     letterSpacing: 'normal',
-    opacity: 0.55,
+    color: 'var(--pw-color-text-muted)',
   }
 
   const linksStyle: React.CSSProperties = {

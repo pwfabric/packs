@@ -87,23 +87,23 @@ export const ChipBlock: BlockComponent = ({ props, context, block }) => {
     },
     primary: {
       backgroundColor: tint('var(--pw-color-primary)'),
-      color: 'color-mix(in srgb, var(--pw-color-primary) 45%, var(--pw-color-text-on-card, var(--pw-color-text)))',
+      color: 'color-mix(in srgb, var(--pw-color-primary) 35%, var(--pw-color-text-on-card, var(--pw-color-text)))',
     },
     accent: {
       backgroundColor: tint('var(--pw-color-accent)'),
-      color: 'color-mix(in srgb, var(--pw-color-accent) 45%, var(--pw-color-text-on-card, var(--pw-color-text)))',
+      color: 'color-mix(in srgb, var(--pw-color-accent) 35%, var(--pw-color-text-on-card, var(--pw-color-text)))',
     },
     success: {
       backgroundColor: tint('var(--pw-color-success)'),
-      color: 'color-mix(in srgb, var(--pw-color-success) 45%, var(--pw-color-text-on-card, var(--pw-color-text)))',
+      color: 'color-mix(in srgb, var(--pw-color-success) 35%, var(--pw-color-text-on-card, var(--pw-color-text)))',
     },
     warning: {
       backgroundColor: tint('var(--pw-color-warning)'),
-      color: 'color-mix(in srgb, var(--pw-color-warning) 45%, var(--pw-color-text-on-card, var(--pw-color-text)))',
+      color: 'color-mix(in srgb, var(--pw-color-warning) 35%, var(--pw-color-text-on-card, var(--pw-color-text)))',
     },
     error: {
       backgroundColor: tint('var(--pw-color-error)'),
-      color: 'color-mix(in srgb, var(--pw-color-error) 45%, var(--pw-color-text-on-card, var(--pw-color-text)))',
+      color: 'color-mix(in srgb, var(--pw-color-error) 35%, var(--pw-color-text-on-card, var(--pw-color-text)))',
     },
   }
 
