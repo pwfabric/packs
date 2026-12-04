@@ -10,7 +10,8 @@
     "useCases": [
       "Primary site header on a marketing surface",
       "App shell top bar with main nav links",
-      "Logged-in dashboard header with profile CTA"
+      "Logged-in dashboard header with profile CTA",
+      "A header with presence (look stacked or centered): the brand on its own row, larger, the links under it — for an editorial site, a shop or a venue where the name carries the page"
     ],
     "composesWith": [
       "layout.section",
@@ -22,7 +23,8 @@
       "Side navigation — navbar is horizontal-only; use a layout.container with vertical links instead",
       "Embedding full forms inside the navbar — keep it lean (the built-in showSearch box is the only field that belongs here)",
       "Multiple navbars on the same surface",
-      "Authoring `account` in a receipt or pattern — the runner injects the real visitor; a hand-written one is a fake session"
+      "Authoring `account` in a receipt or pattern — the runner injects the real visitor; a hand-written one is a fake session",
+      "Rebuilding a stacked or centered header by hand from a heading and a row of links over a bare navbar — set look instead; the hand-built one loses the phone drawer, the skip link and the current-page mark"
     ],
     "implementation": "Top-of-page navigation bar with logo, link list, and an optional right-aligned utility cluster (search box, social icons, an optional ghost/text secondary CTA followed by the primary CTA, avatar) plus a second co-brand wordmark — sticky-capable: to keep it at the top while the page scrolls, give the block `style: {position: \"sticky\", top: \"0\", zIndex: \"var(--pw-z-sticky, var(--pw-z-nav))\"}` (the engine places these on the block’s wrapper, the element that can stick; the bar then publishes its height so in-page anchors land below it). One painted frame is right at every width: CSS shows the wide row from 768px and the menu button with its drawer below it. Each link may carry EITHER a flat dropdown submenu (items: [{label, href}]) OR a multi-column mega-panel (megaColumns: [{heading?, items: [{label, href?, icon?, description?}]}] plus an optional trailing feature tile {title, description?, href?, icon?}). The cluster can also lead with a free info-slot (rightInfo: [{label?, value, icon?}]) of small muted non-interactive status text (e.g. weather '24°C London', currency 'USDTRY 27.01'), rendered before search/CTA. The secondary CTA pairs a ghost 'Log In' with a primary 'Get Started'.\n\nFurther use cases:\n- Sticky navbar that follows on scroll for long pages\n- Corporate intranet / portal top bar with search, social icons, and a co-branded second wordmark\n- Product/solutions mega-menu: a top-level link opening a wide multi-column panel of grouped destinations plus a highlighted feature tile\n- Portal header with a free info-slot showing live status (weather, exchange rate, server time) before the search box\n\nAccount control: when the runner injects `account`, the decorative avatar is replaced by the shared account menu (blocks/_shared-account-menu.tsx) — a WAI-ARIA menu button (aria-haspopup/expanded, arrow keys, Escape returns focus, outside press closes) opening a card with name + email, Profile (profileHref), `links`, a divider and Sign out. Signed out it renders a \"Sign in\" button. Sign in/out are emitted as block:click with payload.action {type: \"auth:signIn\" | \"auth:signOut\"}; the runner handles them (inert renders report the click without the action). `avatarName`/`avatarSrc` still work for static mock-ups without an account.\n\nChildren: a block that carries the nav-utility trait (control.language-switch, control.theme-toggle) placed as a child of the bar draws inside the band, after the bar's own controls, at every width — place the language switch there, not as a row beside the bar, where it draws as a band of its own under it.\nSKIP LINK: in every frame, set skipTo to the main landmark's id (\"landmark\": \"main\" on the box holding the page): the link is the first keyboard stop. One per page — when an app rail follows the navbar, only the navbar carries skipTo.\nON A PHONE the call to action (showCTA, ctaLabel, ctaHref) stays in the bar beside the menu button, compact and on one line — keep ctaLabel short (one or two words: \"Sepet\", \"Book\"). The secondary CTA, search and social links go into the menu. TOO MANY LINKS: when the links do not fit on one row at the width drawn (six long links beside a CTA at 1440), the bar draws its menu form at that width instead of wrapping onto a second line; it returns to the row when there is room. Fewer, shorter links keep the row."
   },
@@ -214,6 +216,21 @@
         },
         "bindable": false,
         "default": "right"
+      },
+      {
+        "name": "look",
+        "type": "\"bar\" | \"stacked\" | \"centered\"",
+        "description": "How the bar is laid out on a wide screen. bar (default): brand, links and actions on one row. stacked: the brand on a row of its own, larger (token --pw-navbar-logo-size-large), the links and actions under it: a magazine, a shop with a strong name, a portfolio. centered: the brand centred, the links centred under it: a restaurant, a hotel, an event. stacked starts the links at the brand's edge and centered centres them, whatever alignment says. A phone draws the same menu button and drawer for every look.",
+        "jsonSchema": {
+          "type": "string",
+          "enum": [
+            "bar",
+            "stacked",
+            "centered"
+          ]
+        },
+        "bindable": false,
+        "default": "bar"
       },
       {
         "name": "showCTA",
@@ -614,6 +631,12 @@
         "type": "length",
         "default": "var(--pw-border-radius)",
         "description": "Corner radius of the search box."
+      },
+      {
+        "name": "logoSizeLarge",
+        "type": "length",
+        "default": "clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem)",
+        "description": "Brand size on a stacked or centered bar (look), wide screens only."
       }
     ]
   },
