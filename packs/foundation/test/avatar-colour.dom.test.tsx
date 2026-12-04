@@ -1,7 +1,8 @@
 /**
  * control.avatar's `backgroundColor` colours the initials circle the visitor
  * sees, not only the clipped container behind it; `fallbackColor` and the
- * hashed theme pair stay the fallbacks, and a set colour keeps on-primary ink.
+ * hashed theme pair stay the fallbacks, and a set colour gets ink chosen against
+ * that colour (black or white by its luminance), never the brand's on-colour.
  */
 import { describe, it, expect, afterEach } from 'vitest'
 import * as React from 'react'
@@ -24,7 +25,16 @@ describe('avatar colour', () => {
   it('backgroundColor colours the initials circle', () => {
     const el = circle({ name: 'Ada Lovelace', backgroundColor: 'var(--pw-color-secondary)' })
     expect(el.style.backgroundColor).toBe('var(--pw-color-secondary)')
-    expect(el.style.color).toBe('var(--pw-color-text-on-primary)')
+    // jsdom cannot parse relative colour syntax: read the declared value.
+    expect(el.getAttribute('style')).toContain('color: color(from var(--pw-color-secondary) srgb-linear')
+    expect(el.getAttribute('style')).not.toContain('text-on-primary')
+  })
+  it('initials on a light app fill (primary-subtle) are not the brand on-colour (b13: white on #f8dccc, 1.3:1)', () => {
+    const el = circle({ name: 'Ayla Korkmaz', size: 'lg', backgroundColor: 'var(--pw-color-primary-subtle)' })
+    expect(el.getAttribute('style')).toContain('color: color(from var(--pw-color-primary-subtle) srgb-linear calc((0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000)')
+  })
+  it('fallbackColor alone: the ink is chosen against it', () => {
+    expect(circle({ name: 'Ada', fallbackColor: 'var(--pw-color-accent)' }).getAttribute('style')).toContain('color: color(from var(--pw-color-accent) srgb-linear')
   })
   it('backgroundColor wins over fallbackColor', () => {
     const el = circle({ name: 'Ada', backgroundColor: 'var(--pw-color-accent)', fallbackColor: 'var(--pw-color-primary)' })

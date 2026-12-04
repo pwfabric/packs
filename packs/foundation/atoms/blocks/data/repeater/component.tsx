@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { HIT_AREA_CSS, CONTROL_BORDER, ICON_PATHS, MOTION, safeRenderValue, safeHref, textOf, cssUnit, type CSSUnit } from '../../../lib/_shared-utils.js'
+import { HIT_AREA_CSS, CONTROL_BORDER, ICON_PATHS, iconOf, type AppIcons, MOTION, safeRenderValue, safeHref, textOf, cssUnit, type CSSUnit } from '../../../lib/_shared-utils.js'
 
 // ============================================================
 // PROPS — declared in manifest.json, applied by the runtime
@@ -82,11 +82,37 @@ export interface RepeaterProps {
   readonly loadingCount?: number
   readonly loadingHeight?: number | string
   /**
+   * The width-to-height ratio of each item's picture ("4/3", "1", 1.5): the
+   * frame opens with a box of that shape across the item's width, and
+   * `loadingHeight` (when set) is the text under it. A card led by a picture
+   * grows with its column, which a fixed height cannot follow.
+   */
+  readonly loadingAspectRatio?: number | string
+  /**
    * Bind to `"{{__errors.<sourceId>}}"` (the error MESSAGE string, or null when
-   * healthy). Truthy + zero items renders a quiet error-tinted shape; the
-   * message only surfaces as a title tooltip.
+   * healthy). Truthy + zero items renders an error-tinted box with the
+   * message, announced (role=alert).
    */
   readonly errorWhen?: string | boolean
+  /**
+   * Row layout: keep the title and subtitle to one line each, cut with an
+   * ellipsis. Default false: they wrap onto as many lines as they need.
+   */
+  readonly truncate?: boolean
+}
+
+/**
+ * A CSS aspect-ratio from what an app writes: 1.5, "4/3", "4:3", "16 / 9".
+ * Anything else (zero, negative, words) is no ratio.
+ */
+export function aspectRatioOf(v: unknown): string | undefined {
+  if (typeof v === 'number') return Number.isFinite(v) && v > 0 ? String(v) : undefined
+  if (typeof v !== 'string') return undefined
+  const m = /^\s*(\d+(?:\.\d+)?)\s*(?:[/:]\s*(\d+(?:\.\d+)?)\s*)?$/.exec(v)
+  if (!m) return undefined
+  const w = Number(m[1])
+  const h = m[2] === undefined ? 1 : Number(m[2])
+  return w > 0 && h > 0 ? `${w} / ${h}` : undefined
 }
 
 // ============================================================
@@ -105,7 +131,6 @@ export const repeaterDefinition: BlockDefinition = {
     gap: 16,
     layout: 'card',
     headingField: 'heading',
-    iconDefault: 'star',
     ctaVariant: 'outline',
   },
   // Item-template mode (the runtime's `repeat` expansion): the block carries a
@@ -131,8 +156,8 @@ const ON_CARD_TEXT_VARS: React.CSSProperties = {
   ['--pw-color-text-muted' as string]: 'var(--pw-color-text-muted-on-card, var(--pw-color-text-muted))',
 }
 
-function renderIcon(icon: string): React.ReactElement {
-  const paths = ICON_PATHS[icon] ?? ICON_PATHS.circle ?? ['<circle cx="12" cy="12" r="10"/>']
+function renderIcon(icon: string, icons: AppIcons | undefined): React.ReactElement {
+  const paths = iconOf(icon, icons) ?? ICON_PATHS.circle ?? ['<circle cx="12" cy="12" r="10"/>']
   return (
     <svg
       width={20}
@@ -172,7 +197,9 @@ function RepeaterChip({ label, href }: { label: string; href?: string | undefine
     color: 'var(--pw-color-text)',
     fontSize: 'var(--pw-font-size-sm, 14px)',
     lineHeight: 1.4,
-    whiteSpace: 'nowrap',
+    // A long word wraps inside the chip, which never grows past its row.
+    maxWidth: '100%',
+    overflowWrap: 'anywhere',
     textDecoration: 'none',
     transition: `box-shadow ${MOTION.normal}, background-color ${MOTION.normal}`,
   }
@@ -192,6 +219,7 @@ function RepeaterCard({
   heading,
   text,
   icon,
+  icons,
   avatarSrc,
   linkHref,
   compact,
@@ -200,6 +228,8 @@ function RepeaterCard({
   heading: string
   text: string | undefined
   icon: string
+  /** The app's own icons (`context.icons`), read before the set. */
+  icons: AppIcons | undefined
   avatarSrc: string | undefined
   linkHref: string | undefined
   compact: boolean
@@ -255,7 +285,7 @@ function RepeaterCard({
         <img src={avatarSrc} alt="" style={avatarImgStyle} />
       ) : icon ? (
         <span style={iconChipStyle} data-icon-name={icon} aria-hidden="true">
-          {renderIcon(icon)}
+          {renderIcon(icon, icons)}
         </span>
       ) : null}
       <h3 style={headingStyle}>{safeRenderValue(heading, '')}</h3>
@@ -298,17 +328,23 @@ function RepeaterRow({
   heading,
   subtitle,
   icon,
+  icons,
   avatarSrc,
   personRow,
   badge,
   ctaLabel,
   ctaHref,
   ctaVariant,
+  truncate,
 }: {
   id: string
+  /** One line each, with an ellipsis (`truncate`); else the lines wrap. */
+  truncate: boolean
   heading: string
   subtitle: string | undefined
   icon: string
+  /** The app's own icons (`context.icons`), read before the set. */
+  icons: AppIcons | undefined
   avatarSrc: string | undefined
   /** The row names an `avatarField`: it is a person, so a missing picture shows initials. */
   personRow: boolean
@@ -339,22 +375,23 @@ function RepeaterRow({
     justifyContent: 'center',
   }
   const bodyStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 0, minWidth: 0, flex: 1 }
+  // A ROW'S WORDS WRAP unless the app asks to cut them (`truncate`): a
+  // one-line ellipsis hid the end of every long title.
+  const lineStyle: React.CSSProperties = truncate
+    ? { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
+    : { whiteSpace: 'normal', overflowWrap: 'anywhere', hyphens: 'auto' }
   const headingStyle: React.CSSProperties = {
     margin: 0,
     fontSize: 'var(--pw-font-size-sm)',
     fontWeight: 600,
     color: 'var(--pw-color-text)',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
+    ...lineStyle,
   }
   const subtitleStyle: React.CSSProperties = {
     margin: 0,
     fontSize: 'var(--pw-font-size-xs)',
     color: 'var(--pw-color-text-muted)',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
+    ...lineStyle,
   }
   const badgeStyle: React.CSSProperties = {
     fontSize: 'var(--pw-font-size-xs)',
@@ -392,7 +429,7 @@ function RepeaterRow({
         </span>
       ) : icon ? (
         <span style={avatarStyle} aria-hidden="true">
-          {renderIcon(icon)}
+          {renderIcon(icon, icons)}
         </span>
       ) : null}
       <div style={bodyStyle}>
@@ -500,6 +537,7 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
   const minCellWidth = p.minCellWidth
   const compact = p.compact
 
+  const gridGap = cssUnit(p.gap) ?? 'var(--pw-layout-grid-gap)'
   const wrapperStyle: React.CSSProperties =
     layout === 'inline'
       ? {
@@ -523,8 +561,14 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
           display: 'grid',
           // auto-fill, not auto-fit: the empty cells keep their place, so one
           // item (or the last of an uneven count) keeps its cell's width.
-          gridTemplateColumns: `repeat(auto-fill, minmax(min(${columns <= 1 ? '100%' : `${minCellWidth}px`}, 100%), 1fr))`,
-          gap: cssUnit(p.gap) ?? 'var(--pw-layout-grid-gap)',
+          // `columns` is the most cells a line holds: a cell is never narrower
+          // than its share of `columns` (2 drew 3 on a wide screen),
+          // and a narrow screen still drops to fewer at minCellWidth.
+          gridTemplateColumns:
+            columns <= 1
+              ? 'repeat(auto-fill, minmax(min(100%, 100%), 1fr))'
+              : `repeat(auto-fill, minmax(min(max(${minCellWidth}px, calc((100% - ${columns - 1} * ${gridGap}) / ${columns})), 100%), 1fr))`,
+          gap: gridGap,
           width: '100%',
           ...block.style,
         }
@@ -578,7 +622,7 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
 
   // Truthy-tolerant: the {{__loading.x}} binding resolves to a real boolean,
   // but interpolated contexts can yield the string "true".
-  const isLoading = p.loadingWhen === true
+  const isLoading = p.loadingWhen === true || (p.loadingWhen as unknown) === 'true'
   // errorWhen resolves to the error MESSAGE string ({{__errors.x}}) — truthy
   // check and tooltip content in one binding.
   const errorMessage =
@@ -587,16 +631,26 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
   if (errorMessage && !isLoading && visible.length === 0) {
     return (
       <div id={block.id} data-block-id={block.id} style={wrapperStyle} data-block-type="repeater">
+        {/* The message is shown and announced (role=alert), as the table's
+            error row: a tooltip reached nobody. */}
         <div
           data-source-error
-          title={errorMessage.trim() || undefined}
+          role="alert"
           style={{
             minHeight: 40,
+            boxSizing: 'border-box',
+            display: 'flex',
+            alignItems: 'center',
+            padding: '8px 12px',
             borderRadius: 'var(--pw-border-radius-lg)',
             border: '2px dashed var(--pw-color-error, #dc2626)',
             background: 'color-mix(in srgb, var(--pw-color-error, #dc2626) 8%, transparent)',
+            color: 'color-mix(in srgb, var(--pw-color-error-ink, var(--pw-color-error, #dc2626)) 55%, var(--pw-color-text-on-card, var(--pw-color-text)))',
+            fontSize: 'var(--pw-font-size-sm)',
           }}
-        />
+        >
+          {errorMessage.trim()}
+        </div>
       </div>
     )
   }
@@ -617,13 +671,23 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
     const placeholderCount = layout === 'row' ? 3 : layout === 'inline' ? 4 : Math.min(4, Math.max(2, columns))
     const frameCount = typeof p.loadingCount === 'number' && Number.isFinite(p.loadingCount) ? Math.min(60, Math.max(1, Math.round(p.loadingCount))) : 0
     const frameHeight = cssUnit(p.loadingHeight as CSSUnit)
-    if (frameCount > 0 && frameHeight) {
+    const frameRatio = aspectRatioOf(p.loadingAspectRatio)
+    if (frameCount > 0 && (frameHeight || frameRatio)) {
       return (
         <div id={block.id} data-block-id={block.id} style={wrapperStyle} data-block-type="repeater" aria-busy="true">
           <style>{'@keyframes pw-skeleton-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}'}</style>
-          {Array.from({ length: frameCount }, (_, i) => (
-            <div key={i} data-pw-repeater-frame="" style={{ ...bar('100%'), height: frameHeight, boxSizing: 'border-box', borderRadius: 'var(--pw-border-radius, 8px)' }} />
-          ))}
+          {Array.from({ length: frameCount }, (_, i) =>
+            frameRatio ? (
+              // A picture-led item: the picture's box (its ratio across the
+              // item's width), then the text under it at loadingHeight.
+              <div key={i} data-pw-repeater-frame="" style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+                <div data-pw-repeater-frame-media="" style={{ ...bar('100%'), height: undefined, aspectRatio: frameRatio, borderRadius: 'var(--pw-border-radius, 8px)' }} />
+                {frameHeight ? <div style={{ ...bar('100%'), height: frameHeight, boxSizing: 'border-box', borderRadius: 'var(--pw-border-radius, 8px)' }} /> : null}
+              </div>
+            ) : (
+              <div key={i} data-pw-repeater-frame="" style={{ ...bar('100%'), height: frameHeight, boxSizing: 'border-box', borderRadius: 'var(--pw-border-radius, 8px)' }} />
+            ),
+          )}
         </div>
       )
     }
@@ -686,8 +750,10 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
                 heading={heading}
                 subtitle={subtitleField ? stripHtml(item[subtitleField] as string) : undefined}
                 icon={icon}
+                icons={context.icons}
                 avatarSrc={avatarField ? (item[avatarField] as string) : undefined}
                 personRow={Boolean(avatarField)}
+                truncate={p.truncate === true}
                 badge={badgeField ? (item[badgeField] as string) : undefined}
                 ctaLabel={ctaLabelField ? (item[ctaLabelField] as string) : staticCtaLabel}
                 ctaHref={ctaHrefField ? (item[ctaHrefField] as string) : undefined}
@@ -702,6 +768,7 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
               heading={heading}
               text={text}
               icon={icon}
+              icons={context.icons}
               avatarSrc={avatarField ? (item[avatarField] as string) : undefined}
               linkHref={ctaHrefField ? (item[ctaHrefField] as string) : undefined}
               compact={compact}

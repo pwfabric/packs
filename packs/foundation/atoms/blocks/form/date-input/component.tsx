@@ -364,7 +364,7 @@ export const DateInputBlock: BlockComponent = ({ props, block, context }) => {
       {label && (
         <label htmlFor={controlId} style={labelStyle}>
           {label}
-          {required && <span style={{ color: 'var(--pw-color-error)', marginLeft: '2px' }}>*</span>}
+          {required && <span style={{ color: 'var(--pw-color-error-ink, var(--pw-color-error))', marginLeft: '2px' }}>*</span>}
         </label>
       )}
       {useCalendar ? (

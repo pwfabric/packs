@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { cssUnit, safeHref, type CSSUnit, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { cssUnit, safeHref, type CSSUnit, PRESS_CSS, turkishSoftHyphens } from '../../../lib/_shared-utils.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 import { messageOf, useAppMessages } from '@pwfabric/runtime'
@@ -294,17 +294,29 @@ export function fieldMessage(field: Field, messages: Messages): string {
 function showFieldError(field: Field, form: HTMLFormElement, messages: Messages): void {
   const host = fieldHost(field, form)
   const id = `${field.id || field.name || 'field'}-error`
+  field.setAttribute('aria-invalid', 'true')
+  // THE FIELD NEVER POINTS AT AN EMPTY MESSAGE. The words are the app's
+  // (fieldMessage; a field that is required declares its ui.form.* word, so
+  // validation names a missing one). An app that still left one unset gets
+  // the browser's sentence, in the visitor's browser language, rather than an
+  // empty line that aria-describedby read as nothing. With no words at all
+  // there is no message and no link: the field is only marked invalid.
+  const text = fieldMessage(field, messages).trim() || field.validationMessage.trim()
+  if (!text) {
+    host.querySelector(`[${FIELD_ERROR}]`)?.remove()
+    field.removeAttribute('aria-describedby')
+    return
+  }
   let note = host.querySelector(`[${FIELD_ERROR}]`) as HTMLElement | null
   if (!note) {
     note = document.createElement('p')
     note.setAttribute(FIELD_ERROR, '')
     note.style.cssText =
-      'margin:6px 0 0;color:var(--pw-color-error, #b91c1c);font-size:var(--pw-font-size-sm, 14px);line-height:1.4'
+      'margin:6px 0 0;color:var(--pw-color-error-ink, var(--pw-color-error, #b91c1c));font-size:var(--pw-font-size-sm, 14px);line-height:1.4'
     host.appendChild(note)
   }
   note.id = id
-  note.textContent = fieldMessage(field, messages)
-  field.setAttribute('aria-invalid', 'true')
+  note.textContent = text
   field.setAttribute('aria-describedby', id)
 }
 
@@ -380,6 +392,17 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
   }
   const submitLabel = typeof props.submitLabel === 'string' ? props.submitLabel.trim() : ''
   const resetLabel = typeof props.resetLabel === 'string' ? props.resetLabel.trim() : ''
+  // A LABEL LONGER THAN THE ROOM WRAPS, as the button block's does: the form's
+  // own buttons kept one line and a long Turkish label ran out of the frame at
+  // 390px. The button grows taller; a long word breaks anywhere
+  // rather than overflow.
+  const wrapLabel: React.CSSProperties = {
+    maxWidth: '100%',
+    minWidth: 0,
+    whiteSpace: 'normal',
+    overflowWrap: 'anywhere',
+    textAlign: 'center',
+  }
   const submitStyle: React.CSSProperties = {
     // A real 44px box everywhere (R3): 10px padding plus one line measured
     // 41–43px, under the touch minimum on a phone.
@@ -398,6 +421,8 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
     fontWeight: 'var(--pw-font-weight-heading, 600)',
     fontFamily: 'inherit',
     fontSize: 'inherit',
+    justifyContent: 'center',
+    ...wrapLabel,
   }
   const resetStyle: React.CSSProperties = {
     minHeight: '44px',
@@ -413,6 +438,7 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
     fontWeight: 'var(--pw-font-weight-heading, 600)',
     fontFamily: 'inherit',
     fontSize: 'inherit',
+    ...wrapLabel,
   }
 
   // THE SECONDARY CONTROL ("Back" on a step, "Cancel"): beside submit, in the
@@ -444,6 +470,8 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
     fontFamily: 'inherit',
     fontSize: 'inherit',
     textDecoration: 'none',
+    justifyContent: 'center',
+    ...wrapLabel,
   }
   const pressSecondary = (): void => {
     emit({
@@ -465,11 +493,11 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
         }
       }}
     >
-      {secondaryLabel}
+      {turkishSoftHyphens(secondaryLabel, context?.locale)}
     </a>
   ) : (
     <button data-pw-press="" id={secondaryId} type="button" style={secondaryStyle} disabled={submitting} onClick={pressSecondary}>
-      {secondaryLabel}
+      {turkishSoftHyphens(secondaryLabel, context?.locale)}
     </button>
   )
 
@@ -561,7 +589,7 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
             padding: '10px 12px',
             border: '1px solid var(--pw-color-error)',
             borderRadius: 'var(--pw-border-radius)',
-            color: 'var(--pw-color-error)',
+            color: 'var(--pw-color-error-ink, var(--pw-color-error))',
             fontSize: 'var(--pw-font-size-sm)',
           }}
         >
@@ -576,7 +604,7 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
           )}
         </div>
       ) : null}
-      {submitHidden ? (secondaryEl ? <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>{secondaryEl}</div> : null) : (
+      {submitHidden ? (secondaryEl ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '8px' }}>{secondaryEl}</div> : null) : (
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '8px' }}>
         {secondaryEl}
         {submitLabel === '' ? (
@@ -606,7 +634,7 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
               />
             </>
           )}
-          {submitLabel}
+          {turkishSoftHyphens(submitLabel, context?.locale)}
         </button>
         )}
         {(props as unknown as FormProps).showReset &&
@@ -615,7 +643,7 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
             <input type="reset" style={resetStyle} />
           ) : (
             <button data-pw-press="" type="reset" style={resetStyle}>
-              {resetLabel}
+              {turkishSoftHyphens(resetLabel, context?.locale)}
             </button>
           ))}
       </div>

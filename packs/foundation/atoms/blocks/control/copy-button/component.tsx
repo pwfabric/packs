@@ -133,7 +133,7 @@ export const CopyButtonBlock: BlockComponent = ({ props, block, context }) => {
         fontSize: 'var(--pw-font-size-sm, 14px)',
         fontWeight: 500,
         // the button paints its own CARD background → text uses the on-card chain
-        color: copied ? 'var(--pw-color-success, #16a34a)' : status === 'failed' ? 'var(--pw-color-error, #dc2626)' : 'var(--pw-color-text-on-card, var(--pw-color-text, #09090b))',
+        color: copied ? 'var(--pw-color-success, #16a34a)' : status === 'failed' ? 'var(--pw-color-error-ink, var(--pw-color-error, #dc2626))' : 'var(--pw-color-text-on-card, var(--pw-color-text, #09090b))',
         backgroundColor: 'var(--pw-color-card, #ffffff)',
         border: '1px solid var(--pw-color-border, #e4e4e7)',
         borderRadius: 'var(--pw-button-radius, var(--pw-border-radius, 8px))',

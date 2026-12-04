@@ -1,6 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
+import { inkOn } from '../../../lib/_shared-utils.js'
 
 // ============================================================
 // PROPS — declared in manifest.json, applied by the runtime
@@ -142,12 +143,14 @@ export const AvatarBlock: BlockComponent = ({ props, block }) => {
       p.backgroundColor ??
       p.fallbackColor ??
       (name ? generateColorPair(name).bg : 'var(--pw-color-border)'),
-    // Explicit fallbackColor/backgroundColor overrides keep the historical
-    // on-primary text; the hashed path uses its own matching pair; the
-    // no-name border wash needs plain text.
+    // AN APP'S OWN FILL GETS INK CHOSEN AGAINST THAT FILL: black or white by
+    // the fill's luminance (inkOn). The brand's on-colour was white on a
+    // `primary-subtle` circle (1.3:1) and dark on its dark-mode twin (1.19:1).
+    // The hashed path uses its own matching pair; the no-name border wash
+    // needs plain text.
     color:
-      p.fallbackColor || p.backgroundColor
-        ? 'var(--pw-color-text-on-primary)'
+      p.backgroundColor || p.fallbackColor
+        ? inkOn((p.backgroundColor ?? p.fallbackColor) as string)
         : name
           ? generateColorPair(name).fg
           : 'var(--pw-color-text)',

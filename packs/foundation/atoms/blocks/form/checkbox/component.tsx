@@ -185,7 +185,7 @@ export const CheckboxBlock: BlockComponent = ({ props, block }) => {
           <span style={labelStyle}>
             {label}
             {/* The same required mark the text fields carry. */}
-            {required ? <span style={{ color: 'var(--pw-color-error)' }} aria-hidden="true"> *</span> : null}
+            {required ? <span style={{ color: 'var(--pw-color-error-ink, var(--pw-color-error))' }} aria-hidden="true"> *</span> : null}
           </span>
         ) : null}
       </label>

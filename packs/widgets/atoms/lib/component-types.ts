@@ -91,6 +91,12 @@ export interface BlockComponentContext {
   /** The app's locales in order (`[locale]` for a single-language app). Engine 3.5. */
   readonly locales?: readonly string[]
   /**
+   * The app's own icons (`app/icons/<name>.svg`, sanitised by the build):
+   * name → the drawing's elements, the shape of ICON_PATHS. A block that
+   * takes an icon name reads them first (`iconOf`). Engine 3.5.
+   */
+  readonly icons?: Readonly<Record<string, readonly string[]>>
+  /**
    * The current page's address in every locale, `{ <lang>: address }`, written
    * as a link to it is (`<base>de/preise/`). Engine 3.5.
    */

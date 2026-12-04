@@ -260,7 +260,7 @@ export const FileDropzoneBlock: BlockComponent = ({ props, block, context }) => 
         {rejected.length > 0 && (
           <span
             role="alert"
-            style={{ fontSize: 'var(--pw-font-size-xs, 12px)', color: 'var(--pw-color-error, #b91c1c)' }}
+            style={{ fontSize: 'var(--pw-font-size-xs, 12px)', color: 'var(--pw-color-error-ink, var(--pw-color-error, #b91c1c))' }}
           >
             {rejected.join(' · ')}
           </span>

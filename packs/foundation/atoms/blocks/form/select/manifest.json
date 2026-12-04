@@ -1,7 +1,7 @@
 {
   "id": "form.select",
   "kind": "block",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "category": "form",
   "name": "select",
   "state": "stable",
@@ -213,6 +213,15 @@
         "default": false
       },
       {
+        "name": "autocomplete",
+        "type": "string",
+        "jsonSchema": {
+          "type": "string",
+          "description": "What the browser may fill in: the HTML autocomplete token, for a field about the visitor (\"country\", \"address-level1\"). WCAG 1.3.5."
+        },
+        "bindable": false
+      },
+      {
         "name": "stateKey",
         "type": "string",
         "jsonSchema": {
@@ -236,6 +245,12 @@
     "icon": "▼",
     "traits": [
       "form-field"
+    ],
+    "messages": [
+      {
+        "id": "ui.form.select",
+        "when": "required"
+      }
     ]
   },
   "tags": [

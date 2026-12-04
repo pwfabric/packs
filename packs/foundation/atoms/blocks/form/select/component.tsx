@@ -57,6 +57,8 @@ export interface SelectProps {
   readonly required: boolean
   readonly disabled: boolean
   readonly multiple: boolean
+  /** What the browser may fill in: the HTML autocomplete token ("country", "address-level1"). */
+  readonly autocomplete?: string
   readonly stateKey?: string
 }
 
@@ -224,7 +226,7 @@ export const SelectBlock: BlockComponent = ({ props, block }) => {
       {label && (
         <label htmlFor={block.id + '-select'} style={hideLabel ? VISUALLY_HIDDEN : labelStyle}>
           {label}
-          {required && <span style={{ color: 'var(--pw-color-error)', marginLeft: '2px' }}>*</span>}
+          {required && <span style={{ color: 'var(--pw-color-error-ink, var(--pw-color-error))', marginLeft: '2px' }}>*</span>}
         </label>
       )}
       <style>{SELECT_TOUCH_CSS}</style>
@@ -240,6 +242,7 @@ export const SelectBlock: BlockComponent = ({ props, block }) => {
         required={required}
         disabled={disabled}
         multiple={multiple}
+        autoComplete={typeof p.autocomplete === 'string' && p.autocomplete.trim() ? p.autocomplete.trim() : undefined}
         onChange={(e) => {
           // `stateKey` mirrors form.segmented-control exactly: the change
           // carries a declarative `setState`, so a data source whose query

@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { HIT_AREA_CSS, CONTROL_BORDER, MOTION, controlLabelStyle, safeRenderValue, listOf, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { HIT_AREA_CSS, CONTROL_BORDER, MOTION, controlLabelStyle, safeRenderValue, listOf, PRESS_CSS, turkishSoftHyphens } from '../../../lib/_shared-utils.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 
@@ -101,7 +101,7 @@ function asBoolean(v: string): boolean | string {
   return v
 }
 
-export const SegmentedControlBlock: BlockComponent = ({ props, block }) => {
+export const SegmentedControlBlock: BlockComponent = ({ props, block, context }) => {
   const { emit } = useSurfaceEvents()
   const surfaceId = useSurfaceId()
 
@@ -347,7 +347,18 @@ export const SegmentedControlBlock: BlockComponent = ({ props, block }) => {
                 fontFamily: 'inherit',
                 fontWeight: 500,
                 borderRadius: 'var(--pw-border-radius-sm, 6px)',
-                whiteSpace: 'nowrap',
+                // A LONG LABEL WRAPS INSIDE ITS PILL, never clipped (a clipped label
+                // made authors swap the control for a select): the pill is
+                // never wider than the row, a long word hyphenates in the
+                // document language and breaks only when it has no hyphenation
+                // point. A short label keeps its line (break-word, unlike
+                // anywhere, leaves the pill's min-content at its longest word).
+                maxWidth: '100%',
+                whiteSpace: 'normal',
+                overflowWrap: 'break-word',
+                hyphens: 'auto',
+                WebkitHyphens: 'auto',
+                textAlign: 'center',
                 // THE SELECTED PILL IS FILLED. It was an accent-subtle
                 // wash with a primary-ink label: 1.10/1.19:1 from its neighbours,
                 // and the label fell to 4.22:1 in the derived dark mode. Now it
@@ -375,7 +386,7 @@ export const SegmentedControlBlock: BlockComponent = ({ props, block }) => {
                   }}
                 />
               ) : null}
-              {safeRenderValue(opt.label)}
+              {turkishSoftHyphens(safeRenderValue(opt.label), context?.locale)}
             </button>
           )
         })}

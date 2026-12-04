@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { HIT_AREA_CSS, ICON_PATHS, langOf, safeHref, listOf, textOf } from '../../../lib/_shared-utils.js'
+import { HIT_AREA_CSS, ICON_PATHS, iconOf, NAV_LINK_CSS, PRESS_CSS, SKIP_LINK_CSS, langOf, safeHref, listOf, skipTargetOf, textOf } from '../../../lib/_shared-utils.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 import { createSkipLink, useAppMessage } from '@pwfabric/runtime'
@@ -25,8 +25,7 @@ const NAV_BRAND_TOUCH_CSS = '@media (max-width: 640px), (pointer: coarse) { [dat
   // first frame: a page opened at #section lands below it, not under it. 64px until the bar's
   // own height is published (the effect below).
   ':root:has([data-pw-position] > [data-pw-navbar]) { scroll-padding-top: var(--pw-sticky-top-offset, 64px); }' +
-  '[data-pw-skip-link] { position: absolute; left: -9999px; top: 8px; z-index: 1; padding: 8px 12px; border-radius: var(--pw-border-radius-sm, 6px); background: var(--pw-color-background); color: var(--pw-color-text); border: 1px solid var(--pw-color-border); font-size: var(--pw-font-size-sm); }' +
-  '[data-pw-skip-link]:focus { left: 8px; outline: var(--pw-focus-ring-width, 2px) solid var(--pw-focus-ring-color, var(--pw-color-primary, #18181b)); outline-offset: 2px; }'
+  SKIP_LINK_CSS
 
 /**
  * ONE PAINTED FRAME IS RIGHT AT EVERY WIDTH.
@@ -42,6 +41,9 @@ const NAV_BRAND_TOUCH_CSS = '@media (max-width: 640px), (pointer: coarse) { [dat
 const NAV_FORM_CSS =
   '@media (max-width: 767.98px) { [data-pw-navbar] { flex-wrap: wrap; } [data-pw-nav-wide] { display: none !important; } }' +
   '@media (min-width: 768px) { [data-pw-nav-narrow] { display: none !important; } }' +
+  // The narrow form at any width, when the links do not fit one row (see `collapsed`).
+  '[data-pw-navbar][data-pw-nav-collapsed] { flex-wrap: wrap; } [data-pw-navbar][data-pw-nav-collapsed] [data-pw-nav-wide] { display: none !important; }' +
+  ' [data-pw-navbar][data-pw-nav-collapsed] div[data-pw-nav-narrow] { display: flex !important; } [data-pw-navbar][data-pw-nav-collapsed] nav[data-pw-nav-narrow] { display: block !important; }' +
   '@media (max-width: 1023.98px) { [data-pw-nav-account-name] { display: none !important; } }' +
   '@media (min-width: 1024px) { [data-pw-nav-account-named] { padding: 2px 10px 2px 2px !important; } }'
 
@@ -267,6 +269,7 @@ const NavLinkItem: React.FC<{ link: NavLinkData; kit: NavLinkKit }> = ({ link, k
         aria-current={kit.state === 'page' ? 'page' : undefined}
         data-pw-current={kit.state ?? undefined}
         data-pw-hit=""
+        data-pw-nav-link=""
       >
         {link.label}
       </a>
@@ -305,6 +308,7 @@ const NavLinkItem: React.FC<{ link: NavLinkData; kit: NavLinkKit }> = ({ link, k
           aria-current={kit.state === 'page' ? 'page' : undefined}
           data-pw-current={kit.state ?? undefined}
           data-pw-hit=""
+          data-pw-nav-link=""
           style={{ ...kit.style, display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}
         >
           {link.label}
@@ -491,6 +495,7 @@ const NavLinkItem: React.FC<{ link: NavLinkData; kit: NavLinkKit }> = ({ link, k
         aria-current={kit.state === 'page' ? 'page' : undefined}
         data-pw-current={kit.state ?? undefined}
         data-pw-hit=""
+        data-pw-nav-link=""
         style={{
           ...kit.style,
           display: 'inline-flex',
@@ -698,7 +703,7 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
   const socialLinks = listOf<NavSocialLinkData>(p.socialLinks)
   const secondaryLogoText = textOf(p.secondaryLogoText) || undefined
   const logoTagline = textOf(p.logoTagline) || undefined
-  const skipTo = typeof p.skipTo === 'string' && /^[A-Za-z][A-Za-z0-9_-]*$/.test(p.skipTo) ? p.skipTo : undefined
+  const skipTo = skipTargetOf(p.skipTo)
   const skipWord = useAppMessage('ui.skipToContent', '')
   const skipLabel = textOf(p.skipLinkLabel) || skipWord
   const rightInfo = listOf<NavInfoSlotData>(p.rightInfo)
@@ -855,7 +860,7 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
   )
 
   const renderSocial = (item: NavSocialLinkData, i: number): React.ReactElement => {
-    const paths = ICON_PATHS[item.icon] ?? ICON_PATHS.circle ?? []
+    const paths = iconOf(item.icon, context.icons) ?? ICON_PATHS.circle ?? []
     const icon = (
       <svg
         width={18}
@@ -899,7 +904,7 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
   // A tiny inline icon used by info-slots and mega-menu rows. Falls back to the
   // `circle` glyph for unknown names, exactly like renderSocial.
   const renderInlineIcon = (name: string, dim: number): React.ReactElement => {
-    const paths = ICON_PATHS[name] ?? ICON_PATHS.circle ?? []
+    const paths = iconOf(name, context.icons) ?? ICON_PATHS.circle ?? []
     return (
       <svg
         width={dim}
@@ -986,9 +991,42 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
       root.style.removeProperty('--pw-sticky-top-offset')
     }
   }, [sticky])
+  // TOO MANY LINKS FOR THE ROW: THE MENU, NOT A SECOND LINE. On a wide screen
+  // the links wrapped under each other (six links at 1440 with a CTA) and the
+  // bar grew a ragged second row. When the links break onto a second line, or
+  // the bar runs past its own width, the bar draws its narrow form (the menu
+  // button and the drawer) at that width; it returns to the row once the bar is
+  // as wide as the row needed. The first frame is the wide form.
+  const [collapsed, setCollapsed] = React.useState(false)
+  const neededWidth = React.useRef(0)
+  React.useEffect(() => {
+    const el = navRef.current
+    if (!el || typeof ResizeObserver === 'undefined' || links.length === 0) return
+    const check = (): void => {
+      const width = el.clientWidth
+      if (collapsed) {
+        if (width >= neededWidth.current) setCollapsed(false)
+        return
+      }
+      const row = el.querySelector('nav[data-pw-nav-wide]') as HTMLElement | null
+      if (!row || row.getClientRects().length === 0) return
+      const items = Array.from(row.children) as HTMLElement[]
+      const top = items[0]?.offsetTop ?? 0
+      const wrapped = items.filter((n) => n.offsetTop > top + 2)
+      const over = el.scrollWidth - width
+      if (wrapped.length > 0 || over > 1) {
+        neededWidth.current = width + Math.max(over, 0) + wrapped.reduce((sum, n) => sum + n.offsetWidth + 24, 0) + 1
+        setCollapsed(true)
+      }
+    }
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [collapsed, links.length])
   const stickyOffsetCss = (
     <style>
-      {(sticky ? 'html{scroll-padding-top:var(--pw-sticky-top-offset,64px)}' : '') + HIT_AREA_CSS + NAV_BRAND_TOUCH_CSS + NAV_FORM_CSS}
+      {(sticky ? 'html{scroll-padding-top:var(--pw-sticky-top-offset,64px)}' : '') + HIT_AREA_CSS + PRESS_CSS + NAV_LINK_CSS + NAV_BRAND_TOUCH_CSS + NAV_FORM_CSS}
     </style>
   )
   /** A drawer link closes the drawer on the way out. */
@@ -1029,7 +1067,7 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
     )
     if (!logoHref) return <span style={logoStyle}>{inner}</span>
     return (
-      <a href={logoHref} style={logoStyle} onClick={handleNavClick(logoHref)} data-pw-hit="" data-pw-nav-brand="">
+      <a href={logoHref} style={logoStyle} onClick={handleNavClick(logoHref)} data-pw-hit="" data-pw-nav-link="" data-pw-nav-brand="">
         {inner}
       </a>
     )
@@ -1100,11 +1138,14 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
   }
 
   /** The tagline: smaller, lighter and fainter than the name it follows. */
+  // Fainter by the bar's own muted ink, not by opacity: 55% of the text read
+  // 3.73–4.43:1 on the stock light themes (zinc 4.41 measured); the muted
+  // token is held at 4.5:1 or more against the bar it paints on.
   const taglineStyle: React.CSSProperties = {
     fontSize: '0.85em',
     fontWeight: 500,
     letterSpacing: 'normal',
-    opacity: 0.55,
+    color: 'var(--pw-color-text-muted)',
   }
 
   const linksStyle: React.CSSProperties = {
@@ -1293,8 +1334,7 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
     showSearch ||
     socialLinks.length > 0 ||
     rightInfo.length > 0 ||
-    hasSecondaryCta ||
-    showCTA
+    hasSecondaryCta
 
   /** The narrow form's drawer, open: every destination and tool of the wide bar, stacked. */
   const renderDrawer = (): React.ReactElement => (
@@ -1380,15 +1420,6 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
         </div>
       )}
       {hasSecondaryCta && <GhostCta href={secondaryCtaHref} label={secondaryCtaLabel} baseStyle={ghostCtaStyle} onNavClick={handleNavClick} extra={{ textAlign: 'center' }} />}
-      {showCTA && (
-        <a
-          href={safeHref(ctaHref)}
-          onClick={handleDrawerClick(ctaHref)}
-          style={{ ...ctaStyle, textAlign: 'center' }}
-        >
-          {ctaLabel}
-        </a>
-      )}
     </div>
   )
 
@@ -1404,6 +1435,7 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
       id={block.id}
       data-block-id={block.id}
       data-pw-navbar=""
+      data-pw-nav-collapsed={collapsed ? '' : undefined}
       lang={lang}
       style={{ ...navStyle, ...block.style }}
       data-block-type="navbar"
@@ -1444,7 +1476,7 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
           )}
           {hasSecondaryCta && <GhostCta href={secondaryCtaHref} label={secondaryCtaLabel} baseStyle={ghostCtaStyle} onNavClick={handleNavClick} />}
           {showCTA && (
-            <a href={safeHref(ctaHref)} style={ctaStyle} onClick={handleNavClick(ctaHref)}>
+            <a href={safeHref(ctaHref)} style={ctaStyle} onClick={handleNavClick(ctaHref)} data-pw-press="">
               {ctaLabel}
             </a>
           )}
@@ -1461,7 +1493,17 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
           {children}
         </div>
       )}
-      <div data-pw-nav-narrow="" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div data-pw-nav-narrow="" style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+        {/* THE CALL TO ACTION STAYS IN THE BAR ON A PHONE, beside the menu
+            button: behind the menu a phone visitor never saw it (a shop's
+            cart, a "Book" button). Compact, on one line. */}
+        {showCTA && (
+          // A label longer than the room wraps (a long Turkish word breaks
+          // anywhere) and the button grows taller; it never runs off the bar.
+          <a href={safeHref(ctaHref)} data-pw-nav-cta-narrow="" data-pw-press="" style={{ ...ctaStyle, padding: '8px 12px', whiteSpace: 'normal', overflowWrap: 'anywhere', textAlign: 'center', maxWidth: '45vw', flexShrink: 0, minHeight: '44px', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center' }} onClick={handleNavClick(ctaHref)}>
+            {ctaLabel}
+          </a>
+        )}
         {hasAvatar && renderAvatar(32)}
         {renderAccount(true)}
         {hasDrawer && (
@@ -1485,7 +1527,10 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
           aria-expanded={mobileOpen}
           aria-controls={drawerId}
         >
-          {mobileOpen ? '✕' : '☰'}
+          {/* A drawn icon, not a text glyph: the button's name is its aria-label
+              alone (a "☰" character read as part of the name, and text in the
+              button could grow past the bar). */}
+          <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" style={{ display: 'block', margin: '0 auto' }} dangerouslySetInnerHTML={{ __html: (ICON_PATHS[mobileOpen ? 'x' : 'menu'] ?? []).join('') }} />
         </button>
         )}
       </div>

@@ -120,7 +120,7 @@
         "type": "string",
         "jsonSchema": {
           "type": "string",
-          "description": "Icon name from the shared icon set, drawn beside the text."
+          "description": "Icon name, drawn beside the text: one the app draws in app/icons, else the shared icon set."
         },
         "bindable": true
       },

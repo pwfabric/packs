@@ -136,7 +136,8 @@ describe('navbar: the brand', () => {
     expect(brand.textContent).toBe('PWFabricengine')
     const tag = brand.querySelector('[data-pw-nav-tagline]') as HTMLElement
     expect(tag.textContent).toBe('engine')
-    expect(tag.style.opacity).toBe('0.55')
+    expect(tag.style.opacity).toBe('')
+    expect(tag.style.color).toBe('var(--pw-color-text-muted)')
     expect(html(NavbarBlock, 'navbar', { logoText: 'Acme', logoHref: '/' })).not.toContain('data-pw-nav-tagline')
   })
 })

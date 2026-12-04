@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { HIT_AREA_CSS, cssUnit, ICON_PATHS, safeHref, safeRenderValue } from '../../../lib/_shared-utils.js'
+import { HIT_AREA_CSS, cssUnit, ICON_PATHS, iconOf, safeHref, safeRenderValue } from '../../../lib/_shared-utils.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 
@@ -88,6 +88,13 @@ const LINK_UNDERLINE_CSS =
 export const LINK_PLAIN_CSS =
   '@media (hover: hover) { [data-pw-ul="none"]:hover { background-image: linear-gradient(color-mix(in srgb, currentColor 8%, transparent) 0 0) !important; } }' +
   ' [data-pw-ul="none"]:active { background-image: linear-gradient(color-mix(in srgb, currentColor 14%, transparent) 0 0) !important; }'
+
+/**
+ * An always-underlined link still answers the pointer: its line thickens on
+ * hover (a shape, not a colour), so a pointer over it is seen to land.
+ */
+export const LINK_ALWAYS_CSS =
+  '@media (hover: hover) { [data-pw-ul="always"]:hover { text-decoration-thickness: 2px !important; } }'
 
 const LINK_TOUCH_CSS =
   '@media (max-width: 640px), (pointer: coarse) { [data-pw-touch] { display: inline-flex; align-items: center; min-height: 44px; } }'
@@ -183,7 +190,7 @@ export const LinkBlock: BlockComponent = ({ props, block, context }) => {
       style={{ flex: '0 0 auto' }}
       dangerouslySetInnerHTML={{
         __html: (
-          ICON_PATHS[iconName] ??
+          iconOf(iconName, context.icons) ??
           ICON_PATHS.circle ?? ['<circle cx="12" cy="12" r="10"/>']
         ).join(''),
       }}
@@ -211,13 +218,13 @@ export const LinkBlock: BlockComponent = ({ props, block, context }) => {
 
   return (
     <>
-    <style>{HIT_AREA_CSS + LINK_TOUCH_CSS + (underline === 'hover' ? LINK_UNDERLINE_CSS : underline === 'none' ? LINK_PLAIN_CSS : '')}</style>
+    <style>{HIT_AREA_CSS + LINK_TOUCH_CSS + (underline === 'hover' ? LINK_UNDERLINE_CSS : underline === 'none' ? LINK_PLAIN_CSS : LINK_ALWAYS_CSS)}</style>
     <a
       id={block.id}
       data-block-id={block.id}
       data-pw-hit=""
       data-pw-touch=""
-      data-pw-ul={underline === 'hover' ? 'hover' : underline === 'none' ? 'none' : undefined}
+      data-pw-ul={underline === 'hover' ? 'hover' : underline === 'none' ? 'none' : 'always'}
       href={resolved}
       target={target}
       rel={rel}

@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { CONTROL_BORDER, ICON_PATHS, textOf, tint, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { CONTROL_BORDER, HIT_AREA_CSS, ICON_PATHS, iconOf, textOf, tint, PRESS_CSS } from '../../../lib/_shared-utils.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 import { messageOf, useAppMessages } from '@pwfabric/runtime'
@@ -82,9 +82,14 @@ export const badgeDefinition: BlockDefinition = {
 
 /** A 1px edge drawn inside the box, so variants never differ in size. */
 const edge = (width: number, color: string): string => `inset 0 0 0 ${width}px ${color}`
-/** A soft status/brand variant: a tint of its token, an ink of it, and an edge in the ink. */
+/**
+ * A soft status/brand variant: a tint of its token, an ink of it, and an edge in the ink.
+ * The ink is 35% token: at 45% a stock theme's light secondary and accent read
+ * 4.11–4.47:1 on their tint (paper, ember); at 35% every stock theme, light and
+ * dark, clears 4.5:1 (lowest 5.56, paper secondary).
+ */
 const soft = (token: string): React.CSSProperties => {
-  const ink = `color-mix(in srgb, ${token} 45%, var(--pw-color-text-on-card, var(--pw-color-text)))`
+  const ink = `color-mix(in srgb, ${token} 35%, var(--pw-color-text-on-card, var(--pw-color-text)))`
   return { backgroundColor: tint(token), color: ink, boxShadow: edge(1, ink) }
 }
 
@@ -125,7 +130,7 @@ export const BADGE_VARIANT_STYLES: Record<string, React.CSSProperties> = {
   info: soft('var(--pw-color-info)'),
 }
 
-export const BadgeBlock: BlockComponent = ({ props, block }) => {
+export const BadgeBlock: BlockComponent = ({ props, block, context }) => {
   const appWords = useAppMessages()
   const { emit } = useSurfaceEvents()
   const surfaceId = useSurfaceId()
@@ -177,7 +182,24 @@ export const BadgeBlock: BlockComponent = ({ props, block }) => {
 
   return (
     <span id={block.id} data-block-id={block.id} style={style} data-block-type="badge">
-      {iconName && (
+      {iconName && context.icons?.[iconName] ? (
+        // An icon the app draws itself (app/icons) has no mask token: drawn
+        // inline, in the badge's ink, like the set's glyph beside it would be.
+        <svg
+          width={12}
+          height={12}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          focusable="false"
+          style={{ flex: '0 0 auto' }}
+          dangerouslySetInnerHTML={{ __html: (iconOf(iconName, context.icons) ?? []).join('') }}
+        />
+      ) : iconName && (
         // The decorative leading icon is drawn with appearance.css's mask token
         // instead of inline SVG — adding/changing an icon no longer rebuilds
         // this block, and an atom can ship its own set. An unknown name falls
@@ -193,8 +215,9 @@ export const BadgeBlock: BlockComponent = ({ props, block }) => {
       {text}
       {dismissible && (
         <>
-        <style>{PRESS_CSS}</style>
+        <style>{PRESS_CSS + HIT_AREA_CSS}</style>
         <button data-pw-press=""
+          data-pw-hit=""
           type="button"
           aria-label={messageOf(appWords, 'ui.remove', '', { name: textOf(text) })}
           onClick={handleDismiss}
