@@ -69,6 +69,13 @@ export interface ButtonProps {
   readonly loading?: boolean
   /** The button's accessible name while it loads ("Saving…"), written by the app. */
   readonly loadingLabel?: string
+  /**
+   * The button's accessible name when the visible label does not say it all:
+   * an icon-only button ("Sepete ekle" for a cart icon), or one of many
+   * identical labels ("Seç" in every row → "Seç: Pazartesi"). It should
+   * contain the visible label, if there is one (WCAG 2.5.3).
+   */
+  readonly ariaLabel?: string
 }
 
 /**
@@ -292,6 +299,13 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
   // does not jump; the spinner is drawn over them. The accessible name is the
   // app's loadingLabel when it wrote one, else the label itself.
   const loadingLabel = loading ? safeRenderValue(p.loadingLabel) : ''
+  // AN ICON-ONLY BUTTON ALWAYS HAS A NAME (lab e4d: an icon-only button was
+  // announced as "button"). The app's ariaLabel; else, with no label at all,
+  // the icon's own name ("shopping-cart" → "shopping cart") as a last resort —
+  // a word in the pack's language, so the knowledge tells builders to write
+  // ariaLabel for every icon-only button.
+  const ariaLabel = safeRenderValue(p.ariaLabel)
+  const accessibleName = loadingLabel || ariaLabel || (!label && iconName ? iconName.replace(/[-_]+/g, ' ') : '')
   const content = loading ? (
     <>
       <span data-pw-btn-content="" style={{ display: 'inline-flex', alignItems: 'center', gap: 'inherit', opacity: 0 }}>
@@ -336,6 +350,7 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
           }
         }}
         aria-current={ariaCurrent}
+        aria-label={accessibleName || undefined}
       >
         {iconEl && iconPosition !== 'right' && iconEl}
         {label}
@@ -366,7 +381,7 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
       // visitor just used to press it.
       aria-busy={loading || undefined}
       aria-disabled={loading && !disabled ? true : undefined}
-      aria-label={loadingLabel || undefined}
+      aria-label={accessibleName || undefined}
     >
       {content}
     </button>
