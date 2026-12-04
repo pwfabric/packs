@@ -22,6 +22,8 @@ import { barLabelStyle } from '../atoms/lib/_shared-utils.js'
 import { RepeaterBlock } from '../atoms/blocks/data/repeater/component.js'
 import { SegmentedControlBlock } from '../atoms/blocks/form/segmented-control/component.js'
 import { ChipBlock } from '../atoms/blocks/control/chip/component.js'
+import { GridBlock, spanRules } from '../atoms/blocks/layout/grid/component.js'
+import { CardBlock } from '../atoms/blocks/container/card/component.js'
 import { applied } from '../../../tools/test-support/applied-props.js'
 
 afterEach(cleanup)
@@ -285,5 +287,74 @@ describe('8 segmented control and chip fit a long label (e5e, e1h swapped them f
     expect(span.style.whiteSpace).toBe('normal')
     expect(span.style.textOverflow).toBe('')
     expect(span.style.overflowWrap).toBe('break-word')
+  })
+})
+
+describe('7 grid spans, bento and a wide footer (e2d, b2: style.gridColumn by hand)', () => {
+  const sel = '[data-block-id="g"][data-block-type="grid"]'
+  it('a number spans from a tablet up, capped by the tracks drawn there; a phone stacks', () => {
+    const css = spanRules(sel, [{ colSpan: 3, rowSpan: 2 }, null, { colSpan: { xs: 2, md: 1 } }], { xs: 2, md: 2, lg: 4 })
+    expect(css).toContain(`@media (min-width: 1025px){${sel}>:nth-child(1 of [data-block-wrapper]){grid-column:span 3;grid-row:span 2}`)
+    expect(css).toContain(`@media (min-width: 641px) and (max-width: 1024px){${sel}>:nth-child(1 of [data-block-wrapper]){grid-column:span 2;grid-row:span 2}`)
+    expect(css).toContain(`@media (max-width: 640px){${sel}>:nth-child(3 of [data-block-wrapper]){grid-column:span 2}}`)
+    expect(css).not.toMatch(/max-width: 640px\)\{[^@]*nth-child\(1 of/)
+    expect(css).not.toContain('nth-child(2 of')
+  })
+  it('the grid writes the rules for its own children, scoped to itself', () => {
+    const out = renderToString(wrap(
+      <div data-block-wrapper="g">
+        {React.createElement(GridBlock as unknown as AnyBlock, { props: applied('grid', { columns: 4, spans: [{ colSpan: 2, rowSpan: 2 }] }), block: { id: 'g', type: 'grid', props: { columns: 4 }, layout: {} }, context: { interactionMode: 'live' } })}
+      </div>,
+    ))
+    expect(out).toContain('nth-child(1 of [data-block-wrapper]){grid-column:span 2;grid-row:span 2}')
+    expect(MANIFEST('layout/grid').definition.props.some((p: { name: string }) => p.name === 'spans')).toBe(true)
+  })
+  it('patterns bento and footer-wide place spans, never style.gridColumn', () => {
+    const bento = PATTERN('bento')
+    const grid = bento.snippet.children.find((c: { type: string }) => c.type === 'grid')
+    expect(grid.props.columns).toBe(4)
+    expect(grid.props.spans[0]).toEqual({ colSpan: 2, rowSpan: 2 })
+    expect(grid.children).toHaveLength(6)
+    const foot = PATTERN('footer-wide')
+    expect(foot.snippet.children[0].props.columns).toBe(5)
+    expect(foot.snippet.children[0].children).toHaveLength(5)
+    expect(JSON.stringify([bento.snippet, foot.snippet])).not.toMatch(/gridColumn|gridRow/)
+  })
+})
+
+describe('11 pattern bugs', () => {
+  it('layout-docs: the content row stacks on a phone and stretches the main column (e1f)', () => {
+    const docs = PATTERN('layout-docs')
+    const content = docs.snippet.children.find((c: { id: string }) => c.id === '{{ID}}-content')
+    // A row stacks into a column on a phone (the row stacking law; no keepRow),
+    // and stretch makes that column's children, the main column included, as
+    // wide as the screen: align start shrank it to its content and clipped code.
+    expect(content.props.direction).toBe('row')
+    expect(content.props.keepRow).toBeUndefined()
+    expect(content.props.align).toBe('stretch')
+    // The sidebar keeps its own top alignment beside the page (sticky).
+    expect(content.children[0].style.alignSelf).toEqual({ xs: 'stretch', md: 'start' })
+  })
+  it('shell-none-flow has its empty main node (MAIN is filled by shape, like every shell)', () => {
+    const shell = PATTERN('shell-none-flow')
+    const main = shell.snippet.children.find((c: { id: string }) => c.id === '{{ID}}-content').children[0]
+    expect(main.id).toBe('{{ID}}-main')
+    expect(main.children).toEqual([])
+  })
+})
+
+describe('12 card selected (b10 could not show a chosen card)', () => {
+  it('a bound selected draws a brand edge and tint and keeps the card size', () => {
+    const out = html(CardBlock, 'card', { selected: '{{x}}' === '' ? false : true, shadow: 'none' })
+    expect(out).toContain('box-shadow:inset 0 0 0 2px var(--pw-color-primary-ink, var(--pw-color-primary))')
+    expect(out).toContain('data-pw-selected=""')
+    expect(out).toContain('background-color:color-mix(in srgb, var(--pw-color-primary) 8%, var(--pw-color-card))')
+    const plain = html(CardBlock, 'card', {})
+    expect(plain).not.toContain('data-pw-selected')
+  })
+  it('a linked card that is selected says aria-current', () => {
+    const out = html(CardBlock, 'card', { selected: true, href: '/plan/pro' })
+    expect(out).toMatch(/<a [^>]*aria-current="true"/)
+    expect(MANIFEST('container/card').definition.props.find((p: { name: string }) => p.name === 'selected').bindable).toBe(true)
   })
 })
