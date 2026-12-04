@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { safeRenderValue, safeHref, ICON_PATHS, iconOf, type AppIcons, listOf, PRESS_CSS, BOTTOM_BAR_SCROLL_CSS, SKIP_LINK_CSS, skipTargetOf, textOf } from '../../../lib/_shared-utils.js'
+import { safeRenderValue, safeHref, ICON_PATHS, iconOf, type AppIcons, listOf, PRESS_CSS, BOTTOM_BAR_SCROLL_CSS, SKIP_LINK_CSS, skipTargetOf, textOf, BAR_SLOT_FIT, barLabelStyle } from '../../../lib/_shared-utils.js'
 import {
   AccountAvatar,
   AccountControl,
@@ -281,6 +281,7 @@ function AppRailAsBottomBar({
     zIndex: 'var(--pw-z-sticky, 150)' as unknown as number,
   }
   const itemStyle = (state: 'page' | 'section' | null): React.CSSProperties => ({
+    ...BAR_SLOT_FIT,
     flex: '1 1 0',
     display: 'flex',
     flexDirection: 'column',
@@ -322,7 +323,7 @@ function AppRailAsBottomBar({
                   <RailIcon name={item.icon} icons={icons} />
                 </span>
               ) : null}
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>
+              <span data-pw-bar-label="" style={barLabelStyle(safeRenderValue(item.label))}>
                 {safeRenderValue(item.label)}
               </span>
             </>
@@ -362,7 +363,7 @@ function AppRailAsBottomBar({
                   }}
                 >
                   {state.signedIn ? <AccountAvatar account={state.account} size={22} /> : <RailIcon name="log-in" icons={icons} />}
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>
+                  <span data-pw-bar-label="" style={barLabelStyle(state.signedIn ? accountLabel || firstWord(state.label) : state.label)}>
                     {state.signedIn ? accountLabel || firstWord(state.label) : state.label}
                   </span>
                 </button>

@@ -1097,3 +1097,38 @@ export function gradientOf(v: unknown): string | undefined {
 export function searchFold(s: string): string {
   return s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i')
 }
+
+/**
+ * A PHONE BAR'S LABEL FITS ITS SLOT; IT IS NEVER CUT SILENTLY.
+ *
+ * A bar of five slots gives a label about 70px at 390px, and a one-line
+ * ellipsis cut "Öğretmenler" (lab e1i: the builder renamed it "Öğretmen").
+ * The label now steps its size down with its longest word (the slot is a
+ * size container: the size is the slot's width over the word's length, never
+ * above the theme's xs step, never below 10px), and a word still too long
+ * hyphenates onto a second line in the document's language. Two lines of 10px
+ * fit the 60px bar beside its icon.
+ *
+ * `slotStyle` goes on the slot (the link or button), `labelStyle(label)` on
+ * the label's own element.
+ */
+export const BAR_SLOT_FIT: React.CSSProperties = { containerType: 'inline-size' }
+export function barLabelStyle(label: string): React.CSSProperties {
+  const longest = label.split(/\s+/).reduce((n, w) => Math.max(n, [...w].length), 0)
+  // ~0.6em per letter of a UI sans at weight 400–600.
+  const fit = longest > 0 ? `calc(100cqi / ${(longest * 0.6).toFixed(2)})` : 'var(--pw-font-size-xs, 12px)'
+  return {
+    maxWidth: '100%',
+    fontSize: `max(10px, min(var(--pw-font-size-xs, 12px), ${fit}))`,
+    lineHeight: 1.1,
+    whiteSpace: 'normal',
+    overflowWrap: 'anywhere',
+    hyphens: 'auto',
+    WebkitHyphens: 'auto',
+    textAlign: 'center',
+    display: '-webkit-box',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: 2,
+    overflow: 'hidden',
+  }
+}

@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { safeRenderValue, safeHref, ICON_PATHS, iconOf, type AppIcons, listOf, PRESS_CSS, BOTTOM_BAR_SCROLL_CSS } from '../../../lib/_shared-utils.js'
+import { safeRenderValue, safeHref, ICON_PATHS, iconOf, type AppIcons, listOf, PRESS_CSS, BOTTOM_BAR_SCROLL_CSS, BAR_SLOT_FIT, barLabelStyle } from '../../../lib/_shared-utils.js'
 import {
   AccountAvatar,
   AccountControl,
@@ -164,6 +164,7 @@ export const BottomBarBlock: BlockComponent = ({ props, block, context }) => {
   }
 
   const itemStyle = (state: 'page' | 'section' | null): React.CSSProperties => ({
+    ...BAR_SLOT_FIT,
     flex: '1 1 0',
     display: 'flex',
     flexDirection: 'column',
@@ -203,14 +204,7 @@ export const BottomBarBlock: BlockComponent = ({ props, block, context }) => {
                   <BarIcon name={item.icon} icons={context.icons} />
                 </span>
               ) : null}
-              <span
-                style={{
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                  maxWidth: '100%',
-                }}
-              >
+              <span data-pw-bar-label="" style={barLabelStyle(safeRenderValue(item.label))}>
                 {safeRenderValue(item.label)}
               </span>
             </>
@@ -260,7 +254,7 @@ export const BottomBarBlock: BlockComponent = ({ props, block, context }) => {
                   }}
                 >
                   {state.signedIn ? <AccountAvatar account={state.account} size={22} /> : <BarIcon name="log-in" icons={context.icons} />}
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>
+                  <span data-pw-bar-label="" style={barLabelStyle(state.signedIn ? accountLabel || firstWord(state.label) : state.label)}>
                     {state.signedIn ? accountLabel || firstWord(state.label) : state.label}
                   </span>
                 </button>
