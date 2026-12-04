@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { cssUnit, safeHref, type CSSUnit, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { cssUnit, safeHref, type CSSUnit, PRESS_CSS, turkishSoftHyphens } from '../../../lib/_shared-utils.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 import { messageOf, useAppMessages } from '@pwfabric/runtime'
@@ -493,11 +493,11 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
         }
       }}
     >
-      {secondaryLabel}
+      {turkishSoftHyphens(secondaryLabel, context?.locale)}
     </a>
   ) : (
     <button data-pw-press="" id={secondaryId} type="button" style={secondaryStyle} disabled={submitting} onClick={pressSecondary}>
-      {secondaryLabel}
+      {turkishSoftHyphens(secondaryLabel, context?.locale)}
     </button>
   )
 
@@ -634,7 +634,7 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
               />
             </>
           )}
-          {submitLabel}
+          {turkishSoftHyphens(submitLabel, context?.locale)}
         </button>
         )}
         {(props as unknown as FormProps).showReset &&
@@ -643,7 +643,7 @@ export const FormBlock: BlockComponent = ({ props, children, block, context }) =
             <input type="reset" style={resetStyle} />
           ) : (
             <button data-pw-press="" type="reset" style={resetStyle}>
-              {resetLabel}
+              {turkishSoftHyphens(resetLabel, context?.locale)}
             </button>
           ))}
       </div>

@@ -2,7 +2,7 @@ import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
-import { safeRenderValue, gradientCSS, langOf, safeHref } from '../../../lib/_shared-utils.js'
+import { safeRenderValue, gradientCSS, langOf, safeHref, turkishSoftHyphens } from '../../../lib/_shared-utils.js'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 
 /** A heading's link reads as the heading; the underline comes on hover and focus. */
@@ -243,7 +243,9 @@ export const HeadingBlock: BlockComponent = ({ props, block, context }) => {
       : {}),
   }
 
-  const content = p.rich ? renderRichText(p.text) : safeRenderValue(p.text)
+  // A Turkish heading carries its syllable breaks (turkishSoftHyphens): the
+  // browser has no Turkish hyphenation dictionary to find them.
+  const content = p.rich ? renderRichText(p.text) : turkishSoftHyphens(safeRenderValue(p.text), langOf(p.lang) ?? context?.locale)
   const safe = safeHref(typeof p.href === 'string' && p.href.trim() ? p.href.trim() : undefined)
   const target = safe && safe !== '#' ? safe : undefined
   // An `href` prop reaches the block already in the router's form: the host

@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { HIT_AREA_CSS, ICON_PATHS, iconOf, MOTION, inkOn, safeHref, safeRenderValue, transitionOf } from '../../../lib/_shared-utils.js'
+import { HIT_AREA_CSS, ICON_PATHS, iconOf, MOTION, inkOn, safeHref, safeRenderValue, transitionOf, turkishSoftHyphens } from '../../../lib/_shared-utils.js'
 
 /**
  * Buttons are 30–43px tall (large measured 41–43 with a short line height). On
@@ -272,6 +272,8 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
   // Unset means hidden: a "Button" placeholder reached visitors.
   const label = safeRenderValue(p.label)
   if (!label && !iconName) return null
+  // A Turkish label carries its syllable breaks, so a long word wraps at one.
+  const shownLabel = turkishSoftHyphens(label, context.locale)
 
   const iconEl = iconName ? (
     <svg
@@ -310,7 +312,7 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
     <>
       <span data-pw-btn-content="" style={{ display: 'inline-flex', alignItems: 'center', gap: 'inherit', opacity: 0 }}>
         {iconEl && iconPosition !== 'right' && iconEl}
-        {label}
+        {shownLabel}
         {iconEl && iconPosition === 'right' && iconEl}
       </span>
       <span data-pw-btn-spinner="" aria-hidden="true" />
@@ -318,7 +320,7 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
   ) : (
     <>
       {iconEl && iconPosition !== 'right' && iconEl}
-      {label}
+      {shownLabel}
       {iconEl && iconPosition === 'right' && iconEl}
     </>
   )
@@ -353,7 +355,7 @@ export const ButtonBlock: BlockComponent = ({ props, block, context }) => {
         aria-label={accessibleName || undefined}
       >
         {iconEl && iconPosition !== 'right' && iconEl}
-        {label}
+        {shownLabel}
         {iconEl && iconPosition === 'right' && iconEl}
       </a>
       </>

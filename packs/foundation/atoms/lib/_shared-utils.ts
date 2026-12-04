@@ -1132,3 +1132,37 @@ export function barLabelStyle(label: string): React.CSSProperties {
     overflow: 'hidden',
   }
 }
+
+const TR_VOWELS = new Set([...'aeıioöuüâîûAEIİOÖUÜÂÎÛ'])
+const LETTER = /\p{L}/u
+
+/**
+ * TURKISH SYLLABLE BREAKS, WRITTEN IN. `hyphens: auto` needs the browser's
+ * hyphenation dictionary for the language, and desktop Chrome has none for
+ * Turkish (measured: tr breaks were identical with hyphens auto and none, so a
+ * long word still broke mid-syllable: "Bulaşıkçılarımı/z"). Turkish syllables
+ * follow a fixed rule, so for a Turkish text each word of 8+ letters gets a
+ * soft hyphen (U+00AD) at its syllable boundaries: one consonant between two
+ * vowels starts the next syllable (ko-şu), of two or more the last one does
+ * (değ-iş… → de-ğiş-lik); two vowels meet at a boundary (sa-at). No break
+ * leaves fewer than three letters on either side. A soft hyphen draws a hyphen
+ * only where the line breaks there, and is not read aloud. Other languages
+ * are returned unchanged (their `hyphens: auto` dictionaries work).
+ */
+export function turkishSoftHyphens(text: string, lang: string | undefined): string {
+  if (!lang || !/^tr\b/i.test(lang) || text.length < 8) return text
+  return text.replace(/\p{L}{8,}/gu, (word) => {
+    const chars = [...word]
+    const vowels: number[] = []
+    chars.forEach((c, i) => { if (TR_VOWELS.has(c)) vowels.push(i) })
+    const cuts = new Set<number>()
+    for (let k = 1; k < vowels.length; k++) {
+      const a = vowels[k - 1]!
+      const b = vowels[k]!
+      const cut = b - a - 1 === 0 ? b : b - 1
+      if (cut >= 3 && chars.length - cut >= 3) cuts.add(cut)
+    }
+    if (cuts.size === 0 || !chars.every((c) => LETTER.test(c))) return word
+    return chars.map((c, i) => (cuts.has(i) ? '­' + c : c)).join('')
+  })
+}

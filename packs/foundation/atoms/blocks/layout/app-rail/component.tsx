@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { safeRenderValue, safeHref, ICON_PATHS, iconOf, type AppIcons, listOf, PRESS_CSS, BOTTOM_BAR_SCROLL_CSS, SKIP_LINK_CSS, skipTargetOf, textOf, BAR_SLOT_FIT, barLabelStyle } from '../../../lib/_shared-utils.js'
+import { safeRenderValue, safeHref, ICON_PATHS, iconOf, type AppIcons, listOf, PRESS_CSS, BOTTOM_BAR_SCROLL_CSS, SKIP_LINK_CSS, skipTargetOf, textOf, BAR_SLOT_FIT, barLabelStyle, turkishSoftHyphens } from '../../../lib/_shared-utils.js'
 import {
   AccountAvatar,
   AccountControl,
@@ -250,7 +250,10 @@ function AppRailAsBottomBar({
   block,
   lead,
   icons,
+  locale,
 }: {
+  /** The app's locale: a Turkish label carries its syllable breaks. */
+  locale: string | undefined
   /** Drawn first, before the bar's destinations: the skip link. */
   lead?: React.ReactNode
   /** The app's own icons (`context.icons`), read before the set. */
@@ -324,7 +327,7 @@ function AppRailAsBottomBar({
                 </span>
               ) : null}
               <span data-pw-bar-label="" style={barLabelStyle(safeRenderValue(item.label))}>
-                {safeRenderValue(item.label)}
+                {turkishSoftHyphens(safeRenderValue(item.label), locale)}
               </span>
             </>
           )
@@ -364,7 +367,7 @@ function AppRailAsBottomBar({
                 >
                   {state.signedIn ? <AccountAvatar account={state.account} size={22} /> : <RailIcon name="log-in" icons={icons} />}
                   <span data-pw-bar-label="" style={barLabelStyle(state.signedIn ? accountLabel || firstWord(state.label) : state.label)}>
-                    {state.signedIn ? accountLabel || firstWord(state.label) : state.label}
+                    {turkishSoftHyphens(state.signedIn ? accountLabel || firstWord(state.label) : state.label, locale)}
                   </span>
                 </button>
               )
@@ -408,6 +411,7 @@ export const AppRailBlock: BlockComponent = ({ props, block, context }) => {
       <AppRailAsBottomBar
         lead={skipEl}
         icons={context.icons}
+        locale={context?.locale}
         items={[...items, ...footerItems]}
         activeHref={activeHref}
         appRoot={appRoot}

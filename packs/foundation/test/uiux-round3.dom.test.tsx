@@ -18,7 +18,7 @@ import { HeadingBlock } from '../atoms/blocks/text/heading/component.js'
 import { ProseBlock } from '../atoms/blocks/text/prose/component.js'
 import { AppRailBlock } from '../atoms/blocks/layout/app-rail/component.js'
 import { BottomBarBlock } from '../atoms/blocks/layout/bottom-bar/component.js'
-import { barLabelStyle } from '../atoms/lib/_shared-utils.js'
+import { barLabelStyle, turkishSoftHyphens } from '../atoms/lib/_shared-utils.js'
 import { RepeaterBlock } from '../atoms/blocks/data/repeater/component.js'
 import { SegmentedControlBlock } from '../atoms/blocks/form/segmented-control/component.js'
 import { ChipBlock } from '../atoms/blocks/control/chip/component.js'
@@ -356,5 +356,32 @@ describe('12 card selected (b10 could not show a chosen card)', () => {
     const out = html(CardBlock, 'card', { selected: true, href: '/plan/pro' })
     expect(out).toMatch(/<a [^>]*aria-current="true"/)
     expect(MANIFEST('container/card').definition.props.find((p: { name: string }) => p.name === 'selected').bindable).toBe(true)
+  })
+})
+
+describe('5b Turkish syllable breaks written in (desktop Chrome has no tr hyphenation dictionary)', () => {
+  const show = (t: string) => t.replace(/­/g, '-')
+  it('words of 8+ letters get soft hyphens at Turkish syllable boundaries, 3+ letters each side', () => {
+    expect(show(turkishSoftHyphens('Koşucularımızdan', 'tr-TR'))).toBe('Koşu-cu-la-rı-mız-dan')
+    expect(show(turkishSoftHyphens('değişikliğimizdir', 'tr'))).toBe('deği-şik-li-ği-miz-dir')
+    expect(show(turkishSoftHyphens('Bulaşık makinesi', 'tr'))).toBe('Bulaşık maki-nesi')
+    expect(show(turkishSoftHyphens('Öğretmenler', 'tr'))).toBe('Öğret-men-ler')
+  })
+  it('other languages and short words are unchanged; a letter run between marks is its own word', () => {
+    expect(turkishSoftHyphens('Internationalization', 'en')).toBe('Internationalization')
+    expect(turkishSoftHyphens('Koşucularımızdan', undefined)).toBe('Koşucularımızdan')
+    expect(turkishSoftHyphens('Ev', 'tr')).toBe('Ev')
+    expect(show(turkishSoftHyphens("İstanbul'dakiler", 'tr'))).toBe("İstan-bul'dakiler")
+  })
+  it('a heading in a Turkish app carries them; its text reads the same', () => {
+    const c = dom(HeadingBlock, 'heading', { text: 'Koşucularımızdan', level: 'h1' }, { locale: 'tr-TR' })
+    const h = c.querySelector('h1')!
+    expect(h.textContent).toContain('­')
+    expect(h.textContent!.replace(/­/g, '')).toBe('Koşucularımızdan')
+    expect(dom(HeadingBlock, 'heading', { text: 'Koşucularımızdan', level: 'h1' }, { locale: 'en' }).querySelector('h1')!.textContent).toBe('Koşucularımızdan')
+  })
+  it('a phone bar label in a Turkish app carries them', () => {
+    const c = dom(BottomBarBlock, 'bottom-bar', { items: [{ label: 'Öğretmenler', href: '/o', icon: 'users' }] }, { locale: 'tr' })
+    expect(c.querySelector('[data-pw-bar-label]')!.textContent).toBe('Öğ­ret­men­ler'.replace('Öğ­ret', 'Öğret'))
   })
 })

@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { HIT_AREA_CSS, CONTROL_BORDER, MOTION, controlLabelStyle, safeRenderValue, listOf, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { HIT_AREA_CSS, CONTROL_BORDER, MOTION, controlLabelStyle, safeRenderValue, listOf, PRESS_CSS, turkishSoftHyphens } from '../../../lib/_shared-utils.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 
@@ -101,7 +101,7 @@ function asBoolean(v: string): boolean | string {
   return v
 }
 
-export const SegmentedControlBlock: BlockComponent = ({ props, block }) => {
+export const SegmentedControlBlock: BlockComponent = ({ props, block, context }) => {
   const { emit } = useSurfaceEvents()
   const surfaceId = useSurfaceId()
 
@@ -386,7 +386,7 @@ export const SegmentedControlBlock: BlockComponent = ({ props, block }) => {
                   }}
                 />
               ) : null}
-              {safeRenderValue(opt.label)}
+              {turkishSoftHyphens(safeRenderValue(opt.label), context?.locale)}
             </button>
           )
         })}

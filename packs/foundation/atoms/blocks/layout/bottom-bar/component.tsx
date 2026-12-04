@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { safeRenderValue, safeHref, ICON_PATHS, iconOf, type AppIcons, listOf, PRESS_CSS, BOTTOM_BAR_SCROLL_CSS, BAR_SLOT_FIT, barLabelStyle } from '../../../lib/_shared-utils.js'
+import { safeRenderValue, safeHref, ICON_PATHS, iconOf, type AppIcons, listOf, PRESS_CSS, BOTTOM_BAR_SCROLL_CSS, BAR_SLOT_FIT, barLabelStyle, turkishSoftHyphens } from '../../../lib/_shared-utils.js'
 import {
   AccountAvatar,
   AccountControl,
@@ -134,6 +134,7 @@ export const BottomBarBlock: BlockComponent = ({ props, block, context }) => {
   const activeHref = props.activeHref as string | undefined
   // The app's root under a base path ("/shop/") is active only on its own page.
   const appRoot = typeof context?.appHref === 'function' ? context.appHref('/') : undefined
+  const locale = context?.locale
   const fixed = p.position !== 'static'
   const height = p.height
   // The wrapper is the element a shell hides from md up: the height is
@@ -205,7 +206,7 @@ export const BottomBarBlock: BlockComponent = ({ props, block, context }) => {
                 </span>
               ) : null}
               <span data-pw-bar-label="" style={barLabelStyle(safeRenderValue(item.label))}>
-                {safeRenderValue(item.label)}
+                {turkishSoftHyphens(safeRenderValue(item.label), locale)}
               </span>
             </>
           )
@@ -255,7 +256,7 @@ export const BottomBarBlock: BlockComponent = ({ props, block, context }) => {
                 >
                   {state.signedIn ? <AccountAvatar account={state.account} size={22} /> : <BarIcon name="log-in" icons={context.icons} />}
                   <span data-pw-bar-label="" style={barLabelStyle(state.signedIn ? accountLabel || firstWord(state.label) : state.label)}>
-                    {state.signedIn ? accountLabel || firstWord(state.label) : state.label}
+                    {turkishSoftHyphens(state.signedIn ? accountLabel || firstWord(state.label) : state.label, locale)}
                   </span>
                 </button>
               )
