@@ -2,7 +2,7 @@ import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
 import { SURFACE_EVENTS } from '@pwfabric/contracts'
-import { safeRenderValue, gradientCSS, langOf, safeHref, turkishSoftHyphens } from '../../../lib/_shared-utils.js'
+import { safeRenderValue, gradientCSS, langOf, safeHref } from '../../../lib/_shared-utils.js'
 import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
 
 /** A heading's link reads as the heading; the underline comes on hover and focus. */
@@ -205,19 +205,25 @@ export const HeadingBlock: BlockComponent = ({ props, block, context }) => {
     // fit on its own line; min-width 0 lets a heading in a flex row (the
     // accent bar) shrink so the break can happen. Font sizes are unchanged.
     overflowWrap: 'anywhere',
-    // A LONG WORD BREAKS AT A SYLLABLE, WITH A HYPHEN, before it breaks
-    // anywhere (lab: "değişikli/ği", "Koşucula/rı", "Bulaşı/k" at 390px). The
-    // dictionary is the document's language (`<html lang>`, the app's locale)
-    // or the heading's own `lang`; only words of 8+ letters are hyphenated,
-    // so a heading of short words wraps as before. overflow-wrap stays the
-    // last resort for a word with no hyphenation point.
-    hyphens: 'auto',
-    WebkitHyphens: 'auto',
-    ['hyphenateLimitChars' as string]: '8 4 3',
+    // A HEADING DOES NOT HYPHENATE. Hyphenation fills lines, so it also broke
+    // words that would have fit on the next line ("haf-talık", "etkinlik-ler",
+    // "seçe-ceğinizden" at 390px), and blind judges marked every such phone
+    // page down (lab 2026-12-04, design-it-yourself lost phone 1–9). Instead the
+    // size steps down until the longest word fits the phone's width (below);
+    // overflow-wrap stays the last resort.
+    hyphens: 'manual',
+    WebkitHyphens: 'manual',
     minWidth: 0,
     ...(uppercase ? { textTransform: 'uppercase', letterSpacing: '0.04em' } : {}),
   }
 
+  // THE LONGEST WORD FITS A PHONE. h1–h3 step down so their longest word fits
+  // the viewport less 2rem of page padding (~0.62em per letter of a display
+  // face), floored at 18px; on a desktop the theme size wins (min of the two).
+  const longest = p.rich ? 0 : safeRenderValue(p.text).split(/\s+/).reduce((n, w) => Math.max(n, [...w].length), 0)
+  const fitWord = longest >= 8 && (level === 'h1' || level === 'h2' || level === 'h3')
+    ? `max(18px, calc((100vw - 2rem) / ${(longest * 0.62).toFixed(2)}))`
+    : null
   const gradientStyle = gradientCSS(p.gradient)
   // Merge order: headingSizeMap → baseStyle → gradientStyle → block.style (block overrides win)
   const style: React.CSSProperties = {
@@ -226,6 +232,8 @@ export const HeadingBlock: BlockComponent = ({ props, block, context }) => {
     ...(gradientStyle ?? {}),
     // Layer 4: block-level style overrides
     ...block.style,
+    // The word fit wraps whatever size won, the block's own included.
+    ...(fitWord ? { fontSize: `min(${String((block.style as React.CSSProperties | undefined)?.fontSize ?? headingSizeMap[level]?.fontSize ?? '1em')}, ${fitWord})` } : {}),
     // Visually hidden, still read (the clip pattern): wins over block.style.
     ...(p.srOnly === true
       ? {
@@ -243,9 +251,8 @@ export const HeadingBlock: BlockComponent = ({ props, block, context }) => {
       : {}),
   }
 
-  // A Turkish heading carries its syllable breaks (turkishSoftHyphens): the
-  // browser has no Turkish hyphenation dictionary to find them.
-  const content = p.rich ? renderRichText(p.text) : turkishSoftHyphens(safeRenderValue(p.text), langOf(p.lang) ?? context?.locale)
+  // No soft hyphens in a heading: see `hyphens` above.
+  const content = p.rich ? renderRichText(p.text) : safeRenderValue(p.text)
   const safe = safeHref(typeof p.href === 'string' && p.href.trim() ? p.href.trim() : undefined)
   const target = safe && safe !== '#' ? safe : undefined
   // An `href` prop reaches the block already in the router's form: the host

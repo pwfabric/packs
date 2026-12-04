@@ -798,7 +798,7 @@ export const ProseBlock: BlockComponent = ({ props, block, context }) => {
 [data-prose-id="${proseId}"] pre { background: var(--pw-color-code-surface, var(--pw-color-card)); color: var(--pw-color-code-text, var(--pw-color-text)); padding: var(--pw-space-md); border-radius: var(--pw-prose-code-block-radius, var(--pw-border-radius-lg)); overflow-x: auto; margin: var(--pw-prose-code-block-space-above, 0px) 0 var(--pw-prose-code-block-space-below, var(--pw-space-md)); line-height: var(--pw-prose-code-block-line-height, inherit); border: 1px solid var(--pw-color-code-border, var(--pw-color-border)); }
 [data-prose-id="${proseId}"] pre code { display: block; background: none; padding: 0; border: none; border-radius: 0; font-size: var(--pw-font-size-sm); line-height: var(--pw-prose-code-block-line-height, inherit); }
 [data-prose-id="${proseId}"] :is(h1, h2, h3, h4, h5, h6) code { font-size: inherit; }
-[data-prose-id="${proseId}"] :is(h1, h2, h3, h4) { hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 8 4 3; }
+[data-prose-id="${proseId}"] :is(h1, h2, h3, h4) { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: anywhere; }
 [data-prose-id="${proseId}"] [data-pw-prose-table] { max-width: 100%; overflow-x: auto; margin: 0 0 var(--pw-space-md); }
 [data-prose-id="${proseId}"] [data-pw-prose-table] > table { margin: 0; }
 [data-prose-id="${proseId}"] [data-pw-prose-anchor] { margin-inline-start: 0.4em; color: var(--pw-color-text-muted); text-decoration: none; opacity: 0; }

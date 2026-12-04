@@ -173,24 +173,30 @@ describe('3 icon-only button: always an accessible name (e4d)', () => {
   })
 })
 
-describe('5 headings: long Turkish words hyphenate before they break (F35, 4 sightings)', () => {
-  it('a heading hyphenates long words in the document language; overflow-wrap stays the last resort', () => {
-    const c = dom(HeadingBlock, 'heading', { text: 'Bulaşık makinesi değişikliği', level: 'h2' })
+describe('5 headings: long words fit the phone instead of hyphenating (F35; lab 2026-12-04 phone 1–9)', () => {
+  it('a heading does not hyphenate; overflow-wrap stays the last resort', () => {
+    const c = dom(HeadingBlock, 'heading', { text: 'Bulaşık makinesi değişikliği', level: 'h2' }, { locale: 'tr-TR' })
     const h = c.querySelector<HTMLElement>('h2')!
-    expect(h.style.hyphens).toBe('auto')
+    expect(h.style.hyphens).toBe('manual')
     expect(h.style.overflowWrap).toBe('anywhere')
-    expect(html(HeadingBlock, 'heading', { text: 'Koşucuları', level: 'h1' })).toContain('hyphenate-limit-chars:8 4 3')
-    // The heading's own language, when it differs from the page's, picks the dictionary.
+    expect(h.textContent).not.toContain('­')
     expect(dom(HeadingBlock, 'heading', { text: 'Rennwagen', level: 'h2', lang: 'de' }).querySelector('h2')!.getAttribute('lang')).toBe('de')
   })
-  it('h1–h3 are fluid on a phone and keep the theme size on a desktop (min of the two)', () => {
-    const out = html(HeadingBlock, 'heading', { text: 'Koşucuları', level: 'h1' })
-    expect(out).toContain('font-size:min(var(--pw-font-size-h1, var(--pw-font-size-4xl, 36px)), var(--pw-font-size-h1-fluid, calc(1.25rem + 6vw)))')
-    expect(html(HeadingBlock, 'heading', { text: 'x', level: 'h2' })).toContain('var(--pw-font-size-h2-fluid, calc(1.125rem + 4.5vw))')
-    expect(html(HeadingBlock, 'heading', { text: 'x', level: 'h4' })).toContain('font-size:var(--pw-font-size-h4, var(--pw-font-size-xl, 20px))')
+  it('h1–h3 step down so the longest word fits the phone; the theme size wins on a desktop', () => {
+    const out = html(HeadingBlock, 'heading', { text: 'Haftalık etkinlikler', level: 'h1' })
+    expect(out).toContain('max(18px, calc((100vw - 2rem) / 6.82))')
+    expect(out).toContain('var(--pw-font-size-h1-fluid, calc(1.25rem + 6vw))')
+    expect(html(HeadingBlock, 'heading', { text: 'Kısa söz', level: 'h1' })).not.toContain('100vw - 2rem')
+    expect(html(HeadingBlock, 'heading', { text: 'Değişikliklerimiz', level: 'h4' })).toContain('font-size:var(--pw-font-size-h4, var(--pw-font-size-xl, 20px))')
   })
-  it('prose headings hyphenate too', () => {
-    expect(html(ProseBlock, 'prose', { content: '## Değişikliğimizdir' })).toMatch(/:is\(h1, h2, h3, h4\) \{ hyphens: auto;/)
+  it("the block's own size is wrapped too", () => {
+    const H = HeadingBlock as unknown as React.FC<Record<string, unknown>>
+    const props = { text: 'Seçeceğinizden', level: 'h2' }
+    const out = renderToString(wrap(<H props={applied('heading', props)} block={{ id: 'b', type: 'heading', props, layout: {}, style: { fontSize: 'var(--pw-font-size-5xl)' } }} context={{ interactionMode: 'live' }} />))
+    expect(out).toContain('min(var(--pw-font-size-5xl), max(18px, calc((100vw - 2rem) / 8.68)))')
+  })
+  it('prose headings do not hyphenate either', () => {
+    expect(html(ProseBlock, 'prose', { content: '## Değişikliğimizdir' })).toMatch(/:is\(h1, h2, h3, h4\) \{ hyphens: manual;/)
   })
 })
 
@@ -373,12 +379,9 @@ describe('5b Turkish syllable breaks written in (desktop Chrome has no tr hyphen
     expect(turkishSoftHyphens('Ev', 'tr')).toBe('Ev')
     expect(show(turkishSoftHyphens("İstanbul'dakiler", 'tr'))).toBe("İstan-bul'dakiler")
   })
-  it('a heading in a Turkish app carries them; its text reads the same', () => {
+  it('a heading carries none: it fits its longest word instead', () => {
     const c = dom(HeadingBlock, 'heading', { text: 'Koşucularımızdan', level: 'h1' }, { locale: 'tr-TR' })
-    const h = c.querySelector('h1')!
-    expect(h.textContent).toContain('­')
-    expect(h.textContent!.replace(/­/g, '')).toBe('Koşucularımızdan')
-    expect(dom(HeadingBlock, 'heading', { text: 'Koşucularımızdan', level: 'h1' }, { locale: 'en' }).querySelector('h1')!.textContent).toBe('Koşucularımızdan')
+    expect(c.querySelector('h1')!.textContent).toBe('Koşucularımızdan')
   })
   it('a phone bar label in a Turkish app carries them', () => {
     const c = dom(BottomBarBlock, 'bottom-bar', { items: [{ label: 'Öğretmenler', href: '/o', icon: 'users' }] }, { locale: 'tr' })

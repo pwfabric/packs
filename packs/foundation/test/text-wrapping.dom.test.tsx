@@ -94,7 +94,9 @@ describe('-4 — a long single word breaks instead of overflowing', () => {
   })
   it('the heading font size is still the theme h1 / 4xl token (capped on a phone since round 3)', () => {
     const out = renderToString(el(HeadingBlock, 'h', 'heading', { text: 'Neighbourhoods', level: 1 }))
-    expect(out).toContain('font-size:min(var(--pw-font-size-h1, var(--pw-font-size-4xl, 36px)), ')
+    expect(out).toContain('min(var(--pw-font-size-h1, var(--pw-font-size-4xl, 36px)), ')
+    // a word of 8+ letters also caps the size so it fits a phone (lab 2026-12-04)
+    expect(out).toContain('max(18px, calc((100vw - 2rem) / 8.68))')
   })
   it('the accent-bar heading (a flex child) carries the same rule', () => {
     const root = mount(el(HeadingBlock, 'h', 'heading', { text: 'Neighbourhoods', level: 1, accentBar: true }))
