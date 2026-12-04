@@ -20,6 +20,8 @@ import { AppRailBlock } from '../atoms/blocks/layout/app-rail/component.js'
 import { BottomBarBlock } from '../atoms/blocks/layout/bottom-bar/component.js'
 import { barLabelStyle } from '../atoms/lib/_shared-utils.js'
 import { RepeaterBlock } from '../atoms/blocks/data/repeater/component.js'
+import { SegmentedControlBlock } from '../atoms/blocks/form/segmented-control/component.js'
+import { ChipBlock } from '../atoms/blocks/control/chip/component.js'
 import { applied } from '../../../tools/test-support/applied-props.js'
 
 afterEach(cleanup)
@@ -264,5 +266,24 @@ describe('6 repeater', () => {
     const tpl = html(RepeaterBlock, 'repeater', { columns: 3, gap: 24 }, {}, <div>a</div>)
     expect(tpl).toContain('calc((100% - 2 * 24px) / 3)')
     expect(html(RepeaterBlock, 'repeater', { items })).toContain('grid-template-columns:repeat(auto-fill, minmax(min(100%, 100%), 1fr))')
+  })
+})
+
+describe('8 segmented control and chip fit a long label (e5e, e1h swapped them for a select)', () => {
+  it('a pill is never wider than its row and its label wraps and hyphenates', () => {
+    const c = dom(SegmentedControlBlock, 'segmented-control', { label: 'Sınıf', options: [{ value: 'a', label: 'Ortaöğretimdekiler' }, { value: 'b', label: 'Tümü' }], value: 'a' })
+    for (const b of c.querySelectorAll<HTMLButtonElement>('[role="radio"]')) {
+      expect(b.style.whiteSpace).toBe('normal')
+      expect(b.style.maxWidth).toBe('100%')
+      expect(b.style.overflowWrap).toBe('break-word')
+      expect(b.style.hyphens).toBe('auto')
+    }
+  })
+  it('a chip label wraps instead of an ellipsis', () => {
+    const c = dom(ChipBlock, 'chip', { label: 'Laboratuvarçalışmaları' })
+    const span = [...c.querySelectorAll<HTMLElement>('span')].filter((e) => e.textContent === 'Laboratuvarçalışmaları').pop()!
+    expect(span.style.whiteSpace).toBe('normal')
+    expect(span.style.textOverflow).toBe('')
+    expect(span.style.overflowWrap).toBe('break-word')
   })
 })

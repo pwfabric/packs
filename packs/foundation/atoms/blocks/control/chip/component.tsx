@@ -173,7 +173,9 @@ export const ChipBlock: BlockComponent = ({ props, context, block }) => {
 
   const body = (interactiveCross: boolean) => (
     <>
-      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{label}</span>
+      {/* A long label wraps inside the chip (never wider than its row) and
+          hyphenates in the document language; it was cut with an ellipsis. */}
+      <span style={{ minWidth: 0, whiteSpace: 'normal', overflowWrap: 'break-word', hyphens: 'auto', WebkitHyphens: 'auto' }}>{label}</span>
       {count != null && Number.isFinite(count) ? (
         <span style={{ opacity: 0.7, fontVariantNumeric: 'tabular-nums' }}>{count}</span>
       ) : null}
