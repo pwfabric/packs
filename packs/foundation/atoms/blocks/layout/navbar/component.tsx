@@ -45,7 +45,19 @@ const NAV_FORM_CSS =
   '[data-pw-navbar][data-pw-nav-collapsed] { flex-wrap: wrap; } [data-pw-navbar][data-pw-nav-collapsed] [data-pw-nav-wide] { display: none !important; }' +
   ' [data-pw-navbar][data-pw-nav-collapsed] div[data-pw-nav-narrow] { display: flex !important; } [data-pw-navbar][data-pw-nav-collapsed] nav[data-pw-nav-narrow] { display: block !important; }' +
   '@media (max-width: 1023.98px) { [data-pw-nav-account-name] { display: none !important; } }' +
-  '@media (min-width: 1024px) { [data-pw-nav-account-named] { padding: 2px 10px 2px 2px !important; } }'
+  '@media (min-width: 1024px) { [data-pw-nav-account-named] { padding: 2px 10px 2px 2px !important; } }' +
+  // THE LOOK (wide form only; a phone keeps the one narrow form). The brand takes
+  // a row of its own; the links and actions share the row under it.
+  '@media (min-width: 768px) {' +
+  ' [data-pw-navbar][data-pw-nav-look]:not([data-pw-nav-collapsed]) { flex-wrap: wrap; row-gap: 10px; }' +
+  ' [data-pw-navbar][data-pw-nav-look]:not([data-pw-nav-collapsed]) > [data-pw-nav-brand] { flex: 1 0 100%; font-size: var(--pw-navbar-logo-size-large, clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem)) !important; }' +
+  ' [data-pw-navbar][data-pw-nav-look=stacked]:not([data-pw-nav-collapsed]) > nav[data-pw-nav-wide] { justify-content: flex-start !important; }' +
+  // The links keep their own width as the flex basis: with the bar's basis of 0 they fitted beside the
+  // full-width brand at zero width, stacked one under another, and the bar folded into its narrow form.
+  ' [data-pw-navbar][data-pw-nav-look]:not([data-pw-nav-collapsed]) > nav[data-pw-nav-wide] { margin-inline: 0 !important; flex: 1 1 auto !important; }' +
+  ' [data-pw-navbar][data-pw-nav-look=centered]:not([data-pw-nav-collapsed]) > [data-pw-nav-brand] { justify-content: center; text-align: center; }' +
+  ' [data-pw-navbar][data-pw-nav-look=centered]:not([data-pw-nav-collapsed]) > nav[data-pw-nav-wide] { justify-content: center !important; }' +
+  ' }'
 
 /**
  * The bar's side inset when the app sets none: the page's own inset, so the brand
@@ -79,6 +91,15 @@ export interface NavbarProps {
    */
   readonly lang?: string
   readonly alignment: 'left' | 'center' | 'right'
+  /**
+   * How the bar is laid out on a wide screen. `bar` (default): brand, links and
+   * actions on one row. `stacked`: the brand on a row of its own, larger, the
+   * links and actions under it. `centered`: the brand centred on its row, the
+   * links centred under it (stacked starts the links at the brand's edge and
+   * centered centres them, whatever `alignment` says). A phone draws the same
+   * narrow form for every look.
+   */
+  readonly look?: 'bar' | 'stacked' | 'centered'
   readonly showCTA: boolean
   readonly ctaLabel: string
   readonly ctaHref?: string
@@ -684,6 +705,7 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
     state === 'page' ? activeLinkTextStyle : state === 'section' ? sectionLinkTextStyle : linkTextStyle
   const lang = langOf(props.lang)
   const alignment = p.alignment
+  const look = p.look === 'stacked' || p.look === 'centered' ? p.look : undefined
   const ctaLabel = textOf(p.ctaLabel).trim()
   // showCTA with no label draws nothing — never a button reading "Get Started".
   const showCTA = p.showCTA && ctaLabel !== ''
@@ -1065,7 +1087,7 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
         {logoTagline && <span data-pw-nav-tagline="" style={taglineStyle}>{logoTagline}</span>}
       </>
     )
-    if (!logoHref) return <span style={logoStyle}>{inner}</span>
+    if (!logoHref) return <span style={logoStyle} data-pw-nav-brand="">{inner}</span>
     return (
       <a href={logoHref} style={logoStyle} onClick={handleNavClick(logoHref)} data-pw-hit="" data-pw-nav-link="" data-pw-nav-brand="">
         {inner}
@@ -1436,6 +1458,7 @@ export const NavbarBlock: BlockComponent = ({ props, block, context, children })
       data-block-id={block.id}
       data-pw-navbar=""
       data-pw-nav-collapsed={collapsed ? '' : undefined}
+      data-pw-nav-look={look}
       lang={lang}
       style={{ ...navStyle, ...block.style }}
       data-block-type="navbar"

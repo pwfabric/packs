@@ -40,6 +40,16 @@ export const ICON_PATHS: Record<string, readonly string[]> = {
     "<path d=\"M4.24 14.5a5 5 0 0 0 6.88 6\"/>",
     "<path d=\"M13.76 17.5a5 5 0 0 0-6.88-6\"/>",
   ],
+  'alert-circle': [
+    "<circle cx=\"12\" cy=\"12\" r=\"10\"/>",
+    "<path d=\"M12 8v4\"/>",
+    "<path d=\"M12 16h.01\"/>",
+  ],
+  'alert-triangle': [
+    "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/>",
+    "<path d=\"M12 9v4\"/>",
+    "<path d=\"M12 17h.01\"/>",
+  ],
   'arrow-down': [
     "<path d=\"M12 5v14\"/>",
     "<path d=\"m19 12-7 7-7-7\"/>",
@@ -279,6 +289,11 @@ export const ICON_PATHS: Record<string, readonly string[]> = {
     "<circle cx=\"9\" cy=\"9\" r=\"2\"/>",
     "<path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>",
   ],
+  'info': [
+    "<circle cx=\"12\" cy=\"12\" r=\"10\"/>",
+    "<path d=\"M12 16v-4\"/>",
+    "<path d=\"M12 8h.01\"/>",
+  ],
   'instagram': [
     "<rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"5\" ry=\"5\"/>",
     "<path d=\"M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z\"/>",
@@ -504,6 +519,11 @@ export const ICON_PATHS: Record<string, readonly string[]> = {
   'x': [
     "<path d=\"M18 6 6 18\"/>",
     "<path d=\"m6 6 12 12\"/>",
+  ],
+  'x-circle': [
+    "<circle cx=\"12\" cy=\"12\" r=\"10\"/>",
+    "<path d=\"m15 9-6 6\"/>",
+    "<path d=\"m9 9 6 6\"/>",
   ],
   'youtube': [
     "<path d=\"M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z\"/>",
