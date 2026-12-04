@@ -171,6 +171,19 @@ export function accountInitials(account: AccountInfo): string {
     .slice(0, 2)
 }
 
+/**
+ * The account trigger's accessible name: the app's `ui.account.menu` word with
+ * the signed-in name in it. A word that already carries the name (its `{name}`)
+ * is used as is; one that does not gets the name after it; no word, the name.
+ */
+export function accountMenuName(word: string, name: string): string {
+  const w = word.trim()
+  const n = name.trim()
+  if (!w) return n
+  if (!n || w.includes(n)) return w
+  return `${w}, ${n}`
+}
+
 /** The neutral avatar: a head and shoulders, in the avatar's ink. */
 function PersonGlyph({ size }: { size: number }): React.ReactElement {
   const s = Math.round(size * 0.6)
@@ -439,11 +452,23 @@ const MENU_TOKENS: React.CSSProperties = {
  * On a phone or touch screen the account trigger ("Sign in", the avatar
  * button) and every menu row are REAL 44px boxes — R3 measures the box; the
  * trigger was 33px tall and a popover row 36px.
+ *
+ * Both answer the pointer the way every pressable shell control does
+ * (`PRESS_CSS`): a faint tint of their own ink on hover — only where a pointer
+ * can hover, so a tap leaves no stuck tint — a deeper one while pressed, and the
+ * focus ring on keyboard focus. The row a keyboard sits on keeps the hover tint
+ * too (the roving focus of the menu-button pattern). The navbar trigger had no
+ * hover at all, and the rows painted theirs from mouse events on touch screens.
  */
-const ACCOUNT_TOUCH_CSS =
+const ACCOUNT_TINT = 'linear-gradient(color-mix(in srgb, currentColor 10%, transparent) 0 0)'
+export const ACCOUNT_CSS =
   '@media (max-width: 640px), (pointer: coarse) {' +
   ' [data-pw-account] > button, [data-pw-account] > a { min-height: 44px; min-width: 44px; justify-content: center; }' +
-  ' [data-pw-account] [role="menuitem"] { min-height: 44px !important; } }'
+  ' [data-pw-account] [role="menuitem"] { min-height: 44px !important; } }' +
+  ` @media (hover: hover) { [data-pw-account] > button:hover, [data-pw-account] [role="menuitem"]:hover { background-image: ${ACCOUNT_TINT} !important; cursor: pointer; } }` +
+  ` [data-pw-account] [role="menuitem"]:focus { background-image: ${ACCOUNT_TINT} !important; }` +
+  ' [data-pw-account] > button:active, [data-pw-account] [role="menuitem"]:active { background-image: linear-gradient(color-mix(in srgb, currentColor 18%, transparent) 0 0) !important; }' +
+  ' [data-pw-account] > button:focus-visible, [data-pw-account] [role="menuitem"]:focus-visible { outline: var(--pw-focus-ring-width, 2px) solid var(--pw-focus-ring-color, var(--pw-color-primary)); outline-offset: var(--pw-focus-ring-offset, 2px); }'
 
 export function AccountControl({
   account,
@@ -470,7 +495,13 @@ export function AccountControl({
   const accountWord = useAppMessage('ui.account.name', '')
   const profileWord = useAppMessage('ui.account.profile', '')
   const shownName = account.name?.trim() || account.email?.trim() || accountWord
-  const menuName = useAppMessage('ui.account.menu', '', { name: shownName })
+  // The trigger's name is the app's word AND the signed-in name — on a phone
+  // the avatar is all the trigger shows, so this is all it is called. A word
+  // that does not place {name} gets the name after it; with no word the name
+  // stands alone. Never a built-in (English) fallback: the engine requires the
+  // word (declared `when: "account"` in each shell's manifest).
+  const menuWord = useAppMessage('ui.account.menu', '', { name: shownName }).trim()
+  const menuName = accountMenuName(menuWord, shownName)
   const baseId = `${blockId}-account-${seq}`
   const triggerRef = React.useRef<HTMLButtonElement | null>(null)
   const panelRef = React.useRef<HTMLDivElement | null>(null)
@@ -523,7 +554,7 @@ export function AccountControl({
     const label = account.signInLabel?.trim() || signInWord
     return (
       <div style={{ display: 'inline-flex', ...wrapperStyle }} data-pw-account="signed-out">
-        <style>{ACCOUNT_TOUCH_CSS}</style>
+        <style>{ACCOUNT_CSS}</style>
         {renderTrigger(
           {
             ref: triggerRef,
@@ -631,12 +662,6 @@ export function AccountControl({
     </div>
   )
 
-  const hover = (e: React.SyntheticEvent<HTMLElement>, on: boolean): void => {
-    e.currentTarget.style.backgroundColor = on
-      ? 'color-mix(in srgb, var(--pw-color-text) 8%, transparent)'
-      : 'transparent'
-  }
-
   const menu = (
     <div
       role="menu"
@@ -651,10 +676,6 @@ export function AccountControl({
           tabIndex={-1}
           href={profileHref}
           onClick={onNavigate(profileHref)}
-          onMouseEnter={(e) => hover(e, true)}
-          onMouseLeave={(e) => hover(e, false)}
-          onFocus={(e) => hover(e, true)}
-          onBlur={(e) => hover(e, false)}
           style={itemStyle}
         >
           {foldedLabel?.trim() || account.profileLabel?.trim() || profileWord}
@@ -669,10 +690,6 @@ export function AccountControl({
             tabIndex={-1}
             href={href}
             onClick={onNavigate(href)}
-            onMouseEnter={(e) => hover(e, true)}
-            onMouseLeave={(e) => hover(e, false)}
-            onFocus={(e) => hover(e, true)}
-            onBlur={(e) => hover(e, false)}
             style={itemStyle}
           >
             {safeRenderValue(link.label)}
@@ -693,10 +710,6 @@ export function AccountControl({
           close(true)
           dispatch(ACCOUNT_SIGN_OUT)
         }}
-        onMouseEnter={(e) => hover(e, true)}
-        onMouseLeave={(e) => hover(e, false)}
-        onFocus={(e) => hover(e, true)}
-        onBlur={(e) => hover(e, false)}
         style={itemStyle}
       >
         <AccountGlyph kind="sign-out" />
@@ -780,7 +793,7 @@ export function AccountControl({
       data-pw-account="signed-in"
       style={{ position: 'relative', display: 'inline-flex', ...wrapperStyle }}
     >
-      <style>{ACCOUNT_TOUCH_CSS}</style>
+      <style>{ACCOUNT_CSS}</style>
       {renderTrigger(
         {
           ref: triggerRef,

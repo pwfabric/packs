@@ -175,6 +175,10 @@
       {
         "id": "ui.nav.bottom",
         "prop": "ariaLabel"
+      },
+      {
+        "id": "ui.account.menu",
+        "when": "account"
       }
     ],
     "traits": [

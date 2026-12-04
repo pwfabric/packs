@@ -232,6 +232,10 @@
         "id": "ui.skipToContent",
         "prop": "skipLinkLabel",
         "when": "skipTo"
+      },
+      {
+        "id": "ui.account.menu",
+        "when": "account"
       }
     ],
     "traits": [
