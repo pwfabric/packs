@@ -55,7 +55,7 @@
   "atomCap": 120,
   "expectTotal": {
     "blocks": 76,
-    "patterns": 40,
+    "patterns": 42,
     "surfaces": 0
   },
   "rules": {
@@ -70,7 +70,7 @@
       "engines": ">=3.10.0 <4",
       "expect": {
         "blocks": 59,
-        "patterns": 40
+        "patterns": 42
       },
       "license": "Apache-2.0",
       "listing": {

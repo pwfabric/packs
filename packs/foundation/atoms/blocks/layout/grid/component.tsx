@@ -18,6 +18,76 @@ export interface GridProps {
   readonly minChildWidth?: number | string
   readonly rows?: number
   readonly alignItems?: 'start' | 'center' | 'end' | 'stretch' | 'baseline'
+  /**
+   * How many tracks each child spans, in child order (a repeat's clones
+   * count): `{ colSpan, rowSpan }`, each a number or a per-screen map
+   * `{ xs, md, lg }` (xs ≤ 640px, md 641–1024px, lg above). See `spanRules`.
+   */
+  readonly spans?: ReadonlyArray<GridChildSpan | null>
+}
+
+export type SpanValue = number | { readonly xs?: number; readonly md?: number; readonly lg?: number }
+export interface GridChildSpan {
+  readonly colSpan?: SpanValue
+  readonly rowSpan?: SpanValue
+}
+
+type Range = 'xs' | 'md' | 'lg'
+const RANGE_MEDIA: Record<Range, string> = {
+  xs: '(max-width: 640px)',
+  md: '(min-width: 641px) and (max-width: 1024px)',
+  lg: '(min-width: 1025px)',
+}
+
+/** A span count from what an app writes: a whole number from 1 to 12, else none. */
+function spanCount(v: unknown): number | undefined {
+  const n = typeof v === 'string' ? Number(v) : v
+  return typeof n === 'number' && Number.isInteger(n) && n >= 1 ? Math.min(n, 12) : undefined
+}
+
+/**
+ * The span a child takes on one range of screens. A number is the span from a
+ * tablet up and 1 on a phone, where the grid stacks; a map is read
+ * phone-first (md inherits xs, lg inherits md). A column span never exceeds
+ * the tracks the grid draws on that range, so a 3-wide tile in a grid that
+ * drops to two tracks on a tablet spans two instead of growing a track.
+ */
+function spanOn(v: SpanValue | undefined, range: Range): number | undefined {
+  if (v === undefined || v === null) return undefined
+  if (typeof v !== 'object') return range === 'xs' ? undefined : spanCount(v)
+  const xs = spanCount(v.xs)
+  const md = spanCount(v.md) ?? xs
+  const lg = spanCount(v.lg) ?? md
+  return range === 'xs' ? xs : range === 'md' ? md : lg
+}
+
+/**
+ * GRID CHILDREN SPAN TRACKS BY PROP. A bento (a 2×2 lead tile beside 1×1
+ * ones) or a 7/5 split needed style.gridColumn / gridRow by hand on each
+ * child (lab e2d, b2). `spans` writes one rule per child and range, scoped to
+ * this grid, matching the child's place among the cells (`:nth-child(n of
+ * [data-block-wrapper])`, so the grid's own style elements do not count).
+ */
+export function spanRules(sel: string, spans: unknown, tracks: Record<Range, number>): string {
+  if (!Array.isArray(spans)) return ''
+  const byRange: Record<Range, string[]> = { xs: [], md: [], lg: [] }
+  spans.forEach((raw, i) => {
+    if (!raw || typeof raw !== 'object') return
+    const s = raw as GridChildSpan
+    for (const range of ['xs', 'md', 'lg'] as const) {
+      const col = spanOn(s.colSpan, range)
+      const row = spanOn(s.rowSpan, range)
+      const decl = [
+        col !== undefined ? `grid-column:span ${Math.min(col, tracks[range])}` : '',
+        row !== undefined ? `grid-row:span ${row}` : '',
+      ].filter(Boolean).join(';')
+      if (decl) byRange[range].push(`${sel}>:nth-child(${i + 1} of [data-block-wrapper]){${decl}}`)
+    }
+  })
+  return (['xs', 'md', 'lg'] as const)
+    .filter((r) => byRange[r].length > 0)
+    .map((r) => `@media ${RANGE_MEDIA[r]}{${byRange[r].join('')}}`)
+    .join('')
 }
 
 // ============================================================
@@ -95,6 +165,15 @@ export const GridBlock: BlockComponent = ({ props, children, block }) => {
   const tabletTracks = Math.max(2, columnsXs ?? 1)
   const tabletStep = collapseOnMobile && columns > tabletTracks
   const sel = `[data-block-id="${block.id}"][data-block-type="grid"]`
+  // The tracks each range draws (a column span is capped by them). An
+  // auto-fill grid (minChildWidth) has no fixed count: its spans are capped at
+  // its `columns` ceiling, or 1 without one.
+  const lgTracks = explicitMin ? ceiling ?? 1 : columns
+  const spanCss = spanRules(sel, props.spans, {
+    lg: lgTracks,
+    md: tabletStep ? tabletTracks : lgTracks,
+    xs: phoneRule ? (columnsXs && columnsXs > 1 ? columnsXs : 1) : explicitMin ? 1 : columns,
+  })
   const style: React.CSSProperties = {
     display: 'grid',
     gridTemplateColumns,
@@ -128,6 +207,7 @@ export const GridBlock: BlockComponent = ({ props, children, block }) => {
   return (
     <div id={block.id} data-block-id={block.id} style={style} data-block-type="grid">
       {fillCells ? <style>{fillCells}</style> : null}
+      {spanCss ? <style>{spanCss}</style> : null}
       {phoneRule ? (
         <style>
           {(tabletStep ? `@media (min-width: 641px) and (max-width: 1024px){${sel}{grid-template-columns:repeat(${tabletTracks},minmax(0,1fr)) !important}}` : '') +

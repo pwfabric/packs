@@ -1,0 +1,250 @@
+{
+  "name": "bento",
+  "role": "band",
+  "body": "flow",
+  "description": "Bento band: six tiles of unequal size on a four-track grid — a 2×2 lead tile, a wide tile, small tiles and a three-wide tile — set by the grid's spans, no style hacks.",
+  "provenPattern": "Lab experiment E (e2d software homepage, b2): a 2×2 / 2×1 / 1×1 feature bento was hand-built twice with style.gridColumn / gridRow / gridAutoRows because the grid had no span props; this is that arrangement on grid.spans.",
+  "knowledge": {
+    "purpose": "A feature or highlight band where one item leads and the others support it, in tiles of different sizes",
+    "useCases": [
+      "Product features on a software homepage, the main one large",
+      "A portfolio highlight band: one large project, smaller ones beside it",
+      "A café or shop band: the signature item large, others small"
+    ],
+    "composesWith": [
+      "page-header",
+      "card-grid",
+      "footer-wide"
+    ],
+    "antiPatterns": [
+      "Placing spans with style.gridColumn / gridRow — the grid's spans prop sets them per screen and caps them on a tablet",
+      "Six tiles of equal weight — a bento needs one tile that leads; with equal items use card-grid",
+      "A lead tile whose text is shorter than the small tiles' — the large tile carries the most",
+      "Removing a tile without its spans entry — spans are read in child order, so the rest shift"
+    ]
+  },
+  "mobileCollapse": "Two tracks on a tablet (the 2×2 tile stays 2×2, the three-wide tile spans two); one column on a phone, tiles in order.",
+  "placeholders": {
+    "{{HEADING}}": "band heading",
+    "{{TILE_1_TITLE}}": "heading.text — the lead tile (2×2)",
+    "{{TILE_1_TEXT}}": "text.content — tile 1, the longest",
+    "{{TILE_2_TITLE}}": "heading.text — tile 2 (wide, 2×1)",
+    "{{TILE_2_TEXT}}": "text.content — tile 2",
+    "{{TILE_3_TITLE}}": "heading.text — tile 3",
+    "{{TILE_3_TEXT}}": "text.content — tile 3",
+    "{{TILE_4_TITLE}}": "heading.text — tile 4",
+    "{{TILE_4_TEXT}}": "text.content — tile 4",
+    "{{TILE_5_TITLE}}": "heading.text — tile 5 (three-wide)",
+    "{{TILE_5_TEXT}}": "text.content — tile 5",
+    "{{TILE_6_TITLE}}": "heading.text — tile 6",
+    "{{TILE_6_TEXT}}": "text.content — tile 6"
+  },
+  "usesBlocks": [
+    "section",
+    "heading",
+    "grid",
+    "card",
+    "text"
+  ],
+  "layoutOnly": true,
+  "snippet": {
+    "id": "{{ID}}",
+    "type": "section",
+    "props": {
+      "paddingY": 32,
+      "gap": 24
+    },
+    "children": [
+      {
+        "id": "{{ID}}-h",
+        "type": "heading",
+        "props": {
+          "text": "{{HEADING}}",
+          "level": "h2"
+        }
+      },
+      {
+        "id": "{{ID}}-grid",
+        "type": "grid",
+        "props": {
+          "columns": 4,
+          "gap": 16,
+          "alignItems": "stretch",
+          "spans": [
+            {
+              "colSpan": 2,
+              "rowSpan": 2
+            },
+            {
+              "colSpan": 2
+            },
+            null,
+            null,
+            {
+              "colSpan": 3
+            },
+            null
+          ]
+        },
+        "children": [
+          {
+            "id": "{{ID}}-t1",
+            "type": "card",
+            "props": {
+              "padding": 24,
+              "gap": 8
+            },
+            "children": [
+              {
+                "id": "{{ID}}-t1h",
+                "type": "heading",
+                "props": {
+                  "text": "{{TILE_1_TITLE}}",
+                  "level": "h3"
+                }
+              },
+              {
+                "id": "{{ID}}-t1x",
+                "type": "text",
+                "props": {
+                  "content": "{{TILE_1_TEXT}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              }
+            ]
+          },
+          {
+            "id": "{{ID}}-t2",
+            "type": "card",
+            "props": {
+              "padding": 24,
+              "gap": 8
+            },
+            "children": [
+              {
+                "id": "{{ID}}-t2h",
+                "type": "heading",
+                "props": {
+                  "text": "{{TILE_2_TITLE}}",
+                  "level": "h3"
+                }
+              },
+              {
+                "id": "{{ID}}-t2x",
+                "type": "text",
+                "props": {
+                  "content": "{{TILE_2_TEXT}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              }
+            ]
+          },
+          {
+            "id": "{{ID}}-t3",
+            "type": "card",
+            "props": {
+              "padding": 24,
+              "gap": 8
+            },
+            "children": [
+              {
+                "id": "{{ID}}-t3h",
+                "type": "heading",
+                "props": {
+                  "text": "{{TILE_3_TITLE}}",
+                  "level": "h3"
+                }
+              },
+              {
+                "id": "{{ID}}-t3x",
+                "type": "text",
+                "props": {
+                  "content": "{{TILE_3_TEXT}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              }
+            ]
+          },
+          {
+            "id": "{{ID}}-t4",
+            "type": "card",
+            "props": {
+              "padding": 24,
+              "gap": 8
+            },
+            "children": [
+              {
+                "id": "{{ID}}-t4h",
+                "type": "heading",
+                "props": {
+                  "text": "{{TILE_4_TITLE}}",
+                  "level": "h3"
+                }
+              },
+              {
+                "id": "{{ID}}-t4x",
+                "type": "text",
+                "props": {
+                  "content": "{{TILE_4_TEXT}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              }
+            ]
+          },
+          {
+            "id": "{{ID}}-t5",
+            "type": "card",
+            "props": {
+              "padding": 24,
+              "gap": 8
+            },
+            "children": [
+              {
+                "id": "{{ID}}-t5h",
+                "type": "heading",
+                "props": {
+                  "text": "{{TILE_5_TITLE}}",
+                  "level": "h3"
+                }
+              },
+              {
+                "id": "{{ID}}-t5x",
+                "type": "text",
+                "props": {
+                  "content": "{{TILE_5_TEXT}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              }
+            ]
+          },
+          {
+            "id": "{{ID}}-t6",
+            "type": "card",
+            "props": {
+              "padding": 24,
+              "gap": 8
+            },
+            "children": [
+              {
+                "id": "{{ID}}-t6h",
+                "type": "heading",
+                "props": {
+                  "text": "{{TILE_6_TITLE}}",
+                  "level": "h3"
+                }
+              },
+              {
+                "id": "{{ID}}-t6x",
+                "type": "text",
+                "props": {
+                  "content": "{{TILE_6_TEXT}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
