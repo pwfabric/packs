@@ -57,6 +57,7 @@ export interface CodeProps {
  * the header does not grow by the full difference.
  */
 const CODE_COPY_CSS =
+  '[data-pw-code-copy] { min-height: 24px; min-width: 24px; }' +
   '@media (max-width: 640px), (pointer: coarse) { [data-pw-code-copy] { display: inline-flex; align-items: center;' +
   ' justify-content: center; min-height: 44px; min-width: 44px; margin: -8px -8px -8px 0; padding: 0 8px; } }'
 

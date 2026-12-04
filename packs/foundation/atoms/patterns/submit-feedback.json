@@ -29,7 +29,8 @@
     "{{SUCCESS_TITLE}}": "toast.title on success",
     "{{SUCCESS_MESSAGE}}": "toast.message on success",
     "{{FAILURE_TITLE}}": "toast.title on failure, in the app's language — e.g. Could not save",
-    "{{FAILURE_MESSAGE}}": "toast.message on failure — what did not happen and what to do, e.g. Nothing was changed. Check the highlighted fields and try again."
+    "{{FAILURE_MESSAGE}}": "toast.message on failure — what did not happen and what to do, e.g. Nothing was changed. Check the highlighted fields and try again.",
+    "{{SAVING_LABEL}}": "spinner.label while the form sends, in the app's language — e.g. Saving…; screen readers hear it"
   },
   "initialState": {
     "submitting": false,
@@ -68,7 +69,7 @@
             "type": "spinner",
             "props": {
               "size": "sm",
-              "label": "Saving…",
+              "label": "{{SAVING_LABEL}}",
               "variant": "primary"
             }
           },

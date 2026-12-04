@@ -15,6 +15,22 @@ const MODAL_TOUCH_CSS =
   '@media (max-width: 640px), (pointer: coarse) { [data-pw-modal-touch] { min-height: 44px; min-width: 44px; } }'
 
 export const MODAL_SIZES = ['sm', 'md', 'lg', 'xl', 'full'] as const
+export const MODAL_PRESENTATIONS = ['auto', 'dialog', 'sheet'] as const
+
+/**
+ * THE SHEET. On a phone a centred dialog leaves a strip of page above and
+ * below and puts its buttons out of the thumb's reach; a sheet rises from the
+ * bottom edge, full width (the drawer's `bottom` placement). `auto` is a sheet
+ * up to 640px and a centred dialog above; `sheet` is one at every width;
+ * `dialog` never. CSS, so the first frame is already right; focus trap,
+ * Escape and the scrim are the dialog's own.
+ */
+const SHEET_RULES = (scope: string): string =>
+  `${scope} [data-pw-modal-overlay] { align-items: flex-end !important; }` +
+  ` ${scope} [data-pw-modal-dialog] { max-width: none !important; max-height: 90dvh !important; border-radius: var(--pw-border-radius-2xl, 16px) var(--pw-border-radius-2xl, 16px) 0 0 !important; padding-bottom: env(safe-area-inset-bottom, 0px); transform: none !important; }` +
+  ` ${scope} [data-pw-modal-overlay][aria-hidden="true"] [data-pw-modal-dialog] { transform: translateY(100%) !important; }`
+export const MODAL_SHEET_CSS =
+  `@media (max-width: 640px) { ${SHEET_RULES('[data-pw-sheet="auto"]')} }` + ` ${SHEET_RULES('[data-pw-sheet="always"]')}`
 
 export interface ModalProps {
   readonly title?: string
@@ -37,6 +53,8 @@ export interface ModalProps {
   readonly open?: boolean | string
   /** State key the open state is written to on open and close — `{{state.<key>}}` then reads it. */
   readonly stateKey?: string
+  /** `auto` (default): a sheet from the bottom edge on a phone, a centred dialog above. */
+  readonly presentation?: (typeof MODAL_PRESENTATIONS)[number]
 }
 
 // ============================================================
@@ -88,6 +106,8 @@ export const ModalBlock: BlockComponent = ({ props, children, block, context }) 
   const dialogRef = React.useRef<HTMLDivElement | null>(null)
   const returnFocusRef = React.useRef<HTMLElement | null>(null)
   const size = p.size
+  // A full-size dialog already fills the screen: no sheet.
+  const sheet = size === 'full' || p.presentation === 'dialog' ? undefined : p.presentation === 'sheet' ? 'always' : 'auto'
   const closeOnOverlayClick = p.closeOnOverlayClick
   const closeOnEscape = p.closeOnEscape
   const showCloseButton = p.showCloseButton
@@ -293,9 +313,10 @@ export const ModalBlock: BlockComponent = ({ props, children, block, context }) 
       id={block.id}
       data-block-id={block.id}
       data-block-type="modal"
+      data-pw-sheet={sheet}
       style={{ maxWidth: sizeMap[size] ?? sizeMap['md'], width: '100%', ...block.style }}
     >
-      <style>{PRESS_CSS + (showCloseButton ? HIT_AREA_CSS : '') + MODAL_TOUCH_CSS}</style>
+      <style>{PRESS_CSS + (showCloseButton ? HIT_AREA_CSS : '') + MODAL_TOUCH_CSS + (sheet ? MODAL_SHEET_CSS : '')}</style>
       {triggerLabel ? (
         <button data-pw-press=""
           type="button"
@@ -322,8 +343,9 @@ export const ModalBlock: BlockComponent = ({ props, children, block, context }) 
       )}
       {/* Closed: out of the accessibility tree AND out of the heading outline —
           the title renders only while open, so a closed modal leaves no empty h2. */}
-      <div style={overlayStyle} onClick={handleOverlayClick} aria-hidden={isOpen ? undefined : true} {...(isOpen ? {} : { inert: true })}>
+      <div data-pw-modal-overlay="" style={overlayStyle} onClick={handleOverlayClick} aria-hidden={isOpen ? undefined : true} {...(isOpen ? {} : { inert: true })}>
         <div
+          data-pw-modal-dialog=""
           ref={dialogRef}
           style={dialogStyle}
           role="dialog"

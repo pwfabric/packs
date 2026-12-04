@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { safeRenderValue, tint, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { HIT_AREA_CSS, safeRenderValue, tint, PRESS_CSS } from '../../../lib/_shared-utils.js'
 import { messageOf, useAppMessages } from '@pwfabric/runtime'
 
 // ============================================================
@@ -121,11 +121,14 @@ export const AlertBlock: BlockComponent = ({ props, block, context }) => {
       </div>
       {p.closeable && (
         <>
-        <style>{PRESS_CSS}</style>
+        <style>{PRESS_CSS + HIT_AREA_CSS}</style>
         <button data-pw-press=""
+          data-pw-hit=""
           type="button"
           onClick={() => setDismissed(true)}
           style={{
+            minWidth: '24px',
+            minHeight: '24px',
             background: 'none',
             border: 'none',
             cursor: 'pointer',

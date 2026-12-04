@@ -152,7 +152,7 @@ export const TabsBlock: BlockComponent = ({ props, children, block, context }) =
         ...base,
         borderLeft: isActive ? '2px solid var(--pw-color-primary)' : '2px solid transparent',
         backgroundColor: isActive ? 'color-mix(in srgb, var(--pw-color-primary) 10%, transparent)' : 'transparent',
-        color: isActive ? 'var(--pw-color-primary-ink, #18181b)' : 'var(--pw-color-text-muted)',
+        color: isActive ? 'var(--pw-color-text)' : 'var(--pw-color-text-muted)',
         borderRadius: '0 var(--pw-tabs-vertical-radius, var(--pw-border-radius-sm)) var(--pw-tabs-vertical-radius, var(--pw-border-radius-sm)) 0',
       }
     }
@@ -161,7 +161,7 @@ export const TabsBlock: BlockComponent = ({ props, children, block, context }) =
       return {
         ...base,
         borderBottom: isActive ? '2px solid var(--pw-color-primary)' : '2px solid transparent',
-        color: isActive ? 'var(--pw-color-primary-ink, #18181b)' : 'var(--pw-color-text-muted)',
+        color: isActive ? 'var(--pw-color-text)' : 'var(--pw-color-text-muted)',
         marginBottom: '-2px',
       }
     }
@@ -186,7 +186,7 @@ export const TabsBlock: BlockComponent = ({ props, children, block, context }) =
       return {
         ...base,
         borderBottom: isActive ? '2px solid var(--pw-color-primary)' : '2px solid transparent',
-        color: isActive ? 'var(--pw-color-primary-ink, #18181b)' : 'var(--pw-color-text-muted)',
+        color: isActive ? 'var(--pw-color-text)' : 'var(--pw-color-text-muted)',
         marginBottom: '-2px',
       }
     }

@@ -107,7 +107,8 @@
             "type": "app-rail",
             "props": {
               "items": "{{RAIL_ITEMS}}",
-              "activeHref": "{{ACTIVE}}"
+              "activeHref": "{{ACTIVE}}",
+              "skipTo": "{{ID}}-page"
             },
             "layout": {
               "widthScope": {

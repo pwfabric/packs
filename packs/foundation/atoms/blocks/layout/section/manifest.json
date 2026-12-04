@@ -25,7 +25,7 @@
       "Nesting sections inside other sections",
       "Form layouts — use form.form + layout.container"
     ],
-    "implementation": "Further anti-patterns:\n- Scaffolding an empty section then filling it in a later step — build the section COMPLETE with its children inline in one step (an empty + filled pair renders a blank duplicate)\n\nFurther use cases:\n- Visually separated content area with its own background colour"
+    "implementation": "Further anti-patterns:\n- Scaffolding an empty section then filling it in a later step — build the section COMPLETE with its children inline in one step (an empty + filled pair renders a blank duplicate)\n\nFurther use cases:\n- Visually separated content area with its own background colour\nBAND RHYTHM: two plain (unpainted) sections in a row are one section gap apart, not two: a plain section on the theme padding (no paddingY) that follows another plain section drops its top padding. Painted bands and sections with their own paddingY keep theirs. Do not shrink paddingY to fight a doubled gap."
   },
   "definition": {
     "props": [

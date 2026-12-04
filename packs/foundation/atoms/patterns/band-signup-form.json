@@ -170,7 +170,8 @@
               "name": "name",
               "type": "text",
               "label": "{{NAME_LABEL}}",
-              "required": true
+              "required": true,
+              "autocomplete": "name"
             }
           },
           {

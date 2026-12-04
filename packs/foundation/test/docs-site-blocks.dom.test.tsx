@@ -67,14 +67,12 @@ describe('link: display', () => {
 })
 
 describe('theme-toggle: select', () => {
-  it('shows the current choice and offers the others in a list, named by the app’s word', () => {
+  it('an older app that set select gets the icon button, named by the app’s word and the current choice', () => {
     let chosen = ''
     render(el(ThemeToggleBlock, 'theme-toggle', { variant: 'select' }, { colorScheme: 'system', setColorScheme: (s: string) => { chosen = s } }))
-    const select = screen.getByRole('combobox', { name: 'Colour scheme' }) as HTMLSelectElement
-    expect(select.value).toBe('system')
-    expect([...select.options].map((o) => o.value)).toEqual(['light', 'dark', 'system'])
-    fireEvent.change(select, { target: { value: 'dark' } })
-    expect(chosen).toBe('dark')
+    const button = screen.getByRole('button', { name: 'Colour scheme: System' })
+    fireEvent.click(button)
+    expect(chosen).toBe('light')
   })
 })
 

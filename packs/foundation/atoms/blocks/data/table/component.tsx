@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { CONTROL_BORDER, HIT_AREA_CSS, ICON_PATHS, inkOn, listOf, safeHref, searchFold, textOf, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { CONTROL_BORDER, HIT_AREA_CSS, ICON_PATHS, iconOf, inkOn, listOf, safeHref, searchFold, textOf, PRESS_CSS } from '../../../lib/_shared-utils.js'
 import { useAppMessage } from '@pwfabric/runtime'
 
 /** Stacked-card layout for a narrow table (see the render). */
@@ -18,6 +18,23 @@ const TABLE_STACK_CSS = [
   '[data-pw-table-rows] th, [data-pw-table-rows] td { padding: 6px 8px !important; }',
   '}',
 ].join('\n')
+
+/**
+ * THE TABLE'S OWN CONTROLS ARE TARGETS ON A PHONE. The sort buttons (24px),
+ * the filter box (33px) and link cells (17–20px) were measured under 44px at
+ * 390px, and apps dropped sorting or the search to pass a target-size
+ * check. Their own box (not only an invisible hit area) is at least 24px
+ * everywhere and 44px on a phone or a touch screen; the row grows by the
+ * difference. `!important`: each writes its smaller height inline.
+ */
+export const TABLE_TOUCH_CSS =
+  '@media (max-width: 640px), (pointer: coarse) {' +
+  ' [data-pw-table-sort], [data-pw-table-link], [data-pw-table-filter] { min-height: 44px !important; }' +
+  ' }' +
+  // A link cell answers the pointer with its own shape (a thicker underline)
+  // and the keyboard with the theme's focus ring.
+  ' @media (hover: hover) { [data-pw-table-link]:hover { text-decoration-thickness: 3px !important; } }' +
+  ' [data-pw-table-link]:focus-visible { outline: var(--pw-focus-ring-width, 2px) solid var(--pw-focus-ring-color, var(--pw-color-primary)); outline-offset: 2px; }'
 
 // ============================================================
 // PROPS — declared in manifest.json, applied by the runtime
@@ -70,6 +87,8 @@ export interface TableProps {
    * card; `rows` keeps one compact row per record and scrolls sideways.
    */
   readonly phoneLayout: 'cards' | 'rows'
+  /** The table's name for a screen reader; also names its scroll region when it scrolls sideways. */
+  readonly label?: string
   /** `table-layout: fixed`: the columns take their `width`s, so tables with the same columns line up. */
   readonly fixedLayout: boolean
 }
@@ -100,6 +119,21 @@ export const tableDefinition: BlockDefinition = {
 // COMPONENT
 // ============================================================
 
+/**
+ * The loading frame of one cell: a bar a line of text tall, or the box the
+ * loaded cell will draw (a picture's square, an avatar's circle, a button's
+ * height), so a skeleton row is exactly as tall as a loaded one.
+ */
+function skeletonShape(col: { type?: string; imageSize?: number }): { kind: string; width?: number; height: number } {
+  if (col.type === 'image') {
+    const box = typeof col.imageSize === 'number' && col.imageSize > 0 ? col.imageSize : 32
+    return { kind: 'image', width: box, height: box }
+  }
+  if (col.type === 'avatar') return { kind: 'avatar', width: 28, height: 28 }
+  if (col.type === 'button') return { kind: 'button', width: 72, height: 28 }
+  return { kind: 'text', height: 12 }
+}
+
 interface TableColumnData {
   key: string
   header: string
@@ -122,6 +156,12 @@ interface TableColumnData {
    * `context.appHref`, so the new tab opens the page, not the app's root.
    */
   newTab?: boolean
+  /**
+   * `link`: the words the link shows ("İndir"), the same in every row, in
+   * place of the cell value (a file name). A screen reader hears both
+   * ("İndir: rapor.pdf"), so the rows' links do not share one name.
+   */
+  linkLabel?: string
   avatarKey?: string
   /** `image`: the field holding the picture's text alternative (else `alt`, else decorative). */
   altKey?: string
@@ -333,6 +373,19 @@ export const TableBlock: BlockComponent = ({ props, block, context }) => {
       ? listOf<TableColumnData>(p.columns)
       : derivedColumns ?? defaultColumns
   const sortable = p.sortable
+  const scrollRef = React.useRef<HTMLDivElement>(null)
+  const [scrolls, setScrolls] = React.useState(false)
+  React.useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const check = (): void => setScrolls(el.scrollWidth > el.clientWidth + 1)
+    check()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    if (el.firstElementChild) ro.observe(el.firstElementChild)
+    return () => ro.disconnect()
+  }, [])
   const filterable = p.filterable
   const [sort, setSort] = React.useState<{ key: string; dir: 'asc' | 'desc' } | null>(null)
   const [filter, setFilter] = React.useState('')
@@ -558,21 +611,30 @@ export const TableBlock: BlockComponent = ({ props, block, context }) => {
       const safe = safeHref(hrefStr)
       const href = safe !== undefined ? (context?.appHref ? context.appHref(safe) : safe) : '#'
       const newTab = col.newTab === true
+      const linkLabel = typeof col.linkLabel === 'string' ? col.linkLabel.trim() : ''
       return (
         <a
           href={href}
           data-pw-hit=""
+          data-pw-table-link=""
           {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          {...(linkLabel && text && text !== linkLabel ? { 'aria-label': `${linkLabel}: ${text}${newTab && newTabWord ? ` (${newTabWord})` : ''}` } : {})}
           style={{
             color: 'var(--pw-color-primary-ink, #18181b)',
             textDecoration: 'underline',
-            ...(newTab ? { display: 'inline-flex', alignItems: 'center', gap: 4 } : {}),
+            textUnderlineOffset: '3px',
+            // Its own box is a 24px target (the text alone was 17–20px);
+            // 44px on a phone (TABLE_TOUCH_CSS).
+            display: 'inline-flex',
+            alignItems: 'center',
+            minHeight: '24px',
+            ...(newTab ? { gap: 4 } : {}),
           }}
           // In inert (editor/preview) renders, suppress real navigation so the
           // surface never leaves the page.
           onClick={inert ? (e) => e.preventDefault() : undefined}
         >
-          {text}
+          {linkLabel || text}
           {newTab && (
             <>
               <svg
@@ -705,7 +767,7 @@ export const TableBlock: BlockComponent = ({ props, block, context }) => {
     if (type === 'icon') {
       const iconName = col.icon ?? (text.length > 0 ? text : 'circle')
       const paths =
-        ICON_PATHS[iconName] ?? ICON_PATHS.circle ?? ['<circle cx="12" cy="12" r="10"/>']
+        iconOf(iconName, context.icons) ?? ICON_PATHS.circle ?? ['<circle cx="12" cy="12" r="10"/>']
       const size = 18
       return (
         <span
@@ -745,6 +807,9 @@ export const TableBlock: BlockComponent = ({ props, block, context }) => {
   const errorText = typeof p.errorText === 'string' ? p.errorText.trim() : ''
   const loadingText = typeof p.loadingText === 'string' ? p.loadingText.trim() : ''
   const phoneRows = p.phoneLayout === 'rows'
+  const tableLabel = typeof p.label === 'string' ? p.label.trim() : ''
+  // The scroll region's name: the table's label, else its column headers.
+  const regionName = tableLabel || columns.map((c) => textOf(c.header)).filter(Boolean).join(', ')
   const filterPlaceholder =
     typeof p.filterPlaceholder === 'string' && p.filterPlaceholder ? p.filterPlaceholder : filterWord
   const skeletonRows =
@@ -775,7 +840,10 @@ export const TableBlock: BlockComponent = ({ props, block, context }) => {
             onChange={(e) => setFilter(e.target.value)}
             placeholder={filterPlaceholder}
             aria-label={filterPlaceholder}
+            data-pw-table-filter=""
             style={{
+              boxSizing: 'border-box',
+              minHeight: '24px',
               width: '100%',
               maxWidth: 320,
               padding: '7px 12px',
@@ -797,13 +865,22 @@ export const TableBlock: BlockComponent = ({ props, block, context }) => {
           The box is a size container so the rule follows the table's real
           width (a narrow aside stacks too), not the viewport. Inline cell
           styles are overridden with !important on purpose. */}
-      <style>{PRESS_CSS + TABLE_STACK_CSS + HIT_AREA_CSS}</style>
+      <style>{PRESS_CSS + TABLE_STACK_CSS + HIT_AREA_CSS + TABLE_TOUCH_CSS}</style>
       {/* position: relative — the visually hidden caption and link helpers are
           absolutely positioned; without a positioned box here they were placed
           against the page, outside the scroller, and widened it sideways. */}
-      <div style={{ position: 'relative', overflowX: 'auto', width: '100%', minWidth: 0, maxWidth: '100%', containerType: 'inline-size' }}>
+      <div
+        ref={scrollRef}
+        // A box that scrolls sideways (phoneLayout "rows" on a phone, a wide
+        // table anywhere) is a keyboard stop with a name, so a keyboard can
+        // scroll it (axe scrollable-region-focusable); one that fits is not.
+        {...(scrolls ? { tabIndex: 0, role: 'region', 'aria-label': regionName || undefined } : {})}
+        data-pw-table-scroll=""
+        style={{ position: 'relative', overflowX: 'auto', width: '100%', minWidth: 0, maxWidth: '100%', containerType: 'inline-size' }}
+      >
       <table
         style={tableStyle}
+        aria-label={tableLabel || undefined}
         {...(phoneRows ? { 'data-pw-table-rows': '' } : { 'data-pw-table': '' })}
         aria-busy={loading && data.length === 0 ? true : undefined}
       >
@@ -848,12 +925,17 @@ export const TableBlock: BlockComponent = ({ props, block, context }) => {
                   // access and no role; the arrow is decoration only.
                   <button data-pw-press=""
                     type="button"
+                    data-pw-hit=""
+                    data-pw-table-sort=""
                     onClick={() => cycleSort(col.key)}
                     style={{
                       background: 'none',
                       border: 'none',
                       padding: 0,
-                      margin: 0,
+                      // 24px tall (WCAG 2.5.8; the header text alone was 20px),
+                      // the extra taken from the cell's padding, not added to the row.
+                      minHeight: '24px',
+                      margin: '-2px 0',
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -888,7 +970,10 @@ export const TableBlock: BlockComponent = ({ props, block, context }) => {
                     padding: '6px 10px',
                     borderRadius: 'var(--pw-border-radius-sm, 6px)',
                     border: '1px solid var(--pw-color-error, #dc2626)',
-                    color: 'var(--pw-color-error, #dc2626)',
+                    // On the error tint the theme's error ink alone measured
+                    // 4.27:1 (#d92d20 on #fceeed): the words are the error
+                    // hue mixed toward the text ink, as the alert block draws them.
+                    color: 'color-mix(in srgb, var(--pw-color-error-ink, var(--pw-color-error, #dc2626)) 55%, var(--pw-color-text-on-card, var(--pw-color-text)))',
                     background: 'color-mix(in srgb, var(--pw-color-error, #dc2626) 8%, transparent)',
                   }}
                 >
@@ -929,14 +1014,18 @@ export const TableBlock: BlockComponent = ({ props, block, context }) => {
                       )}
                       {/* A line of text tall (the no-break space), so a skeleton row
                           is as tall as a loaded one; the bar sits in it. */}
+                      {/* A cell that draws a box (a picture, an avatar, a
+                          button) loads as a box of that size, so the loaded
+                          row is no taller than its frame. */}
                       <div
                         aria-hidden="true"
+                        data-pw-table-skeleton={skeletonShape(col).kind}
                         style={{
                           display: 'inline-block',
                           verticalAlign: 'middle',
-                          width: `${55 + ((i * 17) % 30)}%`,
-                          height: 12,
-                          borderRadius: 'var(--pw-border-radius)',
+                          width: skeletonShape(col).width ?? `${55 + ((i * 17) % 30)}%`,
+                          height: skeletonShape(col).height,
+                          borderRadius: skeletonShape(col).kind === 'avatar' ? '50%' : 'var(--pw-border-radius)',
                           backgroundColor: 'color-mix(in srgb, var(--pw-color-text) 7%, transparent)',
                           backgroundImage:
                             'linear-gradient(90deg, transparent, color-mix(in srgb, var(--pw-color-text) 14%, transparent), transparent)',

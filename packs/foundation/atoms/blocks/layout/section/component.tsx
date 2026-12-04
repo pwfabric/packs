@@ -33,6 +33,20 @@ export interface SectionProps {
   readonly landmark?: 'header' | 'main' | 'footer' | 'aside'
 }
 
+/**
+ * ONE GAP BETWEEN TWO PLAIN BANDS, NOT TWO. Two unpainted sections in a row
+ * each kept the theme's section padding, so the space between them was twice
+ * it: 256px at 1440 in ember (clamp(5rem, 10vw, 8rem) × 2), 192px in paper. A
+ * plain band that follows another plain band, on the theme's padding (no
+ * paddingY of its own), drops its top padding: the gap is the band rhythm once.
+ * A painted band keeps its padding (it is inside its colour), and so does a
+ * band whose page set paddingY. The renderer wraps each block, so the rule
+ * looks through the wrappers too; !important because the padding is inline.
+ */
+export const SECTION_RHYTHM_CSS =
+  ':where([data-block-wrapper]:has(> [data-pw-band="flow"], > [data-pw-band="plain"]) + [data-block-wrapper] > [data-pw-band="flow"]),' +
+  ':where([data-pw-band="flow"] + [data-pw-band="flow"], [data-pw-band="plain"] + [data-pw-band="flow"]) { padding-block-start: 0 !important; }'
+
 // ============================================================
 // DEFINITION
 // ============================================================
@@ -67,7 +81,8 @@ export const SectionBlock: BlockComponent = ({ props, children, block }) => {
   // inline clamp() fallback so the fluid padding renders even if the theme/runtime
   // hasn't set the var (older runtime, themeless render) — and it keeps the token
   // self-defining (no "undefined --pw-* without fallback" lint hit).
-  const padY = cssUnit((props.paddingY ?? props.padding) as CSSUnit) ?? 'var(--pw-space-section-y)'
+  const ownPadY = cssUnit((props.paddingY ?? props.padding) as CSSUnit)
+  const padY = ownPadY ?? 'var(--pw-space-section-y)'
   // One left edge per page: a shell's content column is already inset and sets
   // `--pw-section-inset: 0px`, so a plain section inside it adds no second
   // inset (headings sat at 40px while lists sat at 16px). A section that paints
@@ -83,6 +98,7 @@ export const SectionBlock: BlockComponent = ({ props, children, block }) => {
   // backdrop-blur presets (mirrors card's glass blur). 'none'/unset → no blur.
   const blurMap: Record<string, string> = { sm: 'blur(4px)', md: 'blur(10px)', lg: 'blur(20px)' }
   const backdropBlur = blurMap[(props.backdropBlur as string) ?? '']
+  const band = painted ? 'painted' : ownPadY ? 'plain' : 'flow'
   const style: React.CSSProperties = {
     width: '100%',
     // width:100% plus inline padding overflowed the page wherever no global
@@ -111,7 +127,8 @@ export const SectionBlock: BlockComponent = ({ props, children, block }) => {
     ? landmark
     : 'section') as 'section'
   return (
-    <Tag id={block.id} data-block-id={block.id} style={style} data-block-type="section">
+    <Tag id={block.id} data-block-id={block.id} style={style} data-block-type="section" data-pw-band={band}>
+      {band === 'flow' ? <style>{SECTION_RHYTHM_CSS}</style> : null}
       <div style={innerStyle}>{children}</div>
     </Tag>
   )

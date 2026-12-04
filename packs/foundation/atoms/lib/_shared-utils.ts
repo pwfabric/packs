@@ -780,6 +780,26 @@ export const ICON_PATHS: Record<string, readonly string[]> = {
 }
 // </ICON_PATHS-GENERATED>
 
+/** The app's own icons as a block's context carries them (`context.icons`): name → drawing elements. */
+export type AppIcons = Readonly<Record<string, readonly string[]>>
+
+/**
+ * The drawing of the icon `name`: the app's own (`app/icons/<name>.svg`,
+ * handed to every block as `context.icons`, engine 3.5) first, then this
+ * pack's set. Undefined when neither carries it; the caller picks its own
+ * fallback. Both are drawn the same way: the elements go inside a
+ * `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">`, so an app
+ * icon takes the text colour and follows dark mode like a bundled one.
+ */
+export function iconOf(name: string | undefined, icons?: AppIcons): readonly string[] | undefined {
+  if (!name) return undefined
+  if (icons && Object.prototype.hasOwnProperty.call(icons, name)) {
+    const own = icons[name]
+    if (Array.isArray(own) && own.length > 0) return own
+  }
+  return Object.prototype.hasOwnProperty.call(ICON_PATHS, name) ? ICON_PATHS[name] : undefined
+}
+
 
 // ============================================================
 // THEME-INDEPENDENT SCRIM COLOURS
@@ -904,10 +924,13 @@ export const ON_OVERLAY_SCRIM = '#ffffff'
  * position the control already has (an absolutely placed arrow stays put).
  */
 export const HIT_AREA_CSS =
-  '@media (max-width: 640px), (pointer: coarse) {' +
-  ' :where([data-pw-hit]) { position: relative; }' +
+  // Everywhere at least 24×24 (WCAG 2.5.8 AA): a 14px dismiss cross on a
+  // desktop was a target a mouse missed.
+  ':where([data-pw-hit]) { position: relative; }' +
   ' [data-pw-hit]::after { content: ""; position: absolute; left: 50%; top: 50%;' +
-  ' width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }' +
+  ' width: max(100%, 24px); height: max(100%, 24px); transform: translate(-50%, -50%); }' +
+  ' @media (max-width: 640px), (pointer: coarse) {' +
+  ' [data-pw-hit]::after { width: max(100%, 44px); height: max(100%, 44px); }' +
   ' }'
 
 /**
@@ -929,6 +952,52 @@ export const PRESS_CSS =
   ' [data-pw-press="sink"]:not(:disabled):not([aria-disabled="true"]):active { transform: translateY(1px); }' +
   ' [data-pw-press]:focus-visible { outline: var(--pw-focus-ring-width, 2px) solid var(--pw-focus-ring-color, var(--pw-color-primary)); outline-offset: var(--pw-focus-ring-offset, 2px); }' +
   ' @media (prefers-reduced-motion: reduce) { [data-pw-press="sink"]:active { transform: none; } }'
+
+/**
+ * A TEXT LINK THAT NAVIGATES ANSWERS THE POINTER, AND IS A TARGET.
+ *
+ * Navbar links, the brand, language-switch links and breadcrumb crumbs drew no
+ * hover state at all (76 measured links in 9 apps) and were 20–22px tall on a
+ * desktop. An element marked `data-pw-nav-link`:
+ * - is at least 24px tall (WCAG 2.5.8), its text centred and its size unchanged
+ *   (`inline-flex`; an inline `display` the block writes still wins);
+ * - on a hover-capable pointer, shows an underline in its own ink — a shape, not
+ *   only a colour change. A current link that is already underlined takes the
+ *   ink colour instead of the brand's and the 2px line.
+ * There is no transition, so there is nothing for reduced motion to stop.
+ * `!important` because the links write `text-decoration: none` inline.
+ */
+export const NAV_LINK_CSS =
+  ':where([data-pw-nav-link]) { display: inline-flex; align-items: center; min-height: 24px; box-sizing: border-box; }' +
+  ' @media (hover: hover) { [data-pw-nav-link]:hover { text-decoration-line: underline !important; text-decoration-color: currentColor !important;' +
+  ' text-decoration-thickness: 2px !important; text-underline-offset: 6px !important; } }'
+
+/**
+ * THE SKIP LINK. A bar that comes before the page's content (the navbar, the
+ * app rail) draws, as its first keyboard stop, a link to the page's main
+ * landmark (`skipTo`, an id), hidden until it is focused. One per page: a shell
+ * sets `skipTo` on the first bar of its frame only.
+ */
+export const SKIP_LINK_CSS =
+  '[data-pw-skip-link] { position: absolute; left: -9999px; top: 8px; z-index: 1; padding: 8px 12px; border-radius: var(--pw-border-radius-sm, 6px); background: var(--pw-color-background); color: var(--pw-color-text); border: 1px solid var(--pw-color-border); font-size: var(--pw-font-size-sm); }' +
+  '[data-pw-skip-link]:focus { left: 8px; outline: var(--pw-focus-ring-width, 2px) solid var(--pw-focus-ring-color, var(--pw-color-primary, #18181b)); outline-offset: 2px; }'
+
+/**
+ * FOCUS NOT OBSCURED (WCAG 2.4.11). A bar fixed to the bottom of the screen
+ * covers whatever scrolls under it, a focused field included. While one is
+ * shown it marks the document (`data-pw-bottom-bar-height`, with its height in
+ * `--pw-bottom-bar-height`), and the document then keeps that much room at the
+ * bottom whenever the browser scrolls a focused element (or an anchor) into
+ * view. The engine's language strip writes its own inline value, which counts
+ * the bar too.
+ */
+export const BOTTOM_BAR_SCROLL_CSS =
+  ':root[data-pw-bottom-bar-height] { scroll-padding-bottom: calc(var(--pw-bottom-bar-height, 60px) + env(safe-area-inset-bottom, 0px) + 8px); }'
+
+/** A `skipTo` value that is an id the link can name (a letter, then letters, digits, - or _); else none. */
+export function skipTargetOf(v: unknown): string | undefined {
+  return typeof v === 'string' && /^[A-Za-z][A-Za-z0-9_-]*$/.test(v) ? v : undefined
+}
 
 /** Whether a locale writes clock times on a 24-hour dial (en-GB, de-DE: yes; en-US: no). */
 export function localeUses24h(locale: string | undefined): boolean {
@@ -1027,4 +1096,73 @@ export function gradientOf(v: unknown): string | undefined {
  */
 export function searchFold(s: string): string {
   return s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i')
+}
+
+/**
+ * A PHONE BAR'S LABEL FITS ITS SLOT; IT IS NEVER CUT SILENTLY.
+ *
+ * A bar of five slots gives a label about 70px at 390px, and a one-line
+ * ellipsis cut "Öğretmenler" (an author shortened it to "Öğretmen" to fit).
+ * The label now steps its size down with its longest word (the slot is a
+ * size container: the size is the slot's width over the word's length, never
+ * above the theme's xs step, never below 10px), and a word still too long
+ * hyphenates onto a second line in the document's language. Two lines of 10px
+ * fit the 60px bar beside its icon.
+ *
+ * `slotStyle` goes on the slot (the link or button), `labelStyle(label)` on
+ * the label's own element.
+ */
+export const BAR_SLOT_FIT: React.CSSProperties = { containerType: 'inline-size' }
+export function barLabelStyle(label: string): React.CSSProperties {
+  const longest = label.split(/\s+/).reduce((n, w) => Math.max(n, [...w].length), 0)
+  // ~0.6em per letter of a UI sans at weight 400–600.
+  const fit = longest > 0 ? `calc(100cqi / ${(longest * 0.6).toFixed(2)})` : 'var(--pw-font-size-xs, 12px)'
+  return {
+    maxWidth: '100%',
+    fontSize: `max(10px, min(var(--pw-font-size-xs, 12px), ${fit}))`,
+    lineHeight: 1.1,
+    whiteSpace: 'normal',
+    overflowWrap: 'anywhere',
+    hyphens: 'auto',
+    WebkitHyphens: 'auto',
+    textAlign: 'center',
+    display: '-webkit-box',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: 2,
+    overflow: 'hidden',
+  }
+}
+
+const TR_VOWELS = new Set([...'aeıioöuüâîûAEIİOÖUÜÂÎÛ'])
+const LETTER = /\p{L}/u
+
+/**
+ * TURKISH SYLLABLE BREAKS, WRITTEN IN. `hyphens: auto` needs the browser's
+ * hyphenation dictionary for the language, and desktop Chrome has none for
+ * Turkish (measured: tr breaks were identical with hyphens auto and none, so a
+ * long word still broke mid-syllable: "Bulaşıkçılarımı/z"). Turkish syllables
+ * follow a fixed rule, so for a Turkish text each word of 8+ letters gets a
+ * soft hyphen (U+00AD) at its syllable boundaries: one consonant between two
+ * vowels starts the next syllable (ko-şu), of two or more the last one does
+ * (değ-iş… → de-ğiş-lik); two vowels meet at a boundary (sa-at). No break
+ * leaves fewer than three letters on either side. A soft hyphen draws a hyphen
+ * only where the line breaks there, and is not read aloud. Other languages
+ * are returned unchanged (their `hyphens: auto` dictionaries work).
+ */
+export function turkishSoftHyphens(text: string, lang: string | undefined): string {
+  if (!lang || !/^tr\b/i.test(lang) || text.length < 8) return text
+  return text.replace(/\p{L}{8,}/gu, (word) => {
+    const chars = [...word]
+    const vowels: number[] = []
+    chars.forEach((c, i) => { if (TR_VOWELS.has(c)) vowels.push(i) })
+    const cuts = new Set<number>()
+    for (let k = 1; k < vowels.length; k++) {
+      const a = vowels[k - 1]!
+      const b = vowels[k]!
+      const cut = b - a - 1 === 0 ? b : b - 1
+      if (cut >= 3 && chars.length - cut >= 3) cuts.add(cut)
+    }
+    if (cuts.size === 0 || !chars.every((c) => LETTER.test(c))) return word
+    return chars.map((c, i) => (cuts.has(i) ? '­' + c : c)).join('')
+  })
 }

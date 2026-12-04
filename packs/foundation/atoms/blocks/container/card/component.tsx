@@ -13,7 +13,12 @@ import { useSurfaceEvents, useSurfaceId } from '../../../lib/hooks.js'
  */
 const CARD_LINK_CSS =
   '[data-pw-card-link] :is(a, button, input, select, textarea, summary, [tabindex]):not([data-pw-card-cover]) { position: relative; z-index: 1; }' +
-  '[data-pw-card-cover]:focus-visible { outline: 2px solid var(--pw-color-focus, var(--pw-color-primary)); outline-offset: 2px; }'
+  '[data-pw-card-cover]:focus-visible { outline: 2px solid var(--pw-color-focus, var(--pw-color-primary)); outline-offset: 2px; }' +
+  // A pointer over a linked card is seen to land: a faint wash of the card's
+  // ink and a ring in the brand inside its edge (a shape, not only a colour).
+  // Only where a pointer hovers; nothing moves, so reduced motion has nothing to stop.
+  ' @media (hover: hover) { [data-pw-card-cover]:hover { background-color: color-mix(in srgb, currentColor 5%, transparent);' +
+  ' box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pw-color-primary) 50%, transparent); } }'
 
 // ============================================================
 // PROPS — declared in manifest.json, applied by the runtime
@@ -52,6 +57,12 @@ export interface CardProps {
    * with no heading, the card's own text).
    */
   readonly hrefLabel?: string
+  /**
+   * The card is the chosen one ("{{state.planId == item.id}}"): a 2px edge in
+   * the brand ink and a light brand tint, so a selection made with a button
+   * or a link inside the card shows on the card itself.
+   */
+  readonly selected?: boolean
 }
 
 // ============================================================
@@ -122,6 +133,7 @@ export const CardBlock: BlockComponent = ({ props, children, block, context }) =
   const glass = p.glass
   const glassBlur = blurMap[glass] ?? ''
   const baseBg = p.backgroundColor ?? 'var(--pw-color-card)'
+  const selected = p.selected === true || (p.selected as unknown) === 'true'
   const style: React.CSSProperties = {
     // Local text-color override for this card's subtree — falls through to the
     // page-level tokens unchanged when a theme doesn't define the on-card
@@ -160,11 +172,21 @@ export const CardBlock: BlockComponent = ({ props, children, block, context }) =
     // linked card) follows the theme's pace and springs on its bounce easing.
     transition: `${transitionOf(['box-shadow', 'border-color', 'background-color'], MOTION.normal)}, transform ${MOTION.spring}`,
     ...(href ? { position: 'relative' as const } : {}),
+    // SELECTED IS SEEN (a chosen plan card could not be shown before). The
+    // edge is an inset ring over the card's own shadow, so the card keeps its
+    // size; the ink is the brand pushed to 4.5:1 against the card, the fill a
+    // light brand tint. A shape and a fill: never colour alone.
+    ...(selected
+      ? {
+          boxShadow: ['inset 0 0 0 2px var(--pw-color-primary-ink, var(--pw-color-primary))', shadowMap[p.shadow] ?? shadowMap['md']].filter((v) => v !== 'none').join(', '),
+          backgroundColor: `color-mix(in srgb, var(--pw-color-primary) 8%, ${glassBlur ? `color-mix(in srgb, ${baseBg} 60%, transparent)` : baseBg})`,
+        }
+      : {}),
     ...block.style,
   }
   if (!href) {
     return (
-      <div id={block.id} data-block-id={block.id} style={style} data-block-type="card">
+      <div id={block.id} data-block-id={block.id} style={style} data-block-type="card" data-pw-selected={selected ? '' : undefined}>
         {children}
       </div>
     )
@@ -176,13 +198,15 @@ export const CardBlock: BlockComponent = ({ props, children, block, context }) =
     emit({ type: SURFACE_EVENTS.BLOCK_CLICK, surfaceId, blockId: block.id, payload: { href: target ?? null } })
   }
   return (
-    <div ref={rootRef} id={block.id} data-block-id={block.id} style={style} data-block-type="card" data-pw-card-link="">
+    <div ref={rootRef} id={block.id} data-block-id={block.id} style={style} data-block-type="card" data-pw-card-link="" data-pw-selected={selected ? '' : undefined}>
       <style>{CARD_LINK_CSS}</style>
       <a
         href={href}
         data-pw-card-cover=""
         aria-label={hrefLabel}
         aria-labelledby={hrefLabel ? undefined : (labelledBy ?? block.id)}
+        // A linked card that is the chosen one says so to a screen reader too.
+        aria-current={selected ? 'true' : undefined}
         onClick={onClick}
         style={{ position: 'absolute', inset: 0, zIndex: 0, borderRadius: 'inherit' }}
       />

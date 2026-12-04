@@ -56,6 +56,12 @@ export interface HeadingProps {
    * on a Turkish page keeps its dotless I.
    */
   readonly lang?: string
+  /**
+   * Read by a screen reader, not drawn (visually hidden), as text's srOnly: a
+   * page's h1 when the design shows no title (a wordless cover, a deck), so the
+   * outline still starts with one. Never for a heading a sighted reader needs.
+   */
+  readonly srOnly?: boolean
 }
 
 // ============================================================
@@ -141,20 +147,25 @@ export const HeadingBlock: BlockComponent = ({ props, block, context }) => {
     // The type scale is tokenised — the fallbacks equal the OLD hardcoded
     // values (a visually neutral change); a theme can drive the h1-h5 scale
     // with --pw-font-size-h*.
+    // h1–h3 are FLUID ON A PHONE: never larger than a share of the viewport
+    // (h1 1.25rem + 6vw = 43px at 390px; h2 35px; h3 30px), so a theme's 56–60px
+    // display size stays on a desktop and a 390px screen gets a size its words
+    // fit in (a 4-line h1, mid-word breaks). A theme sets
+    // --pw-font-size-h1-fluid (h2, h3) to its own cap, or to its size to opt out.
     h1: {
-      fontSize: 'var(--pw-font-size-h1, var(--pw-font-size-4xl, 36px))',
+      fontSize: 'min(var(--pw-font-size-h1, var(--pw-font-size-4xl, 36px)), var(--pw-font-size-h1-fluid, calc(1.25rem + 6vw)))',
       fontWeight: PW_FONT_WEIGHT,
       lineHeight: PW_LINE_HEIGHT,
       letterSpacing: PW_LETTER_SPACING,
     },
     h2: {
-      fontSize: 'var(--pw-font-size-h2, var(--pw-font-size-3xl, 30px))',
+      fontSize: 'min(var(--pw-font-size-h2, var(--pw-font-size-3xl, 30px)), var(--pw-font-size-h2-fluid, calc(1.125rem + 4.5vw)))',
       fontWeight: PW_FONT_WEIGHT,
       lineHeight: PW_LINE_HEIGHT,
       letterSpacing: PW_LETTER_SPACING,
     },
     h3: {
-      fontSize: 'var(--pw-font-size-h3, var(--pw-font-size-2xl, 24px))',
+      fontSize: 'min(var(--pw-font-size-h3, var(--pw-font-size-2xl, 24px)), var(--pw-font-size-h3-fluid, calc(1rem + 3.5vw)))',
       fontWeight: PW_FONT_WEIGHT,
       lineHeight: PW_LINE_HEIGHT,
       letterSpacing: PW_LETTER_SPACING,
@@ -194,10 +205,24 @@ export const HeadingBlock: BlockComponent = ({ props, block, context }) => {
     // fit on its own line; min-width 0 lets a heading in a flex row (the
     // accent bar) shrink so the break can happen. Font sizes are unchanged.
     overflowWrap: 'anywhere',
+    // A HEADING DOES NOT HYPHENATE. Hyphenation fills lines, so it also broke
+    // words that would have fit on the next line ("haf-talık", "etkinlik-ler",
+    // "seçe-ceğinizden" at 390px), which reads as broken on a phone. Instead the
+    // size steps down until the longest word fits the phone's width (below);
+    // overflow-wrap stays the last resort.
+    hyphens: 'manual',
+    WebkitHyphens: 'manual',
     minWidth: 0,
     ...(uppercase ? { textTransform: 'uppercase', letterSpacing: '0.04em' } : {}),
   }
 
+  // THE LONGEST WORD FITS A PHONE. h1–h3 step down so their longest word fits
+  // the viewport less 2rem of page padding (~0.62em per letter of a display
+  // face), floored at 18px; on a desktop the theme size wins (min of the two).
+  const longest = p.rich ? 0 : safeRenderValue(p.text).split(/\s+/).reduce((n, w) => Math.max(n, [...w].length), 0)
+  const fitWord = longest >= 8 && (level === 'h1' || level === 'h2' || level === 'h3')
+    ? `max(18px, calc((100vw - 2rem) / ${(longest * 0.62).toFixed(2)}))`
+    : null
   const gradientStyle = gradientCSS(p.gradient)
   // Merge order: headingSizeMap → baseStyle → gradientStyle → block.style (block overrides win)
   const style: React.CSSProperties = {
@@ -206,8 +231,26 @@ export const HeadingBlock: BlockComponent = ({ props, block, context }) => {
     ...(gradientStyle ?? {}),
     // Layer 4: block-level style overrides
     ...block.style,
+    // The word fit wraps whatever size won, the block's own included.
+    ...(fitWord ? { fontSize: `min(${String((block.style as React.CSSProperties | undefined)?.fontSize ?? headingSizeMap[level]?.fontSize ?? '1em')}, ${fitWord})` } : {}),
+    // Visually hidden, still read (the clip pattern): wins over block.style.
+    ...(p.srOnly === true
+      ? {
+          position: 'absolute',
+          width: 1,
+          height: 1,
+          padding: 0,
+          margin: -1,
+          overflow: 'hidden',
+          clip: 'rect(0 0 0 0)',
+          clipPath: 'inset(50%)',
+          whiteSpace: 'nowrap',
+          border: 0,
+        }
+      : {}),
   }
 
+  // No soft hyphens in a heading: see `hyphens` above.
   const content = p.rich ? renderRichText(p.text) : safeRenderValue(p.text)
   const safe = safeHref(typeof p.href === 'string' && p.href.trim() ? p.href.trim() : undefined)
   const target = safe && safe !== '#' ? safe : undefined
@@ -241,7 +284,7 @@ export const HeadingBlock: BlockComponent = ({ props, block, context }) => {
 
   // The link's look is a sibling style, not inside the heading (phrasing content only).
   const linkCss = href ? <style>{HEADING_LINK_CSS}</style> : null
-  if (!p.accentBar) return linkCss ? <>{linkCss}{headingEl}</> : headingEl
+  if (!p.accentBar || p.srOnly === true) return linkCss ? <>{linkCss}{headingEl}</> : headingEl
 
   // Signature motif: gold vertical bar, pinned to the reference's secondary-
   // container token (not --pw-color-primary) so the motif's color stays fixed

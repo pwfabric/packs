@@ -51,12 +51,13 @@ function mount(tree: React.ReactNode): { events: Ev[] } {
 
 // ── app-rail ──────────────────────────────────────────────────────────────────
 
-describe('app-rail active destination reads as ink, not as the brand fill', () => {
-  it('uses --pw-color-primary-ink for the active label', () => {
+describe('app-rail active destination reads as text ink, the brand on its icon and tint', () => {
+  it('the active label is text ink on a brand tint; its icon is the brand ink', () => {
     mount(el(AppRailBlock, 'r', 'app-rail', { items: [{ label: 'Home', href: '/home', icon: 'home' }, { label: 'Tasks', href: '/tasks' }], activeHref: '/home' }))
     const active = screen.getByRole('link', { name: 'Home' })
-    expect(active.getAttribute('style')).toContain('--pw-color-primary-ink')
+    expect(active.getAttribute('style')).toContain('color: var(--pw-color-text')
     expect(active.getAttribute('style')).toContain('color-mix')
+    expect(active.querySelector('span')!.getAttribute('style')).toContain('--pw-color-primary-ink')
   })
 })
 

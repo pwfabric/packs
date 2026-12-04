@@ -114,3 +114,35 @@ describe('contrast in every preset × light / derived dark', () => {
     expect(row.destructive).toBeGreaterThanOrEqual(4.5)
   })
 })
+
+/**
+ * The soft badge variants read 4.11–4.47:1
+ * on paper and ember light, and the navbar tagline 4.41:1 on zinc light. Every
+ * soft label (badge, chip) and the tagline reach 4.5:1 on every stock theme,
+ * light and dark, on the card and on the page ground.
+ */
+describe('stock themes read soft labels and the tagline at 4.5:1', () => {
+  const soft = ['secondary', 'accent', 'success', 'warning', 'error', 'info'] as const
+  const cells = sets.flatMap(({ preset, mode, vars }) =>
+    ['var(--pw-color-card)', 'var(--pw-color-background)'].map((g) => ({ cell: `${preset}/${mode} on ${g.slice(17, -1)}`, vars, ground: evalColor(resolveVars(g, vars)) })),
+  )
+  it.each(cells)('$cell · badge soft variants', ({ vars, ground }) => {
+    for (const v of soft) {
+      const s = BADGE_VARIANT_STYLES[v]!
+      const fill = paint(String(s.backgroundColor), vars, ground)
+      expect(r2(contrast(paint(String(s.color), vars, fill), fill)), v).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+  it.each(cells)('$cell · chip soft variants', ({ vars, ground }) => {
+    for (const v of ['primary', 'accent', 'success', 'warning', 'error']) {
+      const fill = paint(`color-mix(in srgb, var(--pw-color-${v}) 14%, var(--pw-color-card))`, vars, ground)
+      const ink = `color-mix(in srgb, var(--pw-color-${v}) 35%, var(--pw-color-text-on-card, var(--pw-color-text)))`
+      expect(r2(contrast(paint(ink, vars, fill), fill)), v).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+  it.each(sets)('$preset/$mode · navbar tagline (muted ink on the card-painted bar)', ({ vars }) => {
+    const bar = evalColor(resolveVars('var(--pw-color-card)', vars))
+    const ink = paint('var(--pw-color-text-muted-on-card, var(--pw-color-text-muted))', vars, bar)
+    expect(r2(contrast(ink, bar))).toBeGreaterThanOrEqual(4.5)
+  })
+})

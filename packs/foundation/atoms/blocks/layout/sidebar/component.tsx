@@ -157,7 +157,7 @@ export const SidebarBlock: BlockComponent = ({ props, block, context }) => {
   const messages = useAppMessages()
   const foldOnPhone = p.foldOnPhone !== false
   // The fold button's word: the tree's title, else the app's ui.sidebar.menu.
-  const menuWord = useAppMessage('ui.sidebar.menu', 'Menu')
+  const menuWord = useAppMessage('ui.sidebar.menu', '')
   const [unfolded, setUnfolded] = React.useState(false)
 
   const trail = sidebarTrail(items, activeHref, appRoot)

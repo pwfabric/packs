@@ -1,0 +1,323 @@
+{
+  "name": "footer-wide",
+  "role": "band",
+  "body": "flow",
+  "description": "Wide site footer: a brand column (name and one line) plus four link columns — five columns on a desktop. Drop link columns for four or three and set the grid's columns to match. The copyright line is NOT here — the shell's copyright slot carries it.",
+  "provenPattern": "A footer with four or more link columns is common on product and company sites; footer draws three fixed columns, so it was otherwise hand-built with style.gridColumn.",
+  "knowledge": {
+    "purpose": "End-of-page navigation band for a site with many sections: brand plus up to four link columns",
+    "useCases": [
+      "Software or company homepage with product, resources, company and legal links",
+      "A shop footer: shop, help, about, legal"
+    ],
+    "composesWith": [
+      "legal-footnote",
+      "bento",
+      "card-grid"
+    ],
+    "antiPatterns": [
+      "Three link columns or fewer on a small site — the footer pattern is enough",
+      "Leaving columns at 5 after removing a link column — set the grid's columns to the columns left (4 or 3) and remove that column's spans entry if any",
+      "Writing the copyright line here — the shell's copyright slot carries it; filling both prints it twice",
+      "Demoting the column headings below h2 — they are h2 drawn at h5 size, as in footer",
+      "More than seven links per column"
+    ]
+  },
+  "mobileCollapse": "Two columns on a phone: the brand column spans both, the link columns pair up below it.",
+  "placeholders": {
+    "{{BRAND}}": "heading.text — the site or company name",
+    "{{BRAND_LINE}}": "text.content — one line about the site",
+    "{{COL_TITLE_1}}": "heading of link column 1 — e.g. Product",
+    "{{LINK_1_1}}": "link.text — entry 1 of column 1",
+    "{{LINK_1_1_HREF}}": "link href — entry 1 of column 1; an app route such as /pricing (must resolve, '#' is a finding)",
+    "{{LINK_1_2}}": "link.text — entry 2 of column 1",
+    "{{LINK_1_2_HREF}}": "link href — entry 2 of column 1; an app route such as /pricing (must resolve, '#' is a finding)",
+    "{{LINK_1_3}}": "link.text — entry 3 of column 1",
+    "{{LINK_1_3_HREF}}": "link href — entry 3 of column 1; an app route such as /pricing (must resolve, '#' is a finding)",
+    "{{COL_TITLE_2}}": "heading of link column 2 — e.g. Resources",
+    "{{LINK_2_1}}": "link.text — entry 1 of column 2",
+    "{{LINK_2_1_HREF}}": "link href — entry 1 of column 2; an app route such as /pricing (must resolve, '#' is a finding)",
+    "{{LINK_2_2}}": "link.text — entry 2 of column 2",
+    "{{LINK_2_2_HREF}}": "link href — entry 2 of column 2; an app route such as /pricing (must resolve, '#' is a finding)",
+    "{{LINK_2_3}}": "link.text — entry 3 of column 2",
+    "{{LINK_2_3_HREF}}": "link href — entry 3 of column 2; an app route such as /pricing (must resolve, '#' is a finding)",
+    "{{COL_TITLE_3}}": "heading of link column 3 — e.g. Company",
+    "{{LINK_3_1}}": "link.text — entry 1 of column 3",
+    "{{LINK_3_1_HREF}}": "link href — entry 1 of column 3; an app route such as /pricing (must resolve, '#' is a finding)",
+    "{{LINK_3_2}}": "link.text — entry 2 of column 3",
+    "{{LINK_3_2_HREF}}": "link href — entry 2 of column 3; an app route such as /pricing (must resolve, '#' is a finding)",
+    "{{LINK_3_3}}": "link.text — entry 3 of column 3",
+    "{{LINK_3_3_HREF}}": "link href — entry 3 of column 3; an app route such as /pricing (must resolve, '#' is a finding)",
+    "{{COL_TITLE_4}}": "heading of link column 4 — e.g. Legal",
+    "{{LINK_4_1}}": "link.text — entry 1 of column 4",
+    "{{LINK_4_1_HREF}}": "link href — entry 1 of column 4; an app route such as /pricing (must resolve, '#' is a finding)",
+    "{{LINK_4_2}}": "link.text — entry 2 of column 4",
+    "{{LINK_4_2_HREF}}": "link href — entry 2 of column 4; an app route such as /pricing (must resolve, '#' is a finding)",
+    "{{LINK_4_3}}": "link.text — entry 3 of column 4",
+    "{{LINK_4_3_HREF}}": "link href — entry 3 of column 4; an app route such as /pricing (must resolve, '#' is a finding)"
+  },
+  "usesBlocks": [
+    "section",
+    "grid",
+    "container",
+    "heading",
+    "text",
+    "link"
+  ],
+  "layoutOnly": true,
+  "snippet": {
+    "id": "{{ID}}",
+    "type": "section",
+    "props": {
+      "paddingY": 40,
+      "gap": 18
+    },
+    "children": [
+      {
+        "id": "{{ID}}-cols",
+        "type": "grid",
+        "props": {
+          "columns": 5,
+          "columnsXs": 2,
+          "gap": 24,
+          "spans": [
+            {
+              "colSpan": {
+                "xs": 2,
+                "md": 1
+              }
+            }
+          ]
+        },
+        "children": [
+          {
+            "id": "{{ID}}-brand",
+            "type": "container",
+            "props": {
+              "direction": "column",
+              "gap": 6,
+              "padding": 0
+            },
+            "children": [
+              {
+                "id": "{{ID}}-bn",
+                "type": "heading",
+                "props": {
+                  "text": "{{BRAND}}",
+                  "level": "h2"
+                },
+                "style": {
+                  "fontSize": "var(--pw-font-size-h5, var(--pw-font-size-lg, 18px))"
+                }
+              },
+              {
+                "id": "{{ID}}-bl",
+                "type": "text",
+                "props": {
+                  "content": "{{BRAND_LINE}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              }
+            ]
+          },
+          {
+            "id": "{{ID}}-c1",
+            "type": "container",
+            "props": {
+              "direction": "column",
+              "gap": 6,
+              "padding": 0
+            },
+            "children": [
+              {
+                "id": "{{ID}}-c1t",
+                "type": "heading",
+                "props": {
+                  "text": "{{COL_TITLE_1}}",
+                  "level": "h2"
+                },
+                "style": {
+                  "fontSize": "var(--pw-font-size-h5, var(--pw-font-size-lg, 18px))"
+                }
+              },
+              {
+                "id": "{{ID}}-c1l1",
+                "type": "link",
+                "props": {
+                  "text": "{{LINK_1_1}}",
+                  "href": "{{LINK_1_1_HREF}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              },
+              {
+                "id": "{{ID}}-c1l2",
+                "type": "link",
+                "props": {
+                  "text": "{{LINK_1_2}}",
+                  "href": "{{LINK_1_2_HREF}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              },
+              {
+                "id": "{{ID}}-c1l3",
+                "type": "link",
+                "props": {
+                  "text": "{{LINK_1_3}}",
+                  "href": "{{LINK_1_3_HREF}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              }
+            ]
+          },
+          {
+            "id": "{{ID}}-c2",
+            "type": "container",
+            "props": {
+              "direction": "column",
+              "gap": 6,
+              "padding": 0
+            },
+            "children": [
+              {
+                "id": "{{ID}}-c2t",
+                "type": "heading",
+                "props": {
+                  "text": "{{COL_TITLE_2}}",
+                  "level": "h2"
+                },
+                "style": {
+                  "fontSize": "var(--pw-font-size-h5, var(--pw-font-size-lg, 18px))"
+                }
+              },
+              {
+                "id": "{{ID}}-c2l1",
+                "type": "link",
+                "props": {
+                  "text": "{{LINK_2_1}}",
+                  "href": "{{LINK_2_1_HREF}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              },
+              {
+                "id": "{{ID}}-c2l2",
+                "type": "link",
+                "props": {
+                  "text": "{{LINK_2_2}}",
+                  "href": "{{LINK_2_2_HREF}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              },
+              {
+                "id": "{{ID}}-c2l3",
+                "type": "link",
+                "props": {
+                  "text": "{{LINK_2_3}}",
+                  "href": "{{LINK_2_3_HREF}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              }
+            ]
+          },
+          {
+            "id": "{{ID}}-c3",
+            "type": "container",
+            "props": {
+              "direction": "column",
+              "gap": 6,
+              "padding": 0
+            },
+            "children": [
+              {
+                "id": "{{ID}}-c3t",
+                "type": "heading",
+                "props": {
+                  "text": "{{COL_TITLE_3}}",
+                  "level": "h2"
+                },
+                "style": {
+                  "fontSize": "var(--pw-font-size-h5, var(--pw-font-size-lg, 18px))"
+                }
+              },
+              {
+                "id": "{{ID}}-c3l1",
+                "type": "link",
+                "props": {
+                  "text": "{{LINK_3_1}}",
+                  "href": "{{LINK_3_1_HREF}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              },
+              {
+                "id": "{{ID}}-c3l2",
+                "type": "link",
+                "props": {
+                  "text": "{{LINK_3_2}}",
+                  "href": "{{LINK_3_2_HREF}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              },
+              {
+                "id": "{{ID}}-c3l3",
+                "type": "link",
+                "props": {
+                  "text": "{{LINK_3_3}}",
+                  "href": "{{LINK_3_3_HREF}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              }
+            ]
+          },
+          {
+            "id": "{{ID}}-c4",
+            "type": "container",
+            "props": {
+              "direction": "column",
+              "gap": 6,
+              "padding": 0
+            },
+            "children": [
+              {
+                "id": "{{ID}}-c4t",
+                "type": "heading",
+                "props": {
+                  "text": "{{COL_TITLE_4}}",
+                  "level": "h2"
+                },
+                "style": {
+                  "fontSize": "var(--pw-font-size-h5, var(--pw-font-size-lg, 18px))"
+                }
+              },
+              {
+                "id": "{{ID}}-c4l1",
+                "type": "link",
+                "props": {
+                  "text": "{{LINK_4_1}}",
+                  "href": "{{LINK_4_1_HREF}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              },
+              {
+                "id": "{{ID}}-c4l2",
+                "type": "link",
+                "props": {
+                  "text": "{{LINK_4_2}}",
+                  "href": "{{LINK_4_2_HREF}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              },
+              {
+                "id": "{{ID}}-c4l3",
+                "type": "link",
+                "props": {
+                  "text": "{{LINK_4_3}}",
+                  "href": "{{LINK_4_3_HREF}}",
+                  "color": "var(--pw-color-text-muted)"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

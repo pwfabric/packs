@@ -26,7 +26,7 @@
       "Single-input search — input + button is fine without a form wrapper",
       "Wrapping only the first step of a multi-step flow in the form — fields of the later steps are never sent, the record is never written"
     ],
-    "implementation": "Operational constraints (install, permissions, polling, read-only scope):\n- Read-only data display — use data.list\n\nFurther use cases:\n- Filter bar that produces a typed query\n\nValidation: the form validates itself on submit. A missing visible field gets the browser's own message on that field; a required field in a hidden wizard step (visibleWhen) is named in an alert above the submit button, so the visitor can go back to it. Mark only the fields the brief requires as required."
+    "implementation": "Operational constraints (install, permissions, polling, read-only scope):\n- Read-only data display — use data.list\n\nFurther use cases:\n- Filter bar that produces a typed query\n\nValidation: the form validates itself on submit. A missing visible field gets the browser's own message on that field; a required field in a hidden wizard step (visibleWhen) is named in an alert above the submit button, so the visitor can go back to it. Mark only the fields the brief requires as required.\nERRORS AND RESULT (WCAG 3.3.1, 4.1.3): on a refused submit every visible invalid field gets its message drawn under it, aria-invalid and aria-describedby naming that message, and the first takes focus; a field in a hidden step is named in a role=alert list instead. The result of the submit is the page's: an alert (role=alert, focusOnShow) or a toast gated by state — both are announced when they appear."
   },
   "definition": {
     "props": [

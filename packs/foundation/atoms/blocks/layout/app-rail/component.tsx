@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { BlockDefinition } from '@pwfabric/core'
 import type { BlockComponent } from '../../../lib/component-types.js'
-import { safeRenderValue, safeHref, ICON_PATHS, listOf, PRESS_CSS } from '../../../lib/_shared-utils.js'
+import { safeRenderValue, safeHref, ICON_PATHS, iconOf, type AppIcons, listOf, PRESS_CSS, BOTTOM_BAR_SCROLL_CSS, SKIP_LINK_CSS, skipTargetOf, textOf, BAR_SLOT_FIT, barLabelStyle, turkishSoftHyphens } from '../../../lib/_shared-utils.js'
 import {
   AccountAvatar,
   AccountControl,
@@ -13,7 +13,7 @@ import {
   useBottomBarHeightVar,
   type AccountInfo,
 } from '../../../lib/_shared-account-menu.js'
-import { messageOf, useAppMessages } from '@pwfabric/runtime'
+import { createSkipLink, messageOf, useAppMessages } from '@pwfabric/runtime'
 
 // ============================================================
 // PROPS — declared in manifest.json, applied by the runtime
@@ -51,6 +51,14 @@ export interface AppRailProps {
    * at the rail's bottom, or a "Sign in" target. Read through `readAccount`.
    */
   readonly account?: AccountInfo
+  /**
+   * The id of the page's main content (its main landmark). A "Skip to content"
+   * link becomes the rail's first keyboard stop, hidden until focused — set it
+   * when the rail is the first bar of the frame (no navbar before it).
+   */
+  readonly skipTo?: string
+  /** The skip link's word. Unset: the app's ui.skipToContent. */
+  readonly skipLinkLabel?: string
 }
 
 // ============================================================
@@ -86,8 +94,8 @@ export const app_railDefinition: BlockDefinition = {
  */
 const FALLBACK_ICON_PATHS: readonly string[] = ['<circle cx="12" cy="12" r="10"/>']
 
-function RailIcon({ name }: { name: string }): React.ReactElement {
-  const paths = ICON_PATHS[name] ?? ICON_PATHS.circle ?? FALLBACK_ICON_PATHS
+function RailIcon({ name, icons }: { name: string; icons?: AppIcons | undefined }): React.ReactElement {
+  const paths = iconOf(name, icons) ?? ICON_PATHS.circle ?? FALLBACK_ICON_PATHS
   return (
     <svg
       width="22"
@@ -106,10 +114,13 @@ function RailIcon({ name }: { name: string }): React.ReactElement {
 
 function RailItem({
   item,
+  icons,
   state,
   showLabels,
 }: {
   item: AppRailProps['items'][number]
+  /** The app's own icons (`context.icons`), read before the set. */
+  icons: AppIcons | undefined
   /** `page`: the page in view (aria-current); `section`: a `match: "prefix"` item above it (a lighter mark). */
   state: 'page' | 'section' | null
   showLabels: boolean
@@ -128,10 +139,11 @@ function RailItem({
     fontSize: 'var(--pw-font-size-xs, 12px)',
     lineHeight: 1.2,
     textAlign: 'center',
-    // Text on the card is ink, never the brand fill: --pw-color-primary as text
-    // can fall to about 2:1 on a mid-lightness brand. The active background is a tint
-    // of the brand, so it differs from the card it sits on.
-    color: state !== null ? 'var(--pw-color-primary-ink, #18181b)' : 'var(--pw-color-text-muted, #71717a)',
+    // The label is text ink, never the brand: --pw-color-primary as text can
+    // fall to about 2:1 on a mid-lightness brand, and the brand ink is no
+    // brighter than the muted labels in a dark theme. The icon takes the brand
+    // ink; the active background is a tint of the brand.
+    color: state !== null ? 'var(--pw-color-text, #18181b)' : 'var(--pw-color-text-muted, #71717a)',
     backgroundColor: active
       ? 'color-mix(in srgb, var(--pw-color-primary, #18181b) 12%, var(--pw-color-card, #ffffff))'
       : state === 'section'
@@ -141,7 +153,11 @@ function RailItem({
   }
   const body = (
     <>
-      {item.icon ? <RailIcon name={item.icon} /> : null}
+      {item.icon ? (
+        <span style={{ display: 'inline-flex', color: state !== null ? 'var(--pw-color-primary-ink, #18181b)' : 'inherit' }}>
+          <RailIcon name={item.icon} icons={icons} />
+        </span>
+      ) : null}
       {showLabels ? (
         // The label WRAPS, never clips: at the old 76px default "Dashboard"
         // was cut to "Dashboa". 88px fits a common one-word label at 12px; a
@@ -155,6 +171,8 @@ function RailItem({
   return href ? (
     <a
       href={href}
+      // Hover tints the item in its own ink (PRESS_CSS, inside hover: hover).
+      data-pw-press=""
       style={style}
       aria-current={active ? 'page' : undefined}
       data-pw-current={state ?? undefined}
@@ -174,6 +192,28 @@ function RailItem({
       {showLabels ? null : <span style={VISUALLY_HIDDEN}>{safeRenderValue(item.label)}</span>}
     </span>
   )
+}
+
+/**
+ * THE CURRENT DESTINATION STANDS OUT IN BOTH MODES. Its label is the full text
+ * ink and heavier; its icon is the brand ink on a pill of the brand's tint. A
+ * label in the brand ink was no brighter than the muted labels beside it in a
+ * dark theme (base dark: 7.53:1 against 7.54:1), so the current one looked
+ * dimmer. The pill's padding is the same on every item, so nothing moves.
+ */
+export function barIndicatorStyle(state: 'page' | 'section' | null): React.CSSProperties {
+  return {
+    display: 'inline-flex',
+    padding: '2px 14px',
+    borderRadius: 'var(--pw-border-radius-full, 9999px)',
+    color: state !== null ? 'var(--pw-color-primary-ink, var(--pw-color-primary, #18181b))' : 'inherit',
+    backgroundColor:
+      state === 'page'
+        ? 'color-mix(in srgb, var(--pw-color-primary, #18181b) 18%, transparent)'
+        : state === 'section'
+          ? 'color-mix(in srgb, var(--pw-color-primary, #18181b) 8%, transparent)'
+          : 'transparent',
+  }
 }
 
 const VISUALLY_HIDDEN: React.CSSProperties = {
@@ -208,7 +248,16 @@ function AppRailAsBottomBar({
   account,
   inert,
   block,
+  lead,
+  icons,
+  locale,
 }: {
+  /** The app's locale: a Turkish label carries its syllable breaks. */
+  locale: string | undefined
+  /** Drawn first, before the bar's destinations: the skip link. */
+  lead?: React.ReactNode
+  /** The app's own icons (`context.icons`), read before the set. */
+  icons: AppIcons | undefined
   items: AppRailProps['items']
   activeHref: string | undefined
   /** The app's root ("/shop/" under a base path): never a prefix of every page. */
@@ -235,6 +284,7 @@ function AppRailAsBottomBar({
     zIndex: 'var(--pw-z-sticky, 150)' as unknown as number,
   }
   const itemStyle = (state: 'page' | 'section' | null): React.CSSProperties => ({
+    ...BAR_SLOT_FIT,
     flex: '1 1 0',
     display: 'flex',
     flexDirection: 'column',
@@ -248,7 +298,7 @@ function AppRailAsBottomBar({
     // The page in view is bold ink; the section a `match: "prefix"` item
     // marks is ink at a medium weight.
     fontWeight: state === 'page' ? 600 : state === 'section' ? 500 : 400,
-    color: state !== null ? 'var(--pw-color-primary-ink, #18181b)' : 'var(--pw-color-text-muted, #71717a)',
+    color: state !== null ? 'var(--pw-color-text, #18181b)' : 'var(--pw-color-text-muted, #71717a)',
   })
   return (
     // The outer element takes no room. A rail sits FIRST in its shell's body
@@ -263,21 +313,26 @@ function AppRailAsBottomBar({
       data-pw-shape="bottom-bar"
       style={{ height: 0, flexShrink: 0, width: '100%', ...block.style, flex: undefined }}
     >
-      <style>{PRESS_CSS}</style>
+      <style>{PRESS_CSS + BOTTOM_BAR_SCROLL_CSS}</style>
+      {lead}
       <nav style={barStyle} aria-label={ariaLabel}>
         {shown.map((item, i) => {
           const href = safeHref(item.href)
           const state = routeState(item.href, activeHref, item.match, appRoot)
           const body = (
             <>
-              {item.icon ? <RailIcon name={item.icon} /> : null}
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>
-                {safeRenderValue(item.label)}
+              {item.icon ? (
+                <span data-pw-bar-indicator="" style={barIndicatorStyle(state)}>
+                  <RailIcon name={item.icon} icons={icons} />
+                </span>
+              ) : null}
+              <span data-pw-bar-label="" style={barLabelStyle(safeRenderValue(item.label))}>
+                {turkishSoftHyphens(safeRenderValue(item.label), locale)}
               </span>
             </>
           )
           return href ? (
-            <a key={`${item.label}-${i}`} href={href} style={itemStyle(state)} aria-current={state === 'page' ? 'page' : undefined} data-pw-current={state ?? undefined}>
+            <a key={`${item.label}-${i}`} href={href} data-pw-press="" style={itemStyle(state)} aria-current={state === 'page' ? 'page' : undefined} data-pw-current={state ?? undefined}>
               {body}
             </a>
           ) : (
@@ -310,9 +365,9 @@ function AppRailAsBottomBar({
                     cursor: 'pointer',
                   }}
                 >
-                  {state.signedIn ? <AccountAvatar account={state.account} size={22} /> : <RailIcon name="log-in" />}
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>
-                    {state.signedIn ? accountLabel || firstWord(state.label) : state.label}
+                  {state.signedIn ? <AccountAvatar account={state.account} size={22} /> : <RailIcon name="log-in" icons={icons} />}
+                  <span data-pw-bar-label="" style={barLabelStyle(state.signedIn ? accountLabel || firstWord(state.label) : state.label)}>
+                    {turkishSoftHyphens(state.signedIn ? accountLabel || firstWord(state.label) : state.label, locale)}
                   </span>
                 </button>
               )
@@ -337,10 +392,26 @@ export const AppRailBlock: BlockComponent = ({ props, block, context }) => {
   const ariaLabel = safeRenderValue(props.ariaLabel) || messageOf(appWords, 'ui.nav.rail', '')
   const account = readAccount(props.account)
   const inert = context?.interactionMode === 'inert'
+  // The skip link: the first keyboard stop of the rail, at every width (on a
+  // phone the bar is drawn at the bottom, but it still comes before the page).
+  const skipTo = skipTargetOf(p.skipTo)
+  const skipLabel = textOf(p.skipLinkLabel) || messageOf(appWords, 'ui.skipToContent', '')
+  const skipEl =
+    skipTo && skipLabel ? (
+      <>
+        <style>{SKIP_LINK_CSS}</style>
+        <a href={`#${skipTo}`} data-pw-skip-link="" onClick={(e) => createSkipLink(skipTo, skipLabel).handleClick(e.nativeEvent)}>
+          {skipLabel}
+        </a>
+      </>
+    ) : null
 
   if (context?.viewport === 'xs') {
     return (
       <AppRailAsBottomBar
+        lead={skipEl}
+        icons={context.icons}
+        locale={context?.locale}
         items={[...items, ...footerItems]}
         activeHref={activeHref}
         appRoot={appRoot}
@@ -371,6 +442,7 @@ export const AppRailBlock: BlockComponent = ({ props, block, context }) => {
   return (
     <div id={block.id} data-block-id={block.id} data-block-type="app-rail" style={outerStyle}>
       <style>{PRESS_CSS}</style>
+      {skipEl}
       <nav
         aria-label={ariaLabel}
         style={{
@@ -389,6 +461,7 @@ export const AppRailBlock: BlockComponent = ({ props, block, context }) => {
       >
         {items.map((item, i) => (
           <RailItem
+            icons={context.icons}
             key={`${item.label}-${i}`}
             item={item}
             state={routeState(item.href, activeHref, item.match, appRoot)}
@@ -399,6 +472,7 @@ export const AppRailBlock: BlockComponent = ({ props, block, context }) => {
           <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 4 }}>
             {footerItems.map((item, i) => (
               <RailItem
+                icons={context.icons}
                 key={`f-${item.label}-${i}`}
                 item={item}
                 state={routeState(item.href, activeHref, item.match, appRoot)}
@@ -440,7 +514,7 @@ export const AppRailBlock: BlockComponent = ({ props, block, context }) => {
                       cursor: 'pointer',
                     }}
                   >
-                    {state.signedIn ? <AccountAvatar account={state.account} size={32} /> : <RailIcon name="log-in" />}
+                    {state.signedIn ? <AccountAvatar account={state.account} size={32} /> : <RailIcon name="log-in" icons={context.icons} />}
                     {showLabels && !state.signedIn ? (
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>
                         {state.label}

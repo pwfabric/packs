@@ -228,11 +228,12 @@ describe('segmented-control', () => {
   })
 })
 
-describe('bottom-bar active label is primary-ink; bottom-bar clears the safe area', () => {
-  it('uses the ink token and grows by the safe-area inset', () => {
+describe('bottom-bar active label is text ink, its icon the brand ink; bottom-bar clears the safe area', () => {
+  it('uses the ink tokens and grows by the safe-area inset', () => {
     mount(el(BottomBarBlock, 'bb', 'bottom-bar', { items: [{ label: 'Home', href: '/', icon: 'home' }], activeHref: '/' }))
     const link = screen.getByText('Home').closest('a') as HTMLElement
-    expect(link.getAttribute('style')).toContain('--pw-color-primary-ink')
+    expect(link.getAttribute('style')).toContain('color: var(--pw-color-text')
+    expect(link.querySelector('[data-pw-bar-indicator]')!.getAttribute('style')).toContain('--pw-color-primary-ink')
     const nav = document.querySelector('nav') as HTMLElement
     expect(nav.getAttribute('style')).toContain('safe-area-inset-bottom')
   })

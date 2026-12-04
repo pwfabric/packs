@@ -18,7 +18,7 @@
       "layout.section"
     ],
     "antiPatterns": [
-      "Decorative icon — use control.icon",
+      "Decorative icon or glyph — use control.icon; a glyph the set lacks is drawn in app/icons/<name>.svg, never placed as an image",
       "User profile photo at small sizes — use control.avatar",
       "Animated or moving content — this shows a still picture",
       "An unsized hero or product shot above the fold — give it aspectRatio (or width + height) and priority: true; leave priority off for every other image"

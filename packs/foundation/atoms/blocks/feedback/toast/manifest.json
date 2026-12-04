@@ -73,7 +73,7 @@
         "type": "string",
         "jsonSchema": {
           "type": "string",
-          "description": "Name of a leading icon (ICON_PATHS key). Empty picks a per-variant default: success=check, info/warning=bell, error=x."
+          "description": "Name of a leading icon: one the app draws in app/icons, else the shared icon set. Empty picks a per-variant default: success=check, info/warning=bell, error=x."
         },
         "bindable": true,
         "default": ""
