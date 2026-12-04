@@ -90,10 +90,15 @@ export interface RepeaterProps {
   readonly loadingAspectRatio?: number | string
   /**
    * Bind to `"{{__errors.<sourceId>}}"` (the error MESSAGE string, or null when
-   * healthy). Truthy + zero items renders a quiet error-tinted shape; the
-   * message only surfaces as a title tooltip.
+   * healthy). Truthy + zero items renders an error-tinted box with the
+   * message, announced (role=alert).
    */
   readonly errorWhen?: string | boolean
+  /**
+   * Row layout: keep the title and subtitle to one line each, cut with an
+   * ellipsis. Default false: they wrap onto as many lines as they need.
+   */
+  readonly truncate?: boolean
 }
 
 /**
@@ -126,7 +131,6 @@ export const repeaterDefinition: BlockDefinition = {
     gap: 16,
     layout: 'card',
     headingField: 'heading',
-    iconDefault: 'star',
     ctaVariant: 'outline',
   },
   // Item-template mode (the runtime's `repeat` expansion): the block carries a
@@ -193,7 +197,9 @@ function RepeaterChip({ label, href }: { label: string; href?: string | undefine
     color: 'var(--pw-color-text)',
     fontSize: 'var(--pw-font-size-sm, 14px)',
     lineHeight: 1.4,
-    whiteSpace: 'nowrap',
+    // A long word wraps inside the chip, which never grows past its row.
+    maxWidth: '100%',
+    overflowWrap: 'anywhere',
     textDecoration: 'none',
     transition: `box-shadow ${MOTION.normal}, background-color ${MOTION.normal}`,
   }
@@ -329,8 +335,11 @@ function RepeaterRow({
   ctaLabel,
   ctaHref,
   ctaVariant,
+  truncate,
 }: {
   id: string
+  /** One line each, with an ellipsis (`truncate`); else the lines wrap. */
+  truncate: boolean
   heading: string
   subtitle: string | undefined
   icon: string
@@ -366,22 +375,23 @@ function RepeaterRow({
     justifyContent: 'center',
   }
   const bodyStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 0, minWidth: 0, flex: 1 }
+  // A ROW'S WORDS WRAP unless the app asks to cut them (`truncate`): a
+  // one-line ellipsis hid the end of every long title (lab e4a, e1b, e5c).
+  const lineStyle: React.CSSProperties = truncate
+    ? { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
+    : { whiteSpace: 'normal', overflowWrap: 'anywhere', hyphens: 'auto' }
   const headingStyle: React.CSSProperties = {
     margin: 0,
     fontSize: 'var(--pw-font-size-sm)',
     fontWeight: 600,
     color: 'var(--pw-color-text)',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
+    ...lineStyle,
   }
   const subtitleStyle: React.CSSProperties = {
     margin: 0,
     fontSize: 'var(--pw-font-size-xs)',
     color: 'var(--pw-color-text-muted)',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
+    ...lineStyle,
   }
   const badgeStyle: React.CSSProperties = {
     fontSize: 'var(--pw-font-size-xs)',
@@ -527,6 +537,7 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
   const minCellWidth = p.minCellWidth
   const compact = p.compact
 
+  const gridGap = cssUnit(p.gap) ?? 'var(--pw-layout-grid-gap)'
   const wrapperStyle: React.CSSProperties =
     layout === 'inline'
       ? {
@@ -550,8 +561,14 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
           display: 'grid',
           // auto-fill, not auto-fit: the empty cells keep their place, so one
           // item (or the last of an uneven count) keeps its cell's width.
-          gridTemplateColumns: `repeat(auto-fill, minmax(min(${columns <= 1 ? '100%' : `${minCellWidth}px`}, 100%), 1fr))`,
-          gap: cssUnit(p.gap) ?? 'var(--pw-layout-grid-gap)',
+          // `columns` is the most cells a line holds: a cell is never narrower
+          // than its share of `columns` (2 drew 3 on a wide screen, lab e5h),
+          // and a narrow screen still drops to fewer at minCellWidth.
+          gridTemplateColumns:
+            columns <= 1
+              ? 'repeat(auto-fill, minmax(min(100%, 100%), 1fr))'
+              : `repeat(auto-fill, minmax(min(max(${minCellWidth}px, calc((100% - ${columns - 1} * ${gridGap}) / ${columns})), 100%), 1fr))`,
+          gap: gridGap,
           width: '100%',
           ...block.style,
         }
@@ -614,16 +631,26 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
   if (errorMessage && !isLoading && visible.length === 0) {
     return (
       <div id={block.id} data-block-id={block.id} style={wrapperStyle} data-block-type="repeater">
+        {/* The message is shown and announced (role=alert), as the table's
+            error row: a tooltip reached nobody (lab e1b, A16). */}
         <div
           data-source-error
-          title={errorMessage.trim() || undefined}
+          role="alert"
           style={{
             minHeight: 40,
+            boxSizing: 'border-box',
+            display: 'flex',
+            alignItems: 'center',
+            padding: '8px 12px',
             borderRadius: 'var(--pw-border-radius-lg)',
             border: '2px dashed var(--pw-color-error, #dc2626)',
             background: 'color-mix(in srgb, var(--pw-color-error, #dc2626) 8%, transparent)',
+            color: 'color-mix(in srgb, var(--pw-color-error-ink, var(--pw-color-error, #dc2626)) 55%, var(--pw-color-text-on-card, var(--pw-color-text)))',
+            fontSize: 'var(--pw-font-size-sm)',
           }}
-        />
+        >
+          {errorMessage.trim()}
+        </div>
       </div>
     )
   }
@@ -726,6 +753,7 @@ export const RepeaterBlock: BlockComponent = ({ props, block, children, context 
                 icons={context.icons}
                 avatarSrc={avatarField ? (item[avatarField] as string) : undefined}
                 personRow={Boolean(avatarField)}
+                truncate={p.truncate === true}
                 badge={badgeField ? (item[badgeField] as string) : undefined}
                 ctaLabel={ctaLabelField ? (item[ctaLabelField] as string) : staticCtaLabel}
                 ctaHref={ctaHrefField ? (item[ctaHrefField] as string) : undefined}
